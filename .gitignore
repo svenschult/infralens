@@ -1,3 +1,4 @@
+
 # Scan-Ergebnisse
 scans/*.txt
 scans/*.xml
@@ -10,13 +11,29 @@ reports/history/*
 
 # Kundendaten
 data/customers.json
+data/customers.json.tmp
+
+# KI-Benchmark-Ergebnisse
+tests/ai/results/
+
+# Zugangsdaten und API-Schlüssel
+.env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Entwicklungsumgebung
+.idea/
+.vscode/
 
 # System
 .DS_Store
-Thumbs.dbdata/customers.json.tmp
+Thumbs.db
