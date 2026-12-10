@@ -79,7 +79,7 @@ def prepare_report_paths(report_dir, history_folder):
     }
 
 
-def generate_reports(report_selection, report_paths, analysis, scan_context):
+def generate_reports(report_selection, report_paths, analysis, scan_context, *, enable_ai: bool = True) -> None:
     # Reports erzeugen
     if report_selection["create_normal_report"]:
         create_markdown_report(
@@ -94,7 +94,8 @@ def generate_reports(report_selection, report_paths, analysis, scan_context):
             analysis["asset_inventory"],
             analysis["action_plan"],
             scan_context,
-            analysis["management_intelligence"]
+            analysis["management_intelligence"],
+            enable_ai=enable_ai
         )
 
         create_security_pdf_report(

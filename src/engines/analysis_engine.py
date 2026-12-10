@@ -1,8 +1,4 @@
-from parsing.nmap_parser import (
-    parse_nmap_file,
-    parse_target_info,
-    parse_nmap_hosts
-)
+from parsing.nmap_parser import parse_nmap_hosts
 
 from security.analyzer import analyze_findings
 from security.attack_paths import generate_attack_paths
@@ -23,29 +19,50 @@ from compliance.nis2_mapper import (
 )
 
 
-def run_analysis(input_path, scan_context, enable_nis2=True):
-    findings = parse_nmap_file(input_path)
+def run_analysis(input_path, scan_context, enable_nis2: bool = True):
     hosts = parse_nmap_hosts(input_path)
 
-    if not findings:
+    if not hosts:
         return None
 
-    target_info = parse_target_info(input_path)
-    analyzed_findings = analyze_findings(findings)
+    primary_host = hosts[0]
+    target_info = {
+        field: primary_host[field]
+        for field in ("hostname", "ip", "os", "mac")
+    }
+    findings = [
+        {**service, "host_ip": host["ip"]}
+        for host in hosts
+        for service in host["services"]
+    ]
+    analyzed_findings = analyze_findings([
+        finding.copy() for finding in findings if finding["state"] == "open"
+    ])
     attack_paths = generate_attack_paths(analyzed_findings)
     network_analysis = analyze_network(target_info)
 
     host_inventory = create_host_inventory(
         target_info,
-        analyzed_findings
+        [finding for finding in analyzed_findings if finding["host_ip"] == target_info["ip"]]
     )
 
-    assets = discover_assets(
-        analyzed_findings,
-        target_info
-    )
+    # Portbeobachtungen bleiben erhalten. Nur offene Dienste fließen in die Bewertung ein.
+    hosts_with_open_services = [
+        {
+            **host,
+            "services": [
+                service for service in host["services"] if service["state"] == "open"
+            ],
+        }
+        for host in hosts
+    ]
+    assets = [
+        asset
+        for host in hosts_with_open_services
+        for asset in discover_assets(host["services"], host)
+    ]
 
-    raw_asset_inventory = create_asset_inventory(hosts)
+    raw_asset_inventory = create_asset_inventory(hosts_with_open_services)
 
     asset_inventory = filter_scanner_from_assets(
         raw_asset_inventory,

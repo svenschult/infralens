@@ -48,17 +48,19 @@ def create_markdown_report(
     asset_inventory,
     action_plan,
     scan_context,
-    management_intelligence
-):
+    management_intelligence,
+    *,
+    enable_ai: bool = True
+) -> None:
     now = datetime.now().strftime("%d.%m.%Y %H:%M")
 
     risk_count = count_risks(findings)
     asset_risk_count = count_asset_risks(asset_inventory)
 
-    score = management_intelligence.get("score", 0)
+    score = management_intelligence.get("score")
     level = management_intelligence.get("level", "Unbekannt")
-    potential_score = management_intelligence.get("potential_score", score)
-    improvement = management_intelligence.get("improvement_potential", 0)
+    potential_score = management_intelligence.get("potential_score")
+    improvement = management_intelligence.get("improvement_potential")
     summary = management_intelligence.get("summary", "")
     deductions = management_intelligence.get("deductions", [])
 
@@ -70,15 +72,18 @@ def create_markdown_report(
     # Management Summary
     content += "## 1. Management Summary\n\n"
     content += "### InfraLens Security Index\n\n"
-    content += f"**{score} / 100**\n\n"
+    score_label = f"{score} / 100" if score is not None else "Nicht bewertbar"
+    content += f"**{score_label}**\n\n"
     content += f"**Bewertung:** {level}\n\n"
-    content += f"`{create_score_bar(score)}`\n\n"
+    if score is not None:
+        content += f"`{create_score_bar(score)}`\n\n"
     content += f"{summary}\n\n"
 
-    content += "### Verbesserungspotenzial\n\n"
-    content += f"- Aktueller Index: {score} / 100\n"
-    content += f"- Möglicher Index nach Umsetzung: {potential_score} / 100\n"
-    content += f"- Potenzielle Verbesserung: +{improvement} Punkte\n\n"
+    if score is not None and potential_score is not None and improvement is not None:
+        content += "### Verbesserungspotenzial\n\n"
+        content += f"- Aktueller Index: {score_label}\n"
+        content += f"- Möglicher Index nach Umsetzung: {potential_score} / 100\n"
+        content += f"- Potenzielle Verbesserung: +{improvement} Punkte\n\n"
 
     content += "### Wichtigste Gründe für Punktabzug\n\n"
 
@@ -241,13 +246,15 @@ def create_markdown_report(
 
     for finding in findings:
         content += f"### Port {finding['port']} - {finding['service']}\n\n"
+        content += f"- Host: {finding.get('host_ip', 'Unbekannt')}\n"
         content += f"- Status: {finding['state']}\n"
         content += f"- Version: {finding['version']}\n"
         content += f"- Risiko: {finding['risk']}\n"
         content += f"- Priorität: {finding['priority']}\n"
         content += f"- Empfehlung: {finding['recommendation']}\n"
         content += f"- Security-Hinweis: {finding['pentest_hint']}\n"
-        content += f"- KI-Erklärung: {generate_ai_explanation(finding)}\n"
+        if enable_ai:
+            content += f"- KI-Erklärung: {generate_ai_explanation(finding)}\n"
 
         if finding.get("notes"):
             content += "- Hinweise:\n"

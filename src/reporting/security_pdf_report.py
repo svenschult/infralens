@@ -92,33 +92,35 @@ def create_security_pdf_report(
     story.append(Paragraph("1. Management Summary", styles["Heading2"]))
     story.append(Spacer(1, 10))
 
-    score = management_intelligence.get("score", 0)
+    score = management_intelligence.get("score")
     level = management_intelligence.get("level", "Unbekannt")
-    potential_score = management_intelligence.get("potential_score", score)
-    improvement = management_intelligence.get("improvement_potential", 0)
+    potential_score = management_intelligence.get("potential_score")
+    improvement = management_intelligence.get("improvement_potential")
     summary = management_intelligence.get("summary", "")
 
     story.append(Paragraph("InfraLens Security Index", styles["Heading2"]))
-    story.append(Paragraph(f"{score} / 100", score_style))
+    score_label = f"{score} / 100" if score is not None else "Nicht bewertbar"
+    story.append(Paragraph(score_label, score_style))
     story.append(Paragraph(f"Bewertung: {level}", styles["Heading3"]))
     story.append(Spacer(1, 12))
-    story.append(Paragraph(create_score_bar(score), normal))
+    if score is not None:
+        story.append(Paragraph(create_score_bar(score), normal))
     story.append(Spacer(1, 16))
     story.append(Paragraph(summary, normal))
     story.append(Spacer(1, 20))
 
-    # Verbesserungspotenzial
-    story.append(Paragraph("Verbesserungspotenzial", styles["Heading3"]))
+    if score is not None and potential_score is not None and improvement is not None:
+        story.append(Paragraph("Verbesserungspotenzial", styles["Heading3"]))
 
-    potential_data = [
-        [Paragraph("Aktueller Index", small), Paragraph(f"{score} / 100", small)],
-        [Paragraph("Möglicher Index nach Umsetzung", small), Paragraph(f"{potential_score} / 100", small)],
-        [Paragraph("Potenzielle Verbesserung", small), Paragraph(f"+{improvement} Punkte", small)]
-    ]
+        potential_data = [
+            [Paragraph("Aktueller Index", small), Paragraph(score_label, small)],
+            [Paragraph("Möglicher Index nach Umsetzung", small), Paragraph(f"{potential_score} / 100", small)],
+            [Paragraph("Potenzielle Verbesserung", small), Paragraph(f"+{improvement} Punkte", small)]
+        ]
 
-    potential_table = Table(potential_data, colWidths=[250, 160])
-    potential_table.setStyle(default_table_style())
-    story.append(potential_table)
+        potential_table = Table(potential_data, colWidths=[250, 160])
+        potential_table.setStyle(default_table_style())
+        story.append(potential_table)
     story.append(PageBreak())
 
     # Executive Action Center

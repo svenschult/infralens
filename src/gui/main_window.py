@@ -435,11 +435,7 @@ class MainWindow(QMainWindow):
             "management_intelligence", {}
         )
 
-        score = (
-            intelligence.get("score", "--")
-            if assets
-            else "Nicht bewertbar"
-        )
+        score = intelligence.get("score") if assets else None
 
         self.scanner_page.write_log(
             "[OK] Infrastruktur-Analyse abgeschlossen."
@@ -450,7 +446,7 @@ class MainWindow(QMainWindow):
         )
 
         self.scanner_page.write_log(
-            f"[INFO] Security Index: {score}"
+            f"[INFO] Security Index: {score if score is not None else 'Nicht bewertbar'}"
         )
 
         self.statusBar().showMessage(

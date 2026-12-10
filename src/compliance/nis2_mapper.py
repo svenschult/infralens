@@ -15,7 +15,8 @@ def map_findings_to_nis2(findings, attack_paths, network_analysis, host_inventor
         port = finding.get("port", "Unbekannt")
         version = finding.get("version", "Unbekannt")
 
-        finding_text = f"Port {port} / {service} / Risiko: {risk} / Version: {version}"
+        host_ip = finding.get("host_ip", "Unbekannt")
+        finding_text = f"Host {host_ip} / Port {port} / {service} / Risiko: {risk} / Version: {version}"
 
         if risk in ["Critical", "High"]:
             nis2_mapping["Risk Management"].append(finding_text)

@@ -27,40 +27,19 @@ def parse_nmap_file(file_path):
 
 
 def parse_target_info(file_path):
-    target_info = {
+    hosts = parse_nmap_hosts(file_path)
+    if hosts:
+        return {
+            field: hosts[0][field]
+            for field in ("ip", "hostname", "os", "mac")
+        }
+
+    return {
         "ip": "Unbekannt",
         "hostname": "Unbekannt",
         "os": "Unbekannt",
         "mac": "Unbekannt"
     }
-
-    with open(file_path, "r", encoding="utf-8") as file:
-        for line in file:
-            line = line.strip()
-
-            if line.startswith("Nmap scan report for"):
-                value = line.replace("Nmap scan report for", "").strip()
-
-                if "(" in value and ")" in value:
-                    hostname = value.split("(")[0].strip()
-                    ip = value.split("(")[1].replace(")", "").strip()
-
-                    target_info["hostname"] = hostname
-                    target_info["ip"] = ip
-                else:
-                    target_info["ip"] = value
-
-            elif line.startswith("MAC Address:"):
-                target_info["mac"] = line.replace("MAC Address:", "").strip()
-
-            elif line.startswith("OS details:"):
-                target_info["os"] = line.replace("OS details:", "").strip()
-
-            elif line.startswith("Running:"):
-                if target_info["os"] == "Unbekannt":
-                    target_info["os"] = line.replace("Running:", "").strip()
-
-    return target_info
 
 
 def parse_nmap_hosts(file_path):

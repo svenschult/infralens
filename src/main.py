@@ -79,18 +79,18 @@ def main():
         print("[!] Keine verwertbaren Daten gefunden.")
         return
 
-    print(
-        f"\n[+] InfraLens Security Index: "
-        f"{analysis['management_intelligence']['score']}/100 "
-        f"({analysis['management_intelligence']['level']})"
-    )
+    intelligence = analysis["management_intelligence"]
+    score = intelligence["score"]
+    index_label = f"{score}/100 ({intelligence['level']})" if score is not None else intelligence["level"]
+    print(f"\n[+] InfraLens Security Index: {index_label}")
 
     # Reports erzeugen
     generate_reports(
         report_selection,
         report_paths,
         analysis,
-        scan_context
+        scan_context,
+        enable_ai=enable_ai
     )
 
     print("\n[+] InfraLens Vorgang abgeschlossen.")

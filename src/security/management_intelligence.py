@@ -4,6 +4,16 @@
 
 
 def calculate_infralens_security_index(asset_inventory, action_plan):
+    if not any(asset.get("services") for asset in asset_inventory):
+        return {
+            "score": None,
+            "level": "Nicht bewertbar",
+            "deductions": [],
+            "potential_score": None,
+            "improvement_potential": None,
+            "summary": "Für den Security Index liegen keine Dienstbefunde zu den erfassten Assets vor."
+        }
+
     # Startwert
     score = 100
 

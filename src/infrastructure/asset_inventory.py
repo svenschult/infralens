@@ -49,7 +49,7 @@ def assess_asset_risk(host):
     os_info = host.get("os", "").lower()
     services = host.get("services", [])
 
-    risk = "Low"
+    risk = "Low" if services else "Nicht bewertet"
     reasons = []
     recommendations = []
 
@@ -116,7 +116,9 @@ def assess_asset_risk(host):
         reasons.append("Router-/Firmware-Hinweis erkannt")
         recommendations.append("Firmware-Version prüfen und Updates einspielen.")
 
-    if not reasons:
+    if risk == "Nicht bewertet":
+        reasons.append("Keine Dienstbefunde für dieses Gerät vorhanden.")
+    elif not reasons:
         reasons.append("Keine auffälligen Risikomerkmale erkannt.")
         recommendations.append("Gerät dokumentieren und regelmäßig erneut prüfen.")
 
@@ -129,6 +131,7 @@ def assess_asset_risk(host):
 
 def max_risk(current, new):
     order = {
+        "Nicht bewertet": 0,
         "Low": 1,
         "Medium": 2,
         "High": 3,
