@@ -212,7 +212,9 @@ python src/main.py
 
 # 📄 License
 
-This project is licensed under the MIT License.
+Copyright © 2026 Sven Schult. Alle Rechte vorbehalten.
+
+Eine Nutzung, Vervielfältigung, Veränderung, Weitergabe oder kommerzielle Verwertung bedarf der vorherigen ausdrücklichen Genehmigung des Rechteinhabers, soweit gesetzlich nicht anders gestattet.
 
 ---
 
