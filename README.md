@@ -253,3 +253,11 @@ Sven
 Dieses Projekt dient ausschließlich zu Lern-, Analyse- und Demonstrationszwecken in kontrollierten Umgebungen.
 
 Keine Nutzung gegen fremde Systeme ohne ausdrückliche Erlaubnis.
+
+---
+
+## Urheberrecht
+
+Copyright © 2026 Sven Schult. Alle Rechte vorbehalten.
+
+Eine Nutzung, Vervielfältigung, Veränderung, Weitergabe oder kommerzielle Verwertung bedarf der vorherigen ausdrücklichen Genehmigung des Rechteinhabers, soweit gesetzlich nicht anders gestattet.
