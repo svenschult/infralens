@@ -1,4 +1,6 @@
 
+from copy import deepcopy
+
 from PySide6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -9,11 +11,20 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QStackedWidget,
     QButtonGroup,
+    QMessageBox,
 )
+
+from PySide6.QtCore import Qt
+
+from config.config import load_config
+from infrastructure.scan_context import create_scan_context
 
 from gui.pages.dashboard import DashboardPage
 from gui.pages.customers import CustomerPage
 from gui.pages.scanner import ScannerPage
+from gui.pages.assets import AssetPage
+
+from gui.workers.analysis_worker import AnalysisWorker
 
 
 class MainWindow(QMainWindow):
@@ -29,22 +40,38 @@ class MainWindow(QMainWindow):
         self.resize(1440, 900)
         self.setMinimumSize(1000, 650)
 
-        # Anwendungskontext
+        # ==========================================
+        # APPLICATION CONTEXT
+        # ==========================================
+
+        self.config = load_config()
+
         self.active_customer = None
         self.current_scan_path = None
+        self.current_analysis = None
+        self.analysis_customer = None
+        self.analysis_worker = None
 
-        # Navigation
+        # ==========================================
+        # NAVIGATION
+        # ==========================================
+
         self.pages = QStackedWidget()
 
         self.navigation = QButtonGroup(self)
         self.navigation.setExclusive(True)
 
-        # GUI-Module
+        # ==========================================
+        # GUI MODULES
+        # ==========================================
+
         self.dashboard_page = DashboardPage()
         self.customer_page = CustomerPage()
         self.scanner_page = ScannerPage()
+        self.asset_page = AssetPage()
 
         # Signale verbinden
+
         self.customer_page.customer_selected.connect(
             self.set_active_customer
         )
@@ -53,7 +80,10 @@ class MainWindow(QMainWindow):
             self.handle_scan_completed
         )
 
-        # Benutzeroberfläche initialisieren
+        self.scanner_page.process.stateChanged.connect(
+            self.update_busy_state
+        )
+
         self.setup_ui()
 
         self.statusBar().showMessage(
@@ -108,22 +138,10 @@ class MainWindow(QMainWindow):
         layout.addSpacing(25)
 
         sections = [
-            (
-                "Dashboard",
-                self.dashboard_page
-            ),
-            (
-                "Kunden",
-                self.customer_page
-            ),
-            (
-                "Netzwerkscan",
-                self.scanner_page
-            ),
-            (
-                "Asset Inventory",
-                self.create_placeholder("Asset Inventory")
-            ),
+            ("Dashboard", self.dashboard_page),
+            ("Kunden", self.customer_page),
+            ("Netzwerkscan", self.scanner_page),
+            ("Asset Inventory", self.asset_page),
             (
                 "Security",
                 self.create_placeholder("Security Assessment")
@@ -168,22 +186,22 @@ class MainWindow(QMainWindow):
             layout.addWidget(button)
 
             if index == 0:
-
                 button.setChecked(True)
 
         layout.addStretch()
 
-        # Aktiver Auftraggeber
         self.customer_label = QLabel(
             "Kein aktiver Auftraggeber"
         )
 
         self.customer_label.setObjectName("subtitle")
         self.customer_label.setWordWrap(True)
+        self.customer_label.setTextFormat(
+            Qt.TextFormat.PlainText
+        )
 
         layout.addWidget(self.customer_label)
 
-        # Versionsanzeige
         version = QLabel("v1.0.0-dev")
         version.setObjectName("subtitle")
 
@@ -192,19 +210,94 @@ class MainWindow(QMainWindow):
         return sidebar
 
     # ==========================================
+    # APPLICATION STATE
+    # ==========================================
+
+    def is_analysis_running(self):
+
+        return self.analysis_worker is not None
+
+    def is_busy(self):
+
+        return (
+            self.scanner_page.is_running()
+            or self.is_analysis_running()
+        )
+
+    def update_busy_state(self, *_):
+
+        busy = self.is_busy()
+
+        self.customer_page.setEnabled(not busy)
+
+        customer_button = self.navigation.button(1)
+
+        if customer_button:
+            customer_button.setEnabled(not busy)
+
+        analysis_running = self.is_analysis_running()
+
+        self.scanner_page.start_button.setEnabled(
+            not busy
+        )
+
+        self.scanner_page.import_button.setEnabled(
+            not busy
+        )
+
+        self.scanner_page.cancel_button.setEnabled(
+            self.scanner_page.is_running()
+            and not analysis_running
+            and not self.scanner_page.cancelled
+        )
+
+    # ==========================================
     # CUSTOMER CONTEXT
     # ==========================================
 
     def set_active_customer(self, customer):
 
-        self.active_customer = customer
+        if self.is_busy():
 
-        # Auftraggeber an das Scan-Modul übergeben
-        self.scanner_page.set_customer(customer)
+            QMessageBox.warning(
+                self,
+                "Vorgang läuft",
+                "Während eines Scans oder einer Analyse "
+                "kann der Auftraggeber nicht gewechselt werden."
+            )
 
-        company = customer.get(
-            "company",
-            "Unbekannt"
+            return
+
+        previous_id = (
+            self.active_customer.get("id")
+            if self.active_customer
+            else None
+        )
+
+        new_id = (
+            customer.get("id")
+            if customer
+            else None
+        )
+
+        self.active_customer = deepcopy(customer)
+
+        if previous_id != new_id:
+
+            self.clear_analysis()
+
+        self.scanner_page.set_customer(
+            self.active_customer
+        )
+
+        self.dashboard_page.set_customer(
+            self.active_customer
+        )
+
+        company = (
+            customer.get("company", "Unbekannt")
+            if customer
+            else "Nicht ausgewählt"
         )
 
         self.customer_label.setText(
@@ -216,16 +309,191 @@ class MainWindow(QMainWindow):
         )
 
     # ==========================================
+    # ANALYSIS CONTEXT
+    # ==========================================
+
+    def clear_analysis(self):
+
+        self.current_scan_path = None
+        self.current_analysis = None
+        self.analysis_customer = None
+
+        self.dashboard_page.clear_analysis()
+        self.asset_page.set_analysis(None)
+
+    # ==========================================
     # SCAN MANAGEMENT
     # ==========================================
 
     def handle_scan_completed(self, file_path):
 
-        self.current_scan_path = file_path
+        if self.is_analysis_running():
+            return
+
+        self.clear_analysis()
+
+        self.current_scan_path = str(file_path)
+
+        self.analysis_customer = deepcopy(
+            self.active_customer
+        )
+
+        self.start_analysis()
+
+    # ==========================================
+    # ANALYSIS MANAGEMENT
+    # ==========================================
+
+    def start_analysis(self):
+
+        if not self.current_scan_path:
+            return
+
+        if self.is_analysis_running():
+            return
+
+        try:
+
+            scan_context = create_scan_context()
+
+            # Importierte Dateien können von einem
+            # anderen Prüfgerät stammen.
+            # Daher zunächst keine automatische
+            # Ausgrenzung anhand der aktuellen IP.
+
+            scan_context["scanner_ip"] = "Unbekannt"
+
+            scan_context["exclude_from_inventory"] = False
+
+            scan_context["note"] = (
+                "Das ursprüngliche Prüfgerät wurde "
+                "noch nicht eindeutig zugeordnet."
+            )
+
+            self.analysis_worker = AnalysisWorker(
+                input_path=self.current_scan_path,
+                scan_context=scan_context,
+                enable_nis2=self.config.get(
+                    "enable_nis2", True
+                ),
+                parent=self
+            )
+
+            self.analysis_worker.analysis_completed.connect(
+                self.handle_analysis_completed
+            )
+
+            self.analysis_worker.analysis_failed.connect(
+                self.handle_analysis_failed
+            )
+
+            self.analysis_worker.finished.connect(
+                self.handle_analysis_finished
+            )
+
+            self.update_busy_state()
+
+            self.statusBar().showMessage(
+                "InfraLens | Infrastruktur wird analysiert ..."
+            )
+
+            self.scanner_page.write_log(
+                "[INFO] Analysis Engine gestartet."
+            )
+
+            self.analysis_worker.start()
+
+        except Exception as error:
+
+            self.analysis_worker = None
+
+            self.update_busy_state()
+
+            self.handle_analysis_failed(str(error))
+
+    def handle_analysis_completed(self, analysis):
+
+        self.current_analysis = analysis
+
+        self.dashboard_page.set_customer(
+            self.analysis_customer
+        )
+
+        self.dashboard_page.set_analysis(
+            analysis
+        )
+
+        self.asset_page.set_analysis(
+            analysis
+        )
+
+        assets = analysis.get(
+            "asset_inventory", []
+        )
+
+        intelligence = analysis.get(
+            "management_intelligence", {}
+        )
+
+        score = (
+            intelligence.get("score", "--")
+            if assets
+            else "Nicht bewertbar"
+        )
+
+        self.scanner_page.write_log(
+            "[OK] Infrastruktur-Analyse abgeschlossen."
+        )
+
+        self.scanner_page.write_log(
+            f"[INFO] Erfasste Assets: {len(assets)}"
+        )
+
+        self.scanner_page.write_log(
+            f"[INFO] Security Index: {score}"
+        )
 
         self.statusBar().showMessage(
-            "InfraLens | Scan-Datei bereit zur Analyse"
+            "InfraLens | Analyse abgeschlossen"
         )
+
+        # Dashboard automatisch öffnen
+
+        self.pages.setCurrentIndex(0)
+
+        dashboard_button = self.navigation.button(0)
+
+        if dashboard_button:
+            dashboard_button.setChecked(True)
+
+    def handle_analysis_failed(self, error):
+
+        self.clear_analysis()
+
+        self.scanner_page.write_log(
+            f"[FEHLER] Analyse fehlgeschlagen: {error}"
+        )
+
+        self.statusBar().showMessage(
+            "InfraLens | Analyse fehlgeschlagen"
+        )
+
+        QMessageBox.critical(
+            self,
+            "Analyse fehlgeschlagen",
+            error
+        )
+
+    def handle_analysis_finished(self):
+
+        worker = self.analysis_worker
+
+        self.analysis_worker = None
+
+        if worker:
+            worker.deleteLater()
+
+        self.update_busy_state()
 
     # ==========================================
     # PLACEHOLDER PAGES
@@ -263,10 +531,13 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
 
-        if self.scanner_page.is_running():
+        if self.is_busy():
 
-            self.statusBar().showMessage(
-                "Bitte beenden Sie zuerst den laufenden Scan."
+            QMessageBox.warning(
+                self,
+                "Vorgang läuft",
+                "Bitte warten Sie, bis der laufende "
+                "Scan oder die Analyse abgeschlossen ist."
             )
 
             event.ignore()
