@@ -159,3 +159,65 @@ QScrollBar::add-line:vertical,
 QScrollBar::sub-line:vertical {
     height: 0px;
 }
+
+QComboBox {
+    background-color: #1c2938;
+    color: #f1f5f9;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 10px;
+    min-height: 20px;
+}
+
+QComboBox:hover {
+    border-color: #38bdf8;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #1c2938;
+    color: #f1f5f9;
+    selection-background-color: #233c52;
+    selection-color: #38bdf8;
+    border: 1px solid #334155;
+}
+
+QProgressBar {
+    background-color: #182230;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    text-align: center;
+    color: #f1f5f9;
+    min-height: 22px;
+}
+
+QProgressBar::chunk {
+    background-color: #0284c7;
+    border-radius: 5px;
+}
+
+QPlainTextEdit {
+    background-color: #0b111b;
+    color: #94a3b8;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 12px;
+    font-family: "Consolas";
+    font-size: 12px;
+}
+
+QCheckBox {
+    color: #cbd5e1;
+    spacing: 10px;
+    padding: 8px;
+}
+
+QCheckBox::indicator {
+    width: 18px;
+    height: 18px;
+}
+
+QPushButton:disabled {
+    background-color: #182230;
+    color: #64748b;
+    border: 1px solid #293747;
+}
