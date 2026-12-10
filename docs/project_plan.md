@@ -1,30 +1,46 @@
-# Projektplan - InfraLens Platform
+﻿# InfraLens - Product Roadmap
 
-## Projektziel
+## 1. Produktvision
 
-Entwicklung einer modularen Plattform zur Analyse von Infrastruktur-, Netzwerk- und Security-Daten mit Python und KI-Unterstützung.
+InfraLens ist eine modulare Infrastructure- und Security-Analysis-Plattform
+zur technischen Analyse, Risikobewertung und Sicherheitsberatung.
 
-InfraLens soll langfristig als Security- und Infrastructure-Analysis-Plattform dienen und praxisnahe Homelab-Umgebungen analysieren.
+Die Plattform richtet sich langfristig insbesondere an:
 
-Das Projekt kombiniert:
+- Kleine und mittlere Unternehmen
+- IT-Dienstleister
+- IT-Sicherheitsberater
+- Systemadministratoren
+- Infrastructure Auditors
+- Homelab- und Lernumgebungen
 
-- Infrastruktur-Analyse
-- Netzwerkverständnis
-- Security Assessment
-- Angriffspfad-Simulation
-- defensive Empfehlungen
-- Automatisierung
-- Reporting & Dokumentation
+InfraLens verbindet technische Analyse mit verständlicher
+Management-Kommunikation.
+
+### Strategische Ziele
+
+- Infrastruktur verstehen
+- Sicherheitsrisiken erkennen
+- Risiken nachvollziehbar bewerten
+- Maßnahmen priorisieren
+- Verbesserungen dokumentieren
+- Kunden bei Sicherheitsentscheidungen unterstützen
 
 ---
 
-## Projektübersicht
+## 2. Technologie
 
-Projektname: InfraLens Platform  
-Technologie: Python  
-Einsatzbereich: Infrastructure & Security Analysis  
+- Python
+- Nmap
+- Ollama
+- PySide6 (geplant)
+- Git und GitHub
+- Markdown
+- PDF-Reporting
 
-Verwendete Umgebung:
+### Entwicklungs- und Testumgebungen
+
+- Windows
 - Kali Linux
 - Windows Server
 - Metasploitable
@@ -32,210 +48,399 @@ Verwendete Umgebung:
 
 ---
 
-## Projektarchitektur
+## 3. Softwarearchitektur
 
-### Core
-Verantwortlich für:
-- Parser
-- Reporting
-- KI-Unterstützung
+InfraLens verwendet eine modulare Engine-Architektur.
 
-### Security
-Verantwortlich für:
-- Risikoanalyse
-- Angriffspfade
-- defensive Empfehlungen
+Die Benutzeroberfläche wird von der Geschäftslogik getrennt.
 
-### Infrastructure
-Verantwortlich für:
-- Netzwerk-Analyse
-- Host-Inventory
-- Infrastruktur-Kontext
-- Topologie-Hinweise
-- Asset Discovery
-- Infrastruktur-Korrelation
-- Multi-Host-Unterstützung
+### Projektstruktur
 
-### Automation
-Verantwortlich für:
-- KI-Initialisierung
-- Setup-Routinen
-- zukünftige Automatisierungen
-- automatischer Netzwerk-Scan
+infralens/
+    assets/
+    config/
+    docs/
+    reports/
+    scans/
+    src/
+        ai/
+        automation/
+        compliance/
+        config/
+        customers/
+        engines/
+        infrastructure/
+        parsing/
+        reporting/
+        security/
+        gui/ (geplant)
+        main.py
+    tests/ (geplant bzw. auszubauen)
+
+### Engine Layer
+
+#### Runtime Engine
+
+- Laufzeitumgebung
 - Dependency Management
-- plattformübergreifende Tool-Erkennung
+- Systeminitialisierung
+- KI-Verfügbarkeit
 
-### Compliance
-- NIS2-orientierte Risikoanalyse
-- PDF-Compliance-Reporting
-- statistische Sicherheitsbewertung
-- Risiko-Visualisierung
+#### Customer Engine
 
----
+- Kundenverwaltung
+- Kundenauswahl
+- Kundenkontext
 
-## Aktuelle Architektur
+#### Scan Engine
 
-infralens-platform
-│
-├── src/
-│   ├── main.py
-│   │
-│   ├── core/
-│   │   ├── parser.py
-│   │   ├── report.py
-│   │   └── ai_assistant.py
-│   │
-│   ├── compliance/
-│   │   ├── nis2_mapper.py
-│   │   └── nis2_pdf_report.py
-│   │
-│   ├── security/
-│   │   ├── analyzer.py
-│   │   ├── attack_paths.py
-│   │   └── defensive_recommendations.py
-│   │
-│   ├── infrastructure/
-│   │   ├── network_analysis.py
-│   │   ├── host_inventory.py
-│   │   ├── asset_discovery.py
-│   │   └── topology.py
-│   │
-│   └── automation/
-│       ├── setup_ai.py
-│       ├── dependency_checker.py
-│       └── nmap_runner.py
-├── scans/
-├── reports/
-├── docs/
-│
-├── README.md
-├── CHANGELOG.md
-├── requirements.txt
-└── .gitignore
+- Netzwerkscans
+- Scan-Import
+- Scan-Kontext
 
----
+#### Analysis Engine
 
-## Funktionsweise
+- Infrastruktur-Analyse
+- Security Assessment
+- Risikobewertung
+- Compliance-Analyse
 
-1. Nmap-Scan wird erstellt
-2. Scan-Datei wird eingelesen
-3. Zielsystem wird erkannt
-4. Netzwerk-Kontext wird analysiert
-5. Dienste werden analysiert
-6. Risiken werden bewertet
-7. Angriffspfade werden simuliert
-8. defensive Maßnahmen werden abgeleitet
-9. KI erstellt zusätzliche Einschätzungen
-10. Topologie-Hinweise werden generiert
-11. strukturierter Report wird generiert
+#### Report Engine
 
----
+- Markdown-Reporting
+- Security PDF
+- NIS2-orientiertes PDF-Reporting
 
-## Meilensteine
+### Presentation Layer (geplant)
 
-### Version 1
-- [x] Projektstruktur erstellt
-- [x] Parser implementiert
-- [x] einfacher Report
-
-### Version 2
-- [x] Risikoanalyse erweitert
-- [x] Priorisierung integriert
-- [x] CLI-Version erstellt
-
-### Version 3
-- [x] KI-Modul integriert
-- [x] Ollama-Anbindung
-- [x] automatische KI-Initialisierung
-
-### Version 3.1
-- [x] automatische Zielerkennung
-- [x] dynamische Zielsystem-Erkennung
-- [x] Infrastrukturinformationen erweitert
-
-### Version 4.0
-- [x] modulare Plattform-Architektur
-- [x] Security-Module getrennt
-- [x] Angriffspfad-Simulation
-- [x] defensive Empfehlungen
-- [x] professionelles Reporting
-- [x] Plattform-Rebranding
-
-### Version 4.1
-- [x] Infrastructure Layer eingeführt
-- [x] Netzwerk-Analyse integriert
-- [x] privates Netzwerk wird erkannt
-
-### Version 4.2
-- [x] Host Inventory integriert
-- [x] Rollen-Erkennung für Hosts
-- [x] offene Dienste werden dokumentiert
-
-### Version 4.3
-- [x] Topologie-Modul integriert
-- [x] Topologie-Hinweise im Report ergänzt
-- [x] Infrastruktur-Kontext erweitert
-
-### Version 4.4
-- [x] automatischer Netzwerk-Scan integriert
-- [x] Dependency Checker integriert
-- [x] Asset Discovery erweitert
-- [x] NIS2 PDF Reporting integriert
-- [x] statistische Risikoanalyse ergänzt
-- [x] Verlaufshistorie für Reports eingeführt
-- [x] plattformübergreifende Nmap-Erkennung integriert
----
-
-## Geplante Erweiterungen
-
-### Infrastructure
-- Netzwerk-Topologie
-- Netzwerksegmentierung
-- Asset Discovery
-- mehrere Hosts analysieren
-- Infrastruktur-Korrelation
-
-### Security
-- laterale Bewegungsanalyse
-- Hardening-Checks
-- erweiterte Angriffspfade
-- Schwachstellen-Korrelation
-
-### Automation
-- automatischer Nmap-Scan
-- Vergleich mehrerer Scans
-- geplante Scans
-
-### Reporting
-- PDF-Export
+- Desktop-GUI
 - Dashboard
-- modernes Web UI
+- Benutzerinteraktion
+- Visualisierung
+- Fortschrittsanzeigen
+
+Die GUI verwendet die vorhandenen Engines.
+
+Die CLI bleibt weiterhin verfügbar.
 
 ---
 
-## Risiken
+## 4. Historische Entwicklungsmeilensteine
 
-- einfache Heuristiken können Fehlbewertungen erzeugen
-- KI kann ungenaue Einschätzungen liefern
-- externe Abhängigkeiten:
-  - Nmap
-  - Ollama
-- große Scans können längere Analysezeiten verursachen
+Die bisherigen internen Entwicklungsversionen werden als
+Pre-Release-Meilensteine betrachtet.
+
+### Meilenstein 1 - Foundation
+
+- [x] Projektstruktur
+- [x] Nmap-Parser
+- [x] Einfaches Reporting
+
+### Meilenstein 2 - Security Analysis
+
+- [x] Risikoanalyse
+- [x] Priorisierung
+- [x] CLI
+
+### Meilenstein 3 - AI Integration
+
+- [x] KI-Modul
+- [x] Ollama-Anbindung
+- [x] Automatische KI-Initialisierung
+- [x] Dynamische Zielsystem-Erkennung
+
+### Meilenstein 4 - Infrastructure Platform
+
+- [x] Modulare Plattform-Architektur
+- [x] Angriffspfad-Simulation
+- [x] Defensive Empfehlungen
+- [x] Infrastructure Layer
+- [x] Host Inventory
+- [x] Asset Discovery
+- [x] Rollen-Erkennung
+- [x] Topologie-Hinweise
+- [x] Infrastruktur-Kontext
+- [x] Automatische Netzwerkscans
+- [x] Dependency Management
+- [x] Plattformübergreifende Nmap-Erkennung
+- [x] NIS2-orientiertes Reporting
+- [x] Statistische Risikoanalyse
+- [x] Report-Historie
+
+### Meilenstein 5 - Professional Architecture
+
+- [x] Kundenverwaltung
+- [x] Security Index
+- [x] Management Intelligence
+- [x] Executive Action Center
+- [x] Management Dashboard
+- [x] Modulare Engine-Architektur
+- [x] Trennung der Verantwortlichkeiten
+- [x] Architektur-Dokumentation
+- [x] Produktdokumentation
+- [x] Englische README
+- [x] Deutsche README
 
 ---
 
-## Ziel des Projekts
+## 5. Product Roadmap
 
-Das Projekt dient als:
+### Version 1.0.0 - Professional Foundation
 
-- Lernprojekt
-- Homelab-Plattform
-- Portfolio-Projekt
+Status: In Entwicklung
 
-Es demonstriert:
-- Python-Kenntnisse
-- Infrastrukturverständnis
-- Security-Analyse
-- Automatisierung
+Ziel:
+Erster stabiler Produktrelease mit Desktop-Oberfläche
+und professionellem Security Reporting.
+
+#### Infrastructure
+
+- [x] Netzwerk-Analyse
+- [x] Asset Discovery
+- [x] Asset Inventory
+- [x] Host-Erkennung
+- [x] Service-Erkennung
+- [x] Topologie-Hinweise
+- [ ] Ausschluss des Prüfgeräts abschließend verifizieren
+
+#### Security
+
+- [x] Risikoanalyse
+- [x] Angriffspfad-Simulation
+- [x] Defensive Empfehlungen
+- [x] Security Index
+- [x] Executive Action Center
+- [ ] Plausibilitätsprüfung der Sicherheitsbewertung
+- [ ] Nachvollziehbarkeit der Risikobewertung prüfen
+
+#### Customer Management
+
+- [x] Kundenverwaltung
+- [x] Kundenkontext
+- [x] Report-Historie
+- [ ] Kundendaten in GUI integrieren
+
+#### Desktop GUI
+
+- [ ] PySide6 integrieren
+- [ ] GUI-Grundgerüst
+- [ ] Corporate Design
+- [ ] Hauptfenster
+- [ ] Navigationsleiste
+- [ ] Dashboard
+- [ ] Kundenauswahl
+- [ ] Kunden anlegen
+- [ ] Netzwerkscan starten
+- [ ] Scan-Dateien importieren
+- [ ] Scan-Fortschritt anzeigen
+- [ ] Hintergrundprozesse
+- [ ] Asset Inventory anzeigen
+- [ ] Security-Ergebnisse anzeigen
+- [ ] Compliance-Ergebnisse anzeigen
+- [ ] Berichte generieren
+- [ ] Fehlerbehandlung
+- [ ] Einstellungen
+- [ ] CLI-Kompatibilität sicherstellen
+
+#### Professional Reporting
+
+- [x] Markdown-Reporting
+- [x] Security PDF
+- [x] NIS2-orientiertes PDF
+- [x] Management Dashboard
+- [ ] Einheitliches Corporate Design
+- [ ] Professionelles Deckblatt
+- [ ] Kundendaten
+- [ ] Inhaltsverzeichnis
+- [ ] Kopf- und Fußzeilen
+- [ ] Seitenzahlen
+- [ ] Einheitliche Diagramme
+- [ ] Management Summary
+- [ ] Priorisierter Maßnahmenplan
+
+#### Quality Assurance
+
+- [ ] Funktionstests
+- [ ] Regressionstests
+- [ ] GUI-Tests
+- [ ] Fehlerbehandlung prüfen
+- [ ] Datenschutzprüfung
+- [ ] Gitignore prüfen
+- [ ] Abhängigkeiten prüfen
+- [ ] Lizenzbedingungen prüfen
+- [ ] Installation auf sauberem Testsystem
+- [ ] Dokumentation finalisieren
+
+#### Release
+
+- [ ] CHANGELOG finalisieren
+- [ ] README aktualisieren
+- [ ] README_DE aktualisieren
+- [ ] Learning Journey aktualisieren
+- [ ] Merge in main
+- [ ] Git Tag v1.0.0
+- [ ] GitHub Release
+
+---
+
+### Version 1.1 - Auditor Intelligence
+
+Status: Geplant
+
+- [ ] Interner Auditor Assistant
+- [ ] KI-gestützter Gesprächsleitfaden
+- [ ] Kundenspezifische Fragen
+- [ ] Gesprächsprotokolle
+- [ ] Kundenbezogene Notizen
+- [ ] Individuelle Handlungsempfehlungen
+- [ ] KI-Ergebnisse nachvollziehbar kennzeichnen
+- [ ] Erweiterte GUI-Funktionen
+
+---
+
+### Version 1.2 - Advanced Security
+
+Status: Geplant
+
+- [ ] CVE-Abgleich
+- [ ] Schwachstellen-Korrelation
+- [ ] Website Security Assessment
+- [ ] Hardening-Checks
+- [ ] Erweiterte Angriffspfade
+- [ ] Laterale Bewegungsanalyse
+- [ ] Firmware-Erkennung
+- [ ] Netzwerksegmentierungsanalyse
+
+---
+
+### Version 1.5 - Continuous Monitoring
+
+Status: Geplant
+
+- [ ] Scan-Vergleiche
+- [ ] Geplante Netzwerkscans
+- [ ] Automatisierte Folgeanalysen
+- [ ] Erweiterte Kundenhistorie
+- [ ] Sicherheitsentwicklung visualisieren
+- [ ] Security Index Verlauf
+- [ ] Veränderungen der Infrastruktur erkennen
+- [ ] Follow-up Dashboard
+- [ ] Maßnahmenverfolgung
+
+---
+
+### Version 2.0 - Professional Platform
+
+Status: Geplant
+
+- [ ] Interaktive Netzwerktopologie
+- [ ] Active Directory Analyse
+- [ ] Erweitertes Compliance Dashboard
+- [ ] Zentrale Kundendatenbank
+- [ ] Infrastruktur-Korrelation
+- [ ] Erweiterte Multi-Host-Analyse
+- [ ] Erweiterte Management-Berichte
+- [ ] Installationspaket
+- [ ] Optionales Web Interface
+
+---
+
+### Version 3.0 - Enterprise
+
+Status: Produktvision
+
+- [ ] Benutzerverwaltung
+- [ ] Rollen- und Rechteverwaltung
+- [ ] API
+- [ ] Zentrale Scan-Verwaltung
+- [ ] Optionale Cloud-Anbindung
+- [ ] Skalierbare Analyseprozesse
+- [ ] Erweiterte Automatisierung
+- [ ] Mehrbenutzerbetrieb
+
+---
+
+## 6. Entwicklungsprinzipien
+
+- Separation of Concerns
+- Modular Architecture
+- Maintainability
+- Reusability
+- Testability
+- Security by Design
+- Privacy by Design
+- Local First
 - Dokumentation
-- modulares Softwaredesign
+- Nachvollziehbare Sicherheitsbewertungen
+- Menschliche Kontrolle über KI-Ergebnisse
+
+---
+
+## 7. Git Workflow
+
+main
+    Stabile Produktversionen
+
+feature/*
+    Neue Funktionen
+
+refactor/*
+    Architekturverbesserungen
+
+fix/*
+    Fehlerbehebungen
+
+release/*
+    Release-Vorbereitung
+
+Neue Funktionen werden vor dem Merge getestet.
+
+---
+
+## 8. Risiken und Einschränkungen
+
+- Heuristische Analysen können Fehlbewertungen erzeugen.
+- KI-generierte Aussagen können ungenau sein.
+- Erkannte Angriffspfade sind keine bestätigten Exploits.
+- Der Security Index ist keine zertifizierte Sicherheitsbewertung.
+- NIS2-Reporting ersetzt keine rechtliche Compliance-Prüfung.
+- Externe Abhängigkeiten können ausfallen.
+- Große Netzwerkscans können lange dauern.
+- GUI-Prozesse dürfen die Oberfläche nicht blockieren.
+- Kundendaten dürfen nicht unbeabsichtigt veröffentlicht werden.
+- Netzwerkscans erfolgen ausschließlich mit entsprechender Autorisierung.
+- Lizenzbedingungen externer Komponenten sind zu berücksichtigen.
+
+---
+
+## 9. Definition of Done
+
+Eine Funktion gilt als abgeschlossen, wenn:
+
+- [ ] Die Implementierung funktioniert.
+- [ ] Die Funktion getestet wurde.
+- [ ] Fehler angemessen behandelt werden.
+- [ ] Die Architektur eingehalten wird.
+- [ ] Die Dokumentation aktuell ist.
+- [ ] Keine vertraulichen Daten veröffentlicht werden.
+- [ ] Die Änderungen in Git eingecheckt wurden.
+
+Ein stabiler Release setzt zusätzlich erfolgreiche
+Integrations- und Regressionstests voraus.
+
+---
+
+## 10. Projektziele
+
+InfraLens verbindet:
+
+- Persönliche Weiterbildung
+- Portfolio-Entwicklung
+- Professionelle Softwareentwicklung
+- Infrastructure Analysis
+- IT Security
+- Automatisierung
+- KI-Integration
+- Kundenberatung
+- Langfristige kommerzielle Produktentwicklung
+
