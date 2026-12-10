@@ -1,16 +1,89 @@
-from customers.customer_manager import customer_menu
 
+from customers.customer_manager import (
+    customer_menu,
+    load_customers,
+    create_customer,
+    get_customer_by_id,
+    update_customer,
+    add_customer_note
+)
+
+
+# ==========================================
+# CLI INTERFACE
+# ==========================================
 
 def select_customer():
-    # Auftraggeber auswählen oder ohne Auftraggeber fortfahren
+
     customer = customer_menu()
 
     if customer:
+
         print(
             f"\n[+] Aktiver Auftraggeber: "
             f"{customer['company']}"
         )
+
     else:
-        print("\n[i] Kein Auftraggeber ausgewählt.")
+
+        print(
+            "\n[i] Kein Auftraggeber ausgewählt."
+        )
 
     return customer
+
+
+# ==========================================
+# APPLICATION INTERFACE
+# ==========================================
+
+def get_customers():
+
+    return load_customers()
+
+
+def register_customer(
+    company,
+    contact="",
+    location="",
+    email="",
+    phone="",
+    project="",
+    first_note=""
+):
+
+    return create_customer(
+        company=company,
+        contact=contact,
+        location=location,
+        email=email,
+        phone=phone,
+        project=project,
+        first_note=first_note
+    )
+
+
+def get_customer(customer_id):
+
+    return get_customer_by_id(customer_id)
+
+
+def edit_customer(customer_id, **fields):
+
+    return update_customer(
+        customer_id,
+        **fields
+    )
+
+
+def save_customer_note(
+    customer_id,
+    note_type,
+    text
+):
+
+    return add_customer_note(
+        customer_id,
+        note_type,
+        text
+    )
