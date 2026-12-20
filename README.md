@@ -1,263 +1,83 @@
-# Mini Mythos Platform
+# InfraLens
 
-Eine modulare Plattform für Infrastructure-, Netzwerk- und Security-Analyse mit Python, Automatisierung und KI-Unterstützung.
+InfraLens (ehemals Mini Mythos Platform) ist ein privates Python- und Homelab-Projekt zur Auswertung von Netzwerk- und Servicedaten und zur automatisierten Erstellung technischer Berichte.
 
-Mini Mythos dient als praxisnahes Homelab- und Portfolio-Projekt mit Fokus auf:
+Das Projekt dient der praktischen Vertiefung von Systemintegration, TCP/IP-Netzwerken, Python-Automatisierung und IT-Dokumentation. Es ist kein fertiges Netzwerkmanagement- oder Auditprodukt.
 
-- Infrastruktur verstehen
-- Netzwerke analysieren
-- Security bewerten
-- Angriffswege nachvollziehen
-- defensive Maßnahmen ableiten
-- Automatisierung und Reporting
+## Aktueller Entwicklungsstand
 
----
+Die Anwendung verarbeitet eine vorhandene Nmap-Textdatei für ein einzelnes Testsystem und erstellt einen Markdown-Bericht. Die Auswertung läuft über eine Kommandozeilen-Anwendung.
 
-## Projektziel
+| Bereich | Aktueller Umfang |
+| --- | --- |
+| Datenimport | Einlesen der Datei `scans/scan.txt`; TCP-Port, Status, Dienst und Version aus normalem Nmap-Textformat erfassen. |
+| Systeminformationen | IP-Adresse, Hostname, Betriebssystem und MAC-Adresse/Hersteller übernehmen, soweit im Scan enthalten. |
+| Netzwerkkontext | Einfache Hinweise anhand der ermittelten IP-Adresse. |
+| Technische Auswertung | Regelbasierte Priorisierung und Hinweise zu Diensten; keine verifizierten Schwachstellennachweise. |
+| Dokumentation | Automatisch erzeugter Markdown-Bericht mit Systemdaten, Dienstinformationen und Empfehlungen. |
+| Lokale KI | Für ergänzende Erklärungen ist eine Anbindung an Ollama vorgesehen; das Programm versucht beim Start, Ollama und das Modell `llama3` bereitzustellen. |
 
-Mini Mythos soll langfristig zu einer modularen Security- und Infrastructure-Analysis-Plattform ausgebaut werden.
+Die bestehenden Module enthalten auch modellhafte Sicherheitsbewertungen und Angriffspfad-Szenarien. Diese dienen der Veranschaulichung im Homelab und sind kein Nachweis realer Angriffsmöglichkeiten.
 
-Das Projekt kombiniert:
+## Einblick in das Projekt
 
-- Python-Automatisierung
-- Netzwerk-Analyse
-- Security Assessment
-- KI-Unterstützung
-- Reporting & Dokumentation
-- Homelab-Integration
+![Beispiel eines technischen Berichts](docs/screenshots/current/report_v4.png)
 
----
+Weitere Abbildungen: [Modularchitektur](docs/screenshots/current/architecture.png), [Systemerkennung](docs/screenshots/current/target_detection.png).
 
-## Screenshots
-
-### Plattform-Architektur
-
-![Architecture](docs/screenshots/current/architecture.png)
-
----
-
-### Security Assessment Report
-
-![Report](docs/screenshots/current/report_v4.png)
-
----
-
-### Angriffspfad-Simulation
-
-![Attack Paths](docs/screenshots/current/attack_paths.png)
-
----
-
-### Automatische Zielerkennung
-
-![Target Detection](docs/screenshots/current/target_detection.png)
-
-## Kernfunktionen
-
-### Infrastructure Discovery
-- Analyse von Nmap-Scans
-- automatische Zielerkennung
-- Erkennung von:
-  - Hostname
-  - IP-Adresse
-  - Betriebssystem
-  - MAC-Adresse / Hersteller
-
-### Security Analysis
-- Risikobewertung
-- Priorisierung kritischer Dienste
-- Security Findings
-- Angriffspfad-Simulation
-
-### Defensive Recommendations
-- Hardening-Empfehlungen
-- defensive Maßnahmen
-- Security-Kontext
-
-### Automation
-- automatische KI-Initialisierung
-- Ollama-Integration
-- automatisierte Report-Erstellung
-
-### Reporting
-- Executive Summary
-- Infrastructure Overview
-- Security Findings
-- Attack Path Simulation
-- Defensive Recommendations
-- Next Steps
-
----
+Die Screenshots stammen aus früheren Entwicklungsständen und können noch den bisherigen Projektnamen zeigen.
 
 ## Architektur
 
-mini-mythos-platform
-│
-├── src/
-│   ├── main.py
-│   │
-│   ├── core/
-│   │   ├── parser.py
-│   │   ├── report.py
-│   │   └── ai_assistant.py
-│   │
-│   ├── security/
-│   │   ├── analyzer.py
-│   │   ├── attack_paths.py
-│   │   └── defensive_recommendations.py
-│   │
-│   └── automation/
-│       └── setup_ai.py
-│
-├── scans/
-├── reports/
-├── docs/
-│
-├── README.md
-├── CHANGELOG.md
-├── requirements.txt
-└── .gitignore
-
----
-
-## Voraussetzungen
-
-- Python 3.x
-- Nmap
-- Ollama
-
-Ollama Download:
-
-https://ollama.com
-
----
-
-## Installation
-
-Repository klonen:
-
-git clone https://github.com/svenschult/mini-mythos-platform
-
-Projektordner öffnen:
-
-cd mini-mythos-platform
-
-Abhängigkeiten installieren:
-
-pip install -r requirements.txt
-
----
-
-## Nutzung
-
-### 1. Nmap-Scan erstellen
-
-Beispiel:
-
-nmap -sV -O -oN scan.txt <ZIEL-IP>
-
-Die Datei anschließend speichern unter:
-
-scans/scan.txt
-
----
-
-### 2. Plattform starten
-
-python src/main.py
-
----
-
-## Automatische KI-Initialisierung
-
-Beim Start passiert automatisch:
-
-- Ollama wird gestartet
-- KI-Modell wird geprüft
-- Modell wird geladen (falls nötig)
-
-Keine manuelle Einrichtung erforderlich.
-
----
-
-## Security-Ansatz
-
-Mini Mythos fokussiert sich nicht nur auf Angriffe, sondern auf das Verständnis kompletter Security-Szenarien.
-
-Die Plattform analysiert:
-- mögliche Angriffspfade
-- Risiken
-- Fehlkonfigurationen
-- defensive Maßnahmen
-- Infrastruktur-Kontext
-
----
-
-## Geplante Erweiterungen
-
-### Infrastructure
-- Netzwerk-Topologie
-- Host-Inventory
-- Netzwerksegmentierung
-- Asset Discovery
-
-### Security
-- erweiterte Angriffspfade
-- Schwachstellenanalyse
-- Hardening-Checks
-- laterale Bewegungsanalyse
-
-### Automation
-- automatischer Nmap-Scan
-- Vergleich mehrerer Scans
-- geplante Scans
-
-### Reporting
-- PDF-Export
-- Dashboard
-- modernes Web UI
-
----
+| Pfad | Aufgabe |
+| --- | --- |
+| `src/main.py` | Einstiegspunkt und Ablaufsteuerung |
+| `src/core/parser.py` | Verarbeitung der Nmap-Textdatei und Systeminformationen |
+| `src/core/report.py` | Erstellung des Markdown-Berichts |
+| `src/core/ai_assistant.py` | Schnittstelle zur lokalen Ollama-API |
+| `src/infrastructure/network_analysis.py` | Einordnung des Netzwerkkontexts |
+| `src/security/` | Regelbasierte Bewertungen und Empfehlungen |
+| `src/automation/setup_ai.py` | Start- und Modellprüfung für Ollama |
 
 ## Technologien
 
-- Python
-- Nmap
-- Ollama
-- Requests
-- Git / GitHub
+Python, Nmap (Quelldaten), Requests, Ollama, Markdown und Git/GitHub.
 
----
+## Einrichtung und Nutzung
 
-## Projektstatus
+Voraussetzungen: Python 3, Git, eine Nmap-Textdatei aus einem eigenen oder ausdrücklich freigegebenen Testsystem sowie eine lokale [Ollama-Installation](https://ollama.com/) für die KI-Erklärungen.
 
-Aktive Entwicklung
+```bash
+git clone https://github.com/svenschult/infralens.git
+cd infralens
+python -m pip install -r requirements.txt
+```
 
-Aktueller Fokus:
-- modulare Architektur
-- Security-Analyse
-- Infrastruktur-Verständnis
-- Homelab-Integration
-- Automatisierung
+Die Scan-Datei als `scans/scan.txt` ablegen. Falls die Verzeichnisse `scans` und `reports` fehlen, diese vor dem Start anlegen.
 
----
+```bash
+python src/main.py
+```
 
-## Autor
+Der Bericht wird unter `reports/report.md` erstellt. Beim Start kann Ollama das Modell herunterladen; dafür können Internetzugang und zusätzlicher Speicherplatz erforderlich sein.
 
-Sven
+## Grenzen und geplante Erweiterungen
 
----
+- Der Parser unterstützt derzeit nur ausgewählte Zeilen des Nmap-Textformats. Eine zuverlässige Mehrhost-Inventarisierung ist noch nicht umgesetzt.
+- Die Netzwerkhinweise und Risikoeinstufungen sind heuristisch und müssen fachlich überprüft werden. KI-Ausgaben können fehlerhaft sein.
+- Automatisierte Scans, vollständige Asset-Verwaltung, Topologie, historische Vergleiche, grafische Oberfläche und PDF-Export sind nicht als fertig implementierte Funktionen dieses Entwicklungsstands zu verstehen.
+- Eine umfassende Funktions-, Sicherheits- und Produktionsprüfung steht aus.
 
-## Hinweis
+Weitere Informationen zum bisherigen Entwicklungsverlauf: [Changelog](CHANGELOG.md).
 
-Dieses Projekt dient ausschließlich zu Lern-, Analyse- und Demonstrationszwecken in kontrollierten Umgebungen.
+## Nutzung und Urheberrecht
 
-Keine Nutzung gegen fremde Systeme ohne ausdrückliche Erlaubnis.
-
----
-
-## Urheberrecht
+Dieses Projekt ist ausschließlich für Lern-, Analyse- und Demonstrationszwecke in eigenen oder ausdrücklich autorisierten Testumgebungen bestimmt.
 
 Copyright © 2026 Sven Schult. Alle Rechte vorbehalten.
 
 Eine Nutzung, Vervielfältigung, Veränderung, Weitergabe oder kommerzielle Verwertung bedarf der vorherigen ausdrücklichen Genehmigung des Rechteinhabers, soweit gesetzlich nicht anders gestattet.
+
+## Autor
+
+[Sven Schult](https://github.com/svenschult)
