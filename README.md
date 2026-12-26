@@ -6,6 +6,8 @@ InfraLens wertet Nmap-Textdateien lokal unter Windows aus. IT-Verantwortliche in
 
 **Entwicklungsstand (v1.0.0-dev):** Die Desktop-Oberfläche eignet sich zur interaktiven Auswertung. Berichte werden derzeit über die Kommandozeile erstellt. Vor einem Einsatz mit Kundendaten sind insbesondere die Hostzuordnung und die Trennung von Aufträgen zu prüfen. Die [Entwicklungsroadmap](docs/ENTWICKLUNGSROADMAP.md) beschreibt die offenen Aufgaben und Freigabekriterien.
 
+Das [Sicherheits- und Datenschutzkonzept](docs/SICHERHEIT_UND_DATENSCHUTZ.md) beschreibt die geplanten Schutzmaßnahmen und die vor einem Einsatz erforderlichen Nachweise. Der Labormodus ist noch nicht implementiert.
+
 ## Einrichtung unter Windows
 
 Vorausgesetzt werden Python 3.13 und die Pakete PySide6, requests, matplotlib und reportlab aus [requirements.txt](requirements.txt). Alle Befehle in PowerShell im Projektstamm ausführen. Dort sucht InfraLens nach der Konfiguration.
