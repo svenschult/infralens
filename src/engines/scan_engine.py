@@ -5,7 +5,7 @@ from pathlib import Path
 
 from automation.nmap_runner import (
     run_nmap_scan,
-    get_scan_environment,
+    find_nmap_executable,
     validate_scan_target,
     build_nmap_command
 )
@@ -17,7 +17,8 @@ from automation.nmap_runner import (
 
 def get_scan_information():
 
-    return get_scan_environment()
+    # Beim Öffnen der GUI keine Netzwerkverbindung aufbauen.
+    return {"nmap_path": find_nmap_executable()}
 
 
 def validate_target(target):
@@ -67,7 +68,8 @@ def import_scan_file(file_path):
 # CLI INTERFACE
 # ==========================================
 
-def select_scan_source(scan_dir, input_file):
+def select_scan_source(scan_dir, input_file) -> tuple[str, bool] | None:
+    """Liefert Dateipfad und Kennzeichen für einen lokalen Scan."""
 
     print("\n[+] Scan-Auswahl")
 
@@ -88,7 +90,7 @@ def select_scan_source(scan_dir, input_file):
 
         try:
 
-            return import_scan_file(input_path)
+            return import_scan_file(input_path), False
 
         except (OSError, ValueError) as error:
 
@@ -115,7 +117,7 @@ def select_scan_source(scan_dir, input_file):
 
             return None
 
-        return scan_output_path
+        return scan_output_path, True
 
     if scan_choice == "3":
 

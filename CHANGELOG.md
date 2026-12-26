@@ -4,6 +4,13 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+### Offlinebetrieb
+
+- Modellanfragen im Markdown-Export erfordern eine ausdrückliche boolesche Aktivierung.
+- Automatische Dienststarts und Modellinstallation entfallen.
+- Dateiimport und GUI-Start verzichten auf die Netzwerkermittlung. Das GUI-Ziel bleibt zunächst leer.
+- Die interne CLI-Quellenauswahl liefert zusätzlich zum Pfad die Herkunft des Scans.
+
 ### Hinzugefügt
 - Engine-Architektur eingeführt
 - `runtime_engine.py` hinzugefügt

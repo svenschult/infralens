@@ -17,7 +17,15 @@ def get_scanner_ip():
         return "Unbekannt"
 
 
-def create_scan_context():
+def create_scan_context(*, local_scan: bool = False) -> dict:
+    if not local_scan:
+        return {
+            "scanner_ip": "Unbekannt",
+            "scanner_role": "Prüfgerät / Scan-System",
+            "exclude_from_inventory": False,
+            "note": "Das ursprüngliche Prüfgerät wurde noch nicht eindeutig zugeordnet.",
+        }
+
     # Kontext zum Prüfgerät erstellen
     scanner_ip = get_scanner_ip()
 

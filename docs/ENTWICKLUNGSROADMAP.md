@@ -33,6 +33,8 @@ Die Zusatzprüfungen erfolgten separat mit temporären Dateien und gesperrten Py
 
 ### 01 · Offlinebetrieb als sichere Ausgangslage
 
+**Status im Entwicklungsbranch:** Zur Prüfung umgesetzt. Standardwert aus, ausschließlich boolesches True aktiviert Erklärungen. Automatisches Setup entfernt, Bereitstellung erfolgt separat von Hand. Import und GUI-Start ohne Netzwerkermittlung. Alle 13 Tests bestanden. `tests/test_offline.py` prüft den CLI-Import mit synthetischen Einstellungen, getrennten Ausgaben und simuliert fehlendem Nmap und Ollama. Die Testsuite griff weder auf Kundendateien noch auf die lokale Konfigurationsdatei zu. Die fachliche Validierung aktivierter Modellantworten bleibt bei P2. Die folgenden Fundstellen beschreiben den Ausgangsstand.
+
 `config/settings.json` aktiviert die Modellfunktion. `main.py:27–38`, `engines/runtime_engine.py:5–19` und `automation/setup_ai.py:6–50` können vor der Quellenauswahl einen Dienst starten und ein Modell nachladen. Der Verfügbarkeitstest hat kein Zeitlimit. `reporting/markdown_report.py:53,256` und `engines/report_engine.py:82` verwenden standardmäßig True. Der Assistent gibt unvalidierten Text oder Fehlerdetails zurück.
 
 **Abnahme.** Ausgeschaltet, fehlend oder ungültig führt zu null Modellanfragen, Dienststarts und Downloads, auch bei direktem Export. Tests überwachen die tatsächliche Laufzeitinitialisierung und den HTTP-Transport. Reiner Import benötigt weder Netzverbindung noch Nmap oder Ollama. Externe Verarbeitung bleibt deaktiviert. Aktivierung und Modellinstallation sind getrennte, bewusste Entscheidungen.

@@ -5,7 +5,7 @@
     "report_directory": "reports",
     "history_directory": "history",
 
-    "enable_ai": true,
+    "enable_ai": false,
     "enable_nis2": true,
 
     "default_scan_mode": "manual",

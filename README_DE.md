@@ -85,6 +85,19 @@ Geplant:
 
 ---
 
+## Offlinebetrieb
+
+Aus dem Projektordner mit Python 3.13 und den Abhängigkeiten aus `requirements.txt` starten.
+In der CLI (`python src/main.py`) nach der Kundenauswahl Option 1 für die vorhandene Datei wählen.
+Die GUI (`python src/gui_main.py`) bietet den Dateiimport auf der Scanner-Seite. Das Zielfeld bleibt
+beim Start leer. Die Anwendung ermittelt beim Import keine lokale IP-Adresse.
+
+Import und Analyse sowie der CLI-Export funktionieren ohne Netzwerk, Nmap und Ollama.
+Nur der JSON-Wert `true` für `enable_ai` in `config/settings.json` aktiviert lokale Erklärungen
+im Markdown-Export. Dazu müssen Ollama und das Modell llama3 separat bereitgestellt und
+Ollama manuell gestartet werden. InfraLens installiert keine Modelle und startet keinen Dienst.
+Bestehende Konfigurationen mit `true` bleiben aktiv. Für Offlinebetrieb auf `false` setzen.
+
 ## Künstliche Intelligenz
 
 * ✅ KI-Erklärungen zu Sicherheitsrisiken

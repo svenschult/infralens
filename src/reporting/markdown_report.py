@@ -50,7 +50,7 @@ def create_markdown_report(
     scan_context,
     management_intelligence,
     *,
-    enable_ai: bool = True
+    enable_ai: bool = False
 ) -> None:
     now = datetime.now().strftime("%d.%m.%Y %H:%M")
 
@@ -253,7 +253,7 @@ def create_markdown_report(
         content += f"- Priorität: {finding['priority']}\n"
         content += f"- Empfehlung: {finding['recommendation']}\n"
         content += f"- Security-Hinweis: {finding['pentest_hint']}\n"
-        if enable_ai:
+        if enable_ai is True:
             content += f"- KI-Erklärung: {generate_ai_explanation(finding)}\n"
 
         if finding.get("notes"):

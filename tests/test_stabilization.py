@@ -189,12 +189,12 @@ class StabilizationTests(unittest.TestCase):
                     patch.object(cli, "load_config", return_value=config),
                     patch.object(cli, "create_scan_context", return_value=self.context),
                     patch.object(cli, "select_customer"),
-                    patch.object(cli, "select_scan_source", return_value=self.scan_path),
+                    patch.object(cli, "select_scan_source", return_value=(self.scan_path, False)),
                     patch.object(cli, "select_report_types", return_value={
                         "create_normal_report": True, "create_nis2_report": True,
                     }),
                     patch("engines.runtime_engine.run_dependency_check"),
-                    patch("engines.runtime_engine.setup_ai") as setup_ai,
+                    patch("subprocess.Popen") as process,
                     patch("reporting.markdown_report.generate_ai_explanation") as explain,
                     patch("requests.sessions.Session.request") as request,
                     patch("reporting.report_charts.create_temp_chart_path",
@@ -204,7 +204,7 @@ class StabilizationTests(unittest.TestCase):
                 ):
                     cli.main()
 
-                setup_ai.assert_not_called()
+                process.assert_not_called()
                 explain.assert_not_called()
                 request.assert_not_called()
                 self.assertTrue(any(

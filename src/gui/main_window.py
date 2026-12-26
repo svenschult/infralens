@@ -356,20 +356,6 @@ class MainWindow(QMainWindow):
 
             scan_context = create_scan_context()
 
-            # Importierte Dateien können von einem
-            # anderen Prüfgerät stammen.
-            # Daher zunächst keine automatische
-            # Ausgrenzung anhand der aktuellen IP.
-
-            scan_context["scanner_ip"] = "Unbekannt"
-
-            scan_context["exclude_from_inventory"] = False
-
-            scan_context["note"] = (
-                "Das ursprüngliche Prüfgerät wurde "
-                "noch nicht eindeutig zugeordnet."
-            )
-
             self.analysis_worker = AnalysisWorker(
                 input_path=self.current_scan_path,
                 scan_context=scan_context,

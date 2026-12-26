@@ -24,7 +24,7 @@ def main():
     report_dir = config["report_directory"]
     history_folder = config["history_directory"]
 
-    enable_ai = config.get("enable_ai", True)
+    enable_ai = config.get("enable_ai") is True
     enable_nis2 = config.get("enable_nis2", True)
 
     os.makedirs(report_dir, exist_ok=True)
@@ -34,25 +34,20 @@ def main():
 
     print("\n[+] InfraLens startet...")
 
-    # Scan-Kontext erstellen
-    scan_context = create_scan_context()
-
-    print(
-        f"\n[i] Prüfgerät erkannt: "
-        f"{scan_context['scanner_ip']}"
-    )
-
     # Auftraggeber auswählen
     customer = select_customer()
 
     # Scan-Quelle auswählen
-    input_path = select_scan_source(
+    source = select_scan_source(
         scan_dir,
         input_file
     )
 
-    if input_path is None:
+    if source is None:
         return
+
+    input_path, local_scan = source
+    scan_context = create_scan_context(local_scan=local_scan)
 
     # Report-Typen auswählen
     report_selection = select_report_types(enable_nis2)
