@@ -9,21 +9,12 @@ def analyze_network(target_info):
     try:
         ip_obj = ipaddress.ip_address(ip)
 
-        if ip_obj.is_private:
-            results.append("Privates Netzwerk erkannt")
+        private_ranges = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+        if any(ip_obj in ipaddress.ip_network(block) for block in private_ranges):
+            results.append("Privater IPv4-Adressbereich. Interne Netzzugehörigkeit ungeprüft.")
+        results.append("Die Adresse allein belegt keine Erreichbarkeit von außen.")
 
-        if ip.startswith("192.168."):
-            results.append("Typisches Heim- oder Homelab-Netz erkannt")
-
-        if ip.startswith("10."):
-            results.append("10er Netzwerk erkannt (internes Netzwerk möglich)")
-
-        if ip.startswith("172.16.") or ip.startswith("172.17.") or ip.startswith("172.18."):
-            results.append("172er privates Netzwerk erkannt")
-
-        results.append("Weitere interne Systeme im gleichen Netzwerk möglich")
-
-    except Exception:
+    except ValueError:
         results.append("Netzwerk-Analyse nicht möglich")
 
     return results

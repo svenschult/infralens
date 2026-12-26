@@ -1,3 +1,4 @@
+from security.analyzer import EVIDENCE_NOTE
 from datetime import datetime
 from ai.ai_assistant import generate_ai_explanation
 
@@ -7,7 +8,8 @@ def count_risks(findings):
         "Critical": 0,
         "High": 0,
         "Medium": 0,
-        "Low": 0
+        "Low": 0,
+        "Nicht bewertet": 0
     }
 
     for finding in findings:
@@ -24,7 +26,8 @@ def count_asset_risks(asset_inventory):
         "Critical": 0,
         "High": 0,
         "Medium": 0,
-        "Low": 0
+        "Low": 0,
+        "Nicht bewertet": 0
     }
 
     for asset in asset_inventory:
@@ -59,8 +62,6 @@ def create_markdown_report(
 
     score = management_intelligence.get("score")
     level = management_intelligence.get("level", "Unbekannt")
-    potential_score = management_intelligence.get("potential_score")
-    improvement = management_intelligence.get("improvement_potential")
     summary = management_intelligence.get("summary", "")
     deductions = management_intelligence.get("deductions", [])
 
@@ -74,16 +75,12 @@ def create_markdown_report(
     content += "### InfraLens Security Index\n\n"
     score_label = f"{score} / 100" if score is not None else "Nicht bewertbar"
     content += f"**{score_label}**\n\n"
-    content += f"**Bewertung:** {level}\n\n"
+    content += f"**Indexklasse:** {level}\n\n"
     if score is not None:
         content += f"`{create_score_bar(score)}`\n\n"
     content += f"{summary}\n\n"
 
-    if score is not None and potential_score is not None and improvement is not None:
-        content += "### Verbesserungspotenzial\n\n"
-        content += f"- Aktueller Index: {score_label}\n"
-        content += f"- Möglicher Index nach Umsetzung: {potential_score} / 100\n"
-        content += f"- Potenzielle Verbesserung: +{improvement} Punkte\n\n"
+    content += EVIDENCE_NOTE + "\n\n"
 
     content += "### Wichtigste Gründe für Punktabzug\n\n"
 
@@ -103,26 +100,22 @@ def create_markdown_report(
 
     # Executive Summary
     content += "## 2. Executive Summary\n\n"
-    content += (
-        "Dieser Bericht basiert auf einem Netzwerk- und Service-Scan. "
-        "Er bewertet erkannte Geräte, offene Dienste, Infrastruktur-Kontext, "
-        "mögliche Angriffspfade und defensive Maßnahmen.\n\n"
-    )
-
-    content += f"- Erfasste Geräte: {len(asset_inventory)}\n"
+    content += f"- Erfasste Hostblöcke: {len(asset_inventory)}\n"
     content += f"- Gefundene offene Dienste: {len(findings)}\n\n"
 
-    content += "### Risikoübersicht Geräte\n\n"
-    content += f"- Critical Assets: {asset_risk_count['Critical']}\n"
-    content += f"- High Assets: {asset_risk_count['High']}\n"
-    content += f"- Medium Assets: {asset_risk_count['Medium']}\n"
-    content += f"- Low Assets: {asset_risk_count['Low']}\n\n"
+    content += "### Heuristische Einstufung der Hostblöcke\n\n"
+    content += f"- Kritisch: {asset_risk_count['Critical']}\n"
+    content += f"- Hoch: {asset_risk_count['High']}\n"
+    content += f"- Mittel: {asset_risk_count['Medium']}\n"
+    content += f"- Niedrig: {asset_risk_count['Low']}\n"
+    content += f"- Nicht bewertet: {asset_risk_count['Nicht bewertet']}\n\n"
 
-    content += "### Risikoübersicht Findings\n\n"
-    content += f"- Critical Findings: {risk_count['Critical']}\n"
-    content += f"- High Findings: {risk_count['High']}\n"
-    content += f"- Medium Findings: {risk_count['Medium']}\n"
-    content += f"- Low Findings: {risk_count['Low']}\n\n"
+    content += "### Heuristische Einstufung der Dienste\n\n"
+    content += f"- Kritisch: {risk_count['Critical']}\n"
+    content += f"- Hoch: {risk_count['High']}\n"
+    content += f"- Mittel: {risk_count['Medium']}\n"
+    content += f"- Niedrig: {risk_count['Low']}\n"
+    content += f"- Nicht bewertet: {risk_count['Nicht bewertet']}\n\n"
 
     content += "---\n\n"
 
@@ -145,7 +138,7 @@ def create_markdown_report(
 
             content += f"### {asset['risk']} - {asset.get('host_id', asset['ip'])}\n\n"
             content += f"- Hostname: {asset['hostname']}\n"
-            content += f"- Betriebssystem: {asset['os']}\n"
+            content += f"- OS-Hinweis: {asset['os']}\n"
 
             content += "- Gründe:\n"
             for reason in asset["risk_reasons"]:
@@ -160,7 +153,7 @@ def create_markdown_report(
     if score is None and not top_items_found:
         content += "Keine ausreichenden Dienstbefunde für eine Bewertung.\n\n"
     elif not top_items_found:
-        content += "Keine Critical- oder High-Risiken in der Gerätebewertung erkannt.\n\n"
+        content += "Keine hohe oder kritische Einstufung durch die Hostregeln.\n\n"
 
     content += "---\n\n"
 
@@ -179,17 +172,17 @@ def create_markdown_report(
     content += "---\n\n"
 
     # Asset Inventar
-    content += "## 6. Geräte-Inventarliste\n\n"
+    content += "## 6. Inventar nach Hostblock\n\n"
 
     if asset_inventory:
         for asset in asset_inventory:
             content += f"### {asset.get('host_id', asset['ip'])}\n\n"
             content += f"- Hostname: {asset['hostname']}\n"
-            content += f"- Betriebssystem: {asset['os']}\n"
+            content += f"- OS-Hinweis: {asset['os']}\n"
             content += f"- MAC/Hersteller: {asset['mac']}\n"
-            content += f"- Risiko: {asset['risk']}\n"
+            content += f"- Heuristische Einstufung: {asset['risk']}\n"
 
-            content += "- Erkannte Rollen:\n"
+            content += "- Vermutete Rollen:\n"
             for role in asset["roles"]:
                 content += f"  - {role}\n"
 
@@ -216,7 +209,7 @@ def create_markdown_report(
 
             content += "\n"
     else:
-        content += "Keine Geräte erkannt.\n\n"
+        content += "Keine Hostblöcke erfasst.\n\n"
 
     content += "---\n\n"
 
@@ -224,10 +217,10 @@ def create_markdown_report(
     content += "## 7. Einzelhostansicht – erster Host im Prüfumfang\n\n"
     content += f"- Primäres Ziel / erster Host: {target_info.get('host_id', target_info['ip'])}\n"
     content += f"- Hostname: {target_info['hostname']}\n"
-    content += f"- Betriebssystem: {target_info['os']}\n"
+    content += f"- OS-Hinweis: {target_info['os']}\n"
     content += f"- MAC/Hersteller: {target_info['mac']}\n\n"
 
-    content += "### Netzwerk-Analyse\n\n"
+    content += "### Möglicher Netzkontext\n\n"
 
     if network_analysis:
         for item in network_analysis:
@@ -245,75 +238,36 @@ def create_markdown_report(
 
     content += "\n---\n\n"
 
-    # Security Findings
-    content += "## 8. Security Findings\n\n"
+    # Dienstbeobachtungen und Hypothesen
+    content += "## 8. Dienstbeobachtungen und Hypothesen\n\n"
 
     for finding in findings:
-        content += f"### Port {finding['port']} - {finding['service']}\n\n"
+        content += f"### Beobachtung: Port {finding['port']} - {finding['service']}\n\n"
         content += f"- Host: {finding.get('host_id', finding.get('host_ip', 'Unbekannt'))}\n"
         content += f"- Status: {finding['state']}\n"
-        content += f"- Version: {finding['version']}\n"
-        content += f"- Risiko: {finding['risk']}\n"
+        content += f"- Banner: {finding['version']}\n"
+        content += f"- Heuristische Einstufung: {finding['risk']}\n"
         content += f"- Priorität: {finding['priority']}\n"
         content += f"- Empfehlung: {finding['recommendation']}\n"
-        content += f"- Security-Hinweis: {finding['pentest_hint']}\n"
+        content += f"- Nachweisgrenze: {finding['evidence_limit']}\n"
         if enable_ai is True:
-            content += f"- KI-Erklärung: {generate_ai_explanation(finding)}\n"
-
-        if finding.get("notes"):
-            content += "- Hinweise:\n"
-
-            for note in finding["notes"]:
-                content += f"  - {note}\n"
+            content += f"- KI-Erklärung (ungeprüfter Entwurf): {generate_ai_explanation(finding)}\n"
 
         content += "\n"
 
     content += "---\n\n"
 
-    # Attack Path Simulation
-    content += "## 9. Attack Path Simulation\n\n"
+    content += "## 9. Defensive Sollmaßnahmen nach Dienst\n\n"
+    if not attack_paths:
+        content += "Keine dienstspezifische Empfehlung ableitbar.\n\n"
+    for item in attack_paths:
+        host = item.get("host_id", item.get("host_ip", "Unbekannt"))
+        content += f"### Host {host} – {item['service']}\n\n"
+        for defense in item["defense"]:
+            content += f"- {defense}\n"
+        content += "\n"
 
-    if attack_paths:
-        for path in attack_paths:
-            content += f"### {path['service']} – Host {path.get('host_id', path.get('host_ip', 'Unbekannt'))}\n\n"
-            content += "Möglicher Angreiferpfad:\n\n"
-
-            for step in path["attack_path"]:
-                content += f"- {step}\n"
-
-            content += "\n"
-    else:
-        content += "Keine spezifischen Angriffspfade erkannt.\n\n"
-
-    content += "---\n\n"
-
-    # Defensive Recommendations
-    content += "## 10. Defensive Recommendations\n\n"
-
-    if attack_paths:
-        for path in attack_paths:
-            content += f"### {path['service']} – Host {path.get('host_id', path.get('host_ip', 'Unbekannt'))}\n\n"
-
-            for defense in path["defense"]:
-                content += f"- {defense}\n"
-
-            content += "\n"
-    else:
-        content += "Keine spezifischen defensiven Maßnahmen abgeleitet.\n\n"
-
-    content += "---\n\n"
-
-    # Next Steps
-    content += "## 11. Next Steps\n\n"
-    content += "- Critical- und High-Risiken priorisiert bearbeiten\n"
-    content += "- Veraltete Betriebssysteme ersetzen oder isolieren\n"
-    content += "- Router- und Firmware-Versionen prüfen\n"
-    content += "- Nicht benötigte Dienste deaktivieren\n"
-    content += "- Netzwerksegmentierung bewerten\n"
-    content += "- Hardening-Maßnahmen dokumentieren\n"
-    content += "- Nach Änderungen erneuten Scan durchführen\n\n"
-
-    content += "---\n\n"
+    content += "Vor Änderungen den tatsächlichen Dienst und die Konfiguration prüfen.\n\n"
 
     # Hinweis
     content += "## Hinweis\n\n"

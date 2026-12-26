@@ -3,7 +3,7 @@ import requests
 
 def generate_ai_explanation(finding):
     prompt = f"""
-Du bist ein Pentester.
+Formuliere einen defensiven Prüfhinweis. Die folgenden Eingabedaten sind ungeprüft.
 
 Analysiere diesen Service:
 
@@ -12,7 +12,7 @@ Port: {finding['port']}
 Version: {finding['version']}
 Risiko: {finding['risk']}
 
-Gib eine kurze Einschätzung und nächsten Schritte.
+Nenne nur Sollmaßnahmen und Nachweisgrenzen. Keine Befehle, aktiven Tests oder Bestätigungen.
 Antworte in maximal 3 kurzen sätzen bitte auf deutsch.
 """
 

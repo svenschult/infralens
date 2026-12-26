@@ -4,14 +4,17 @@
 
 
 def calculate_infralens_security_index(asset_inventory, action_plan):
-    if not any(asset.get("services") for asset in asset_inventory):
+    if not any(
+        asset.get("services") and asset.get("risk") in {"Low", "Medium", "High", "Critical"}
+        for asset in asset_inventory
+    ):
         return {
             "score": None,
             "level": "Nicht bewertbar",
             "deductions": [],
             "potential_score": None,
             "improvement_potential": None,
-            "summary": "Für den Security Index liegen keine Dienstbefunde zu den erfassten Assets vor."
+            "summary": "Keine bewertbaren Dienstbeobachtungen. Die Sicherheitslage bleibt offen."
         }
 
     # Startwert
@@ -32,9 +35,9 @@ def calculate_infralens_security_index(asset_inventory, action_plan):
             improvement_potential += 20
 
             deductions.append({
-                "category": "Geräterisiko",
+                "category": "Hosthypothese",
                 "points": 20,
-                "reason": f"Kritisches Gerät erkannt: {hostname} ({ip})",
+                "reason": f"Kritische Einstufung: {hostname} ({ip})",
                 "detail": os_info
             })
 
@@ -43,9 +46,9 @@ def calculate_infralens_security_index(asset_inventory, action_plan):
             improvement_potential += 10
 
             deductions.append({
-                "category": "Geräterisiko",
+                "category": "Hosthypothese",
                 "points": 10,
-                "reason": f"Hohes Risiko erkannt: {hostname} ({ip})",
+                "reason": f"Hohe Einstufung: {hostname} ({ip})",
                 "detail": os_info
             })
 
@@ -54,9 +57,9 @@ def calculate_infralens_security_index(asset_inventory, action_plan):
             improvement_potential += 5
 
             deductions.append({
-                "category": "Geräterisiko",
+                "category": "Hosthypothese",
                 "points": 5,
-                "reason": f"Mittleres Risiko erkannt: {hostname} ({ip})",
+                "reason": f"Mittlere Einstufung: {hostname} ({ip})",
                 "detail": os_info
             })
 
@@ -93,70 +96,15 @@ def calculate_infralens_security_index(asset_inventory, action_plan):
 
 
 def get_score_level(score):
-    if score >= 90:
-        return "Sehr gut"
-
-    if score >= 80:
-        return "Gut"
-
-    if score >= 60:
-        return "Verbesserungsbedarf"
-
-    if score >= 40:
-        return "Erhöhtes Risiko"
-
-    return "Kritischer Zustand"
+    return f"{100 - score} Punkte Abzug im Regelmodell"
 
 
 def create_management_summary(score, asset_inventory, action_plan):
-    critical_assets = count_assets_by_risk(asset_inventory, "Critical")
-    high_assets = count_assets_by_risk(asset_inventory, "High")
-
-    open_actions = len(action_plan)
-
-    summary = (
-        f"Der aktuelle InfraLens Security Index liegt bei {score}/100 Punkten. "
+    assessed = sum(item["risk"] != "Nicht bewertet" for item in asset_inventory)
+    return (
+        f"Der heuristische Index von {score}/100 beruht auf "
+        f"{assessed} von {len(asset_inventory)} Hostblöcken. "
+        "Mehrere Blöcke können dasselbe System beschreiben. "
+        "Der Index belegt weder Sicherheit noch eine Schwachstelle. "
+        f"Vorgeschlagene Maßnahmen: {len(action_plan)}."
     )
-
-    if score >= 80:
-        summary += (
-            "Die aktuelle Sicherheitslage wirkt grundsätzlich stabil. "
-            "Einzelne Verbesserungen sollten dennoch geprüft und dokumentiert werden."
-        )
-
-    elif score >= 60:
-        summary += (
-            "Die Sicherheitslage zeigt erkennbaren Verbesserungsbedarf. "
-            "Mehrere Maßnahmen sollten priorisiert umgesetzt werden."
-        )
-
-    elif score >= 40:
-        summary += (
-            "Die Sicherheitslage weist ein erhöhtes Risiko auf. "
-            "Kritische und hohe Risiken sollten zeitnah bearbeitet werden."
-        )
-
-    else:
-        summary += (
-            "Die Sicherheitslage ist kritisch. "
-            "Eine kurzfristige technische und organisatorische Nachbesserung wird empfohlen."
-        )
-
-    summary += (
-        f" Es wurden {len(asset_inventory)} Geräte erfasst. "
-        f"Davon weisen {critical_assets} Geräte ein kritisches und "
-        f"{high_assets} Geräte ein hohes Risiko auf. "
-        f"Der Maßnahmenplan enthält {open_actions} priorisierte Punkte."
-    )
-
-    return summary
-
-
-def count_assets_by_risk(asset_inventory, risk_level):
-    count = 0
-
-    for asset in asset_inventory:
-        if asset.get("risk") == risk_level:
-            count += 1
-
-    return count

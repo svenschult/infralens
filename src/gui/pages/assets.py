@@ -36,7 +36,7 @@ class AssetPage(QWidget):
         title.setObjectName("pageTitle")
 
         description = QLabel(
-            "Erkannte Geräte, Dienste und Sicherheitsrisiken."
+            "Hostblöcke mit Dienstbeobachtungen und unbestätigten Hinweisen."
         )
 
         description.setObjectName("pageDescription")
@@ -64,9 +64,9 @@ class AssetPage(QWidget):
             "IP-Adresse",
             "Hostname",
             "Betriebssystem",
-            "Geräterolle",
+            "Vermutete Rollen",
             "Dienste",
-            "Risiko",
+            "Einstufung",
         ])
 
         self.table.setSelectionBehavior(
@@ -95,14 +95,14 @@ class AssetPage(QWidget):
         layout.addWidget(self.table, 1)
 
         self.asset_count = QLabel(
-            "Noch keine Geräte geladen"
+            "Noch keine Hostblöcke geladen"
         )
 
         self.asset_count.setObjectName("subtitle")
 
         layout.addWidget(self.asset_count)
 
-        detail_title = QLabel("Gerätedetails")
+        detail_title = QLabel("Details zum Hostblock")
         detail_title.setObjectName("metricTitle")
 
         layout.addWidget(detail_title)
@@ -111,7 +111,7 @@ class AssetPage(QWidget):
         self.details.setReadOnly(True)
 
         self.details.setPlaceholderText(
-            "Wählen Sie ein Gerät aus der Liste aus."
+            "Wählen Sie einen Hostblock aus der Liste aus."
         )
 
         layout.addWidget(self.details, 1)
@@ -163,6 +163,7 @@ class AssetPage(QWidget):
             "High": "Hoch",
             "Medium": "Mittel",
             "Low": "Niedrig",
+            "Nicht bewertet": "Nicht bewertet",
         }
 
         for row, asset in enumerate(self.visible_assets):
@@ -203,7 +204,7 @@ class AssetPage(QWidget):
 
         self.asset_count.setText(
             f"{len(self.visible_assets)} von "
-            f"{len(self.assets)} Geräten"
+            f"{len(self.assets)} Hostblöcken"
         )
 
     def show_details(self):
@@ -226,9 +227,9 @@ class AssetPage(QWidget):
             f"Hostname: {asset.get('hostname', 'Unbekannt')}",
             f"IP-Adresse: {asset.get('host_id', asset.get('ip', 'Unbekannt'))}",
             f"MAC-Adresse: {asset.get('mac', 'Unbekannt')}",
-            f"Betriebssystem: {asset.get('os', 'Unbekannt')}",
+            f"OS-Hinweis: {asset.get('os', 'Unbekannt')}",
             "",
-            "ERKANNTE DIENSTE",
+            "Beobachtungen aus der Nmap-Datei",
             "================",
         ]
 
@@ -240,9 +241,11 @@ class AssetPage(QWidget):
                 f"{service.get('version', '')}"
             )
 
+            lines.append(service.get("evidence_limit", "Dienstangabe ungeprüft."))
+
         lines.extend([
             "",
-            "RISIKOBEWERTUNG",
+            "Hypothesen und Nachweisgrenzen",
             "===============",
         ])
 

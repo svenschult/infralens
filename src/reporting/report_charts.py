@@ -26,7 +26,8 @@ def create_risk_distribution_chart(asset_inventory):
         "Critical": 0,
         "High": 0,
         "Medium": 0,
-        "Low": 0
+        "Low": 0,
+        "Nicht bewertet": 0
     }
 
     for asset in asset_inventory:
@@ -83,7 +84,7 @@ def create_asset_role_chart(asset_inventory):
     figure = Figure(figsize=(7, 4))
     axes = figure.subplots()
     axes.bar(labels, values)
-    axes.set_title("Geräte-Rollen")
+    axes.set_title("Vermutete Rollen")
     axes.set_xticks(axes.get_xticks(), labels, rotation=35, ha="right")
     return render_chart(figure)
 
@@ -116,7 +117,7 @@ def create_os_distribution_chart(asset_inventory):
     figure = Figure(figsize=(7, 4))
     axes = figure.subplots()
     axes.bar(labels, values)
-    axes.set_title("Betriebssystem-Verteilung")
+    axes.set_title("Betriebssystemhinweise")
     axes.set_xticks(axes.get_xticks(), labels, rotation=35, ha="right")
     return render_chart(figure)
 

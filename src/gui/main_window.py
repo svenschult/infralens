@@ -428,7 +428,7 @@ class MainWindow(QMainWindow):
         )
 
         self.scanner_page.write_log(
-            f"[INFO] Erfasste Assets: {len(assets)}"
+            f"[INFO] Erfasste Hostblöcke: {len(assets)}"
         )
 
         self.scanner_page.write_log(

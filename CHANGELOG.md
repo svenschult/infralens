@@ -4,6 +4,12 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+### Befundqualität
+
+- Standardberichte trennen technische Beobachtungen, vermutete Risiken und defensive Empfehlungen. Aktive Prüfanleitungen und unbelegte Punktgewinne entfallen.
+- Ohne bewertbare Dienstangaben bleiben Hostblöcke unbewertet. Ein Banner allein bestimmt keine Betriebssystemstufe. Dadurch können Ergebnisse von älteren Auswertungen abweichen.
+- Die Zusammenfassung nennt den Bewertungsumfang in Hostblöcken. NIS2-Anteile beschreiben Zuordnungen, keinen Erfüllungsgrad.
+
 ### Berichtsexport
 
 - Windows veröffentlicht die gewählten Berichte gemeinsam in einem neuen Laufordner. Parallele Exporte bleiben getrennt. Bereits vorhandene Ordner und ältere Einzeldateien bleiben erhalten.

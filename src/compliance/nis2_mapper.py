@@ -1,4 +1,4 @@
-def map_findings_to_nis2(findings, attack_paths, network_analysis, host_inventory):
+def map_findings_to_nis2(findings, guidance, network_analysis, host_inventory):
     nis2_mapping = {
         "Risk Management": [],
         "Access Control": [],
@@ -16,7 +16,9 @@ def map_findings_to_nis2(findings, attack_paths, network_analysis, host_inventor
         version = finding.get("version", "Unbekannt")
 
         host_ip = finding.get("host_id", finding.get("host_ip", "Unbekannt"))
-        finding_text = f"Host {host_ip} / Port {port} / {service} / Risiko: {risk} / Version: {version}"
+        finding_text = f"Host {host_ip} / Port {port} / {service} / Heuristische Einstufung: {risk} / Banner: {version}"
+        if finding.get("evidence_limit"):
+            finding_text += f" / {finding['evidence_limit']}"
 
         if risk in ["Critical", "High"]:
             nis2_mapping["Risk Management"].append(finding_text)
@@ -24,7 +26,7 @@ def map_findings_to_nis2(findings, attack_paths, network_analysis, host_inventor
         if service in ["ssh", "ftp", "telnet", "netbios-ssn", "microsoft-ds"]:
             nis2_mapping["Access Control"].append(finding_text)
 
-        if service in ["ftp", "telnet"] or "old" in version.lower():
+        if service in ["ftp", "telnet"]:
             nis2_mapping["Cyber Hygiene"].append(finding_text)
 
         if service in ["http", "https"]:
@@ -37,15 +39,15 @@ def map_findings_to_nis2(findings, attack_paths, network_analysis, host_inventor
             nis2_mapping["Business Continuity"].append(finding_text)
 
     host = host_inventory.get("host_id", host_inventory.get("ip", "Unbekannt"))
-    if attack_paths:
+    if guidance:
         nis2_mapping["Incident Handling"].append(
             f"Host {host} / Prüfhinweis: Vorfallbearbeitung und Monitoring prüfen."
         )
 
     for item in network_analysis:
-        if "privates netzwerk" in item.lower() or "intern" in item.lower():
+        if item.startswith("Privater IPv4-Adressbereich"):
             nis2_mapping["Risk Management"].append(
-                f"Host {host} / Netzwerk-Kontext: {item}"
+                f"Host {host} / Möglicher Netzkontext: {item}"
             )
 
     roles = host_inventory.get("roles", [])

@@ -1,3 +1,4 @@
+from security.analyzer import EVIDENCE_NOTE
 import os
 from datetime import datetime
 
@@ -94,14 +95,12 @@ def create_security_pdf_report(
 
     score = management_intelligence.get("score")
     level = management_intelligence.get("level", "Unbekannt")
-    potential_score = management_intelligence.get("potential_score")
-    improvement = management_intelligence.get("improvement_potential")
     summary = management_intelligence.get("summary", "")
 
     story.append(Paragraph("InfraLens Security Index", styles["Heading2"]))
     score_label = f"{score} / 100" if score is not None else "Nicht bewertbar"
     story.append(Paragraph(score_label, score_style))
-    story.append(Paragraph(f"Bewertung: {level}", styles["Heading3"]))
+    story.append(Paragraph(f"Indexklasse: {level}", styles["Heading3"]))
     story.append(Spacer(1, 12))
     if score is not None:
         story.append(Paragraph(create_score_bar(score), normal))
@@ -109,30 +108,14 @@ def create_security_pdf_report(
     story.append(Paragraph(summary, normal))
     story.append(Spacer(1, 20))
 
-    if score is not None and potential_score is not None and improvement is not None:
-        story.append(Paragraph("Verbesserungspotenzial", styles["Heading3"]))
-
-        potential_data = [
-            [Paragraph("Aktueller Index", small), Paragraph(score_label, small)],
-            [Paragraph("Möglicher Index nach Umsetzung", small), Paragraph(f"{potential_score} / 100", small)],
-            [Paragraph("Potenzielle Verbesserung", small), Paragraph(f"+{improvement} Punkte", small)]
-        ]
-
-        potential_table = Table(potential_data, colWidths=[250, 160])
-        potential_table.setStyle(default_table_style())
-        story.append(potential_table)
+    story.append(Paragraph(EVIDENCE_NOTE, normal))
     story.append(PageBreak())
 
     # Executive Action Center
     story.append(Paragraph("2. Executive Action Center", styles["Heading2"]))
     story.append(Spacer(1, 10))
 
-    action_intro = (
-        "Diese Übersicht zeigt die wichtigsten Maßnahmen, die aus Management-Sicht "
-        "zuerst betrachtet werden sollten. Die Maßnahmen wurden nach Priorität, "
-        "Sicherheitsgewinn und geschätztem Aufwand eingeordnet."
-    )
-
+    action_intro = "Vorschläge nach heuristischer Priorität. Die Voraussetzungen sind vor Änderungen zu prüfen."
     story.append(Paragraph(action_intro, normal))
     story.append(Spacer(1, 16))
 
@@ -155,18 +138,6 @@ def create_security_pdf_report(
                         f"({action.get('host_id', action.get('ip', 'Unbekannt'))})",
                         small
                     )
-                ],
-                [
-                    Paragraph("Geschäftsrisiko", small),
-                    Paragraph(action.get("business_risk", "Unbekannt"), small)
-                ],
-                [
-                    Paragraph("Geschätzter Aufwand", small),
-                    Paragraph(action.get("effort", "Unbekannt"), small)
-                ],
-                [
-                    Paragraph("Sicherheitsgewinn", small),
-                    Paragraph(f"+{action.get('security_gain', 0)} Punkte", small)
                 ],
                 [
                     Paragraph("Status", small),
@@ -205,7 +176,7 @@ def create_security_pdf_report(
 
     story.append(Spacer(1, 18))
 
-    story.append(Paragraph("Geräte-Rollen", styles["Heading3"]))
+    story.append(Paragraph("Vermutete Rollen", styles["Heading3"]))
     role_chart = Image(role_chart_data, width=430, height=250)
     role_chart.hAlign = "CENTER"
     story.append(role_chart)
@@ -255,8 +226,8 @@ def create_security_pdf_report(
 
     summary_text = (
         "Dieser Bericht fasst die wichtigsten Ergebnisse der Infrastruktur- "
-        "und Security-Analyse zusammen. Der Fokus liegt auf erkannten Geräten, "
-        "Risiken und priorisierten Maßnahmen."
+        "und Security-Analyse zusammen. Der Fokus liegt auf erfassten Hostblöcken, "
+        "Hypothesen und vorgeschlagenen Maßnahmen."
     )
 
     story.append(Paragraph(summary_text, normal))
@@ -292,7 +263,7 @@ def create_security_pdf_report(
     target_data = [
         [Paragraph("Primärer Host", small), Paragraph(target_info.get("host_id", target_info.get("ip", "Unbekannt")), small)],
         [Paragraph("Hostname", small), Paragraph(target_info.get("hostname", "Unbekannt"), small)],
-        [Paragraph("Betriebssystem", small), Paragraph(target_info.get("os", "Unbekannt"), small)],
+        [Paragraph("OS-Hinweis", small), Paragraph(target_info.get("os", "Unbekannt"), small)],
         [Paragraph("MAC / Hersteller", small), Paragraph(target_info.get("mac", "Unbekannt"), small)]
     ]
 
@@ -308,11 +279,12 @@ def create_security_pdf_report(
     risk_count = count_asset_risks(asset_inventory)
 
     risk_data = [
-        [Paragraph("Risikostufe", small), Paragraph("Anzahl Geräte", small)],
+        [Paragraph("Risikostufe", small), Paragraph("Hostblöcke", small)],
         [Paragraph("Critical", small), Paragraph(str(risk_count["Critical"]), small)],
         [Paragraph("High", small), Paragraph(str(risk_count["High"]), small)],
         [Paragraph("Medium", small), Paragraph(str(risk_count["Medium"]), small)],
-        [Paragraph("Low", small), Paragraph(str(risk_count["Low"]), small)]
+        [Paragraph("Low", small), Paragraph(str(risk_count["Low"]), small)],
+        [Paragraph("Nicht bewertet", small), Paragraph(str(risk_count["Nicht bewertet"]), small)]
     ]
 
     risk_table = Table(risk_data, colWidths=[220, 120])
@@ -356,7 +328,7 @@ def create_security_pdf_report(
     story.append(PageBreak())
 
     # Geräte-Inventarliste
-    story.append(Paragraph("9. Geräte-Inventarliste", styles["Heading2"]))
+    story.append(Paragraph("9. Inventar nach Hostblock", styles["Heading2"]))
     story.append(Spacer(1, 8))
 
     if asset_inventory:
@@ -365,7 +337,7 @@ def create_security_pdf_report(
 
             title = (
                 f"{asset.get('host_id', asset.get('ip', 'Unbekannt'))} "
-                f"- Risiko: {asset.get('risk', 'Unbekannt')}"
+                f"- Heuristische Einstufung: {asset.get('risk', 'Unbekannt')}"
             )
 
             asset_block.append(Paragraph(title, styles["Heading3"]))
@@ -376,9 +348,9 @@ def create_security_pdf_report(
 
             asset_data = [
                 [Paragraph("Hostname", small), Paragraph(asset.get("hostname", "Unbekannt"), small)],
-                [Paragraph("Betriebssystem", small), Paragraph(asset.get("os", "Unbekannt"), small)],
+                [Paragraph("OS-Hinweis", small), Paragraph(asset.get("os", "Unbekannt"), small)],
                 [Paragraph("MAC / Hersteller", small), Paragraph(asset.get("mac", "Unbekannt"), small)],
-                [Paragraph("Rollen", small), Paragraph(roles, small)]
+                [Paragraph("Vermutete Rollen", small), Paragraph(roles, small)]
             ]
 
             asset_table = Table(asset_data, colWidths=[120, 350])
@@ -386,7 +358,9 @@ def create_security_pdf_report(
 
             asset_block.append(asset_table)
             asset_block.append(Spacer(1, 8))
-            asset_block.append(Paragraph("Risikogründe:", normal))
+            for limit in dict.fromkeys(service["evidence_limit"] for service in asset["services"]):
+                asset_block.append(Paragraph(limit, small))
+            asset_block.append(Paragraph("Gründe für die Einstufung:", normal))
 
             for reason in asset.get("risk_reasons", []):
                 asset_block.append(Paragraph(f"- {reason}", small))
@@ -401,7 +375,7 @@ def create_security_pdf_report(
 
             story.append(KeepTogether(asset_block))
     else:
-        story.append(Paragraph("Keine Geräte erkannt.", normal))
+        story.append(Paragraph("Keine Hostblöcke erfasst.", normal))
 
     story.append(PageBreak())
 
@@ -431,7 +405,8 @@ def count_asset_risks(asset_inventory):
         "Critical": 0,
         "High": 0,
         "Medium": 0,
-        "Low": 0
+        "Low": 0,
+        "Nicht bewertet": 0
     }
 
     for asset in asset_inventory:

@@ -51,6 +51,14 @@ Die Zusatzprüfungen erfolgten separat mit temporären Dateien und gesperrten Py
 
 ### 03 · Nachweis und Bewertung trennen
 
+**03a · Zur Prüfung umgesetzt.** Beobachtungen aus der Nmap-Datei bleiben von den regelbasierten Hypothesen getrennt. Der Import kann keine Schwachstelle bestätigen. Die Nachweisgrenze steht bei den Diensthinweisen. Die Standardberichte enthalten defensive Sollmaßnahmen. Der bisherige Ergebnisschlüssel `attack_paths` enthält aus Kompatibilitätsgründen nur noch diesen defensiven Teil mit Hostbezug. Optionale Modelltexte bleiben ungeprüft. Die Erkennung widersprüchlicher Banner ist auf ausgewählte Produktnamen begrenzt.
+
+**Erwartungswerte aus synthetischen Tests.** Ein alleiniger OS-Hinweis oder ausschließlich unbekannte Dienste ergeben keinen Index und keine risikobasierte Maßnahme. Ein HTTP-Dienst mit widersprüchlicher Betriebssystemangabe nur im Banner ergibt 95 statt 80 Punkten. Das Banner belegt kein installiertes Altsystem. Bei zwei gleich adressierten Blöcken mit HTTP und FTP im ersten und nur einem OS-Hinweis im zweiten verbleiben 90 Punkte. Die bisherigen Mehrhost- und Nullpunktfälle bleiben bei 95 und 0. Die Höhe der Abzüge wurde nicht geändert.
+
+**03b · Offen.** Dienst- und Hostregeln auf abweichende Einstufungen prüfen, insbesondere bei SSH und gemischter Abdeckung. Abzüge, Kappung bei null und die Aussagekraft bei wiederholten Hostblöcken anhand einer festen Falltabelle prüfen. Die intern noch berechneten Potenziale und geschätzten Punktgewinne vor jeder erneuten Anzeige fachlich begründen oder entfernen. Abnahme erst nach Vergleich der bisherigen und neuen Erwartungswerte in CLI, GUI und beiden Berichtsformaten.
+
+**Ausgangsstand vor 03a.**
+
 `security/analyzer.py:16–72` leitet aus Diensten und Versionszeichenketten teils unbelegte Aussagen ab. `security/attack_paths.py:4–62` und `reporting/markdown_report.py:249–295` enthalten aktive Prüfanweisungen. `infrastructure/asset_inventory.py:48–125` bewertet unabhängig davon. Synthetische Discovery mit dem OS-Hinweis Windows XP ergab Critical und eine Maßnahme bei fehlendem Index. `security/management_intelligence.py:18–90,145–149` addiert Abzüge wieder zum Potenzial und zählt unbewertete Geräte als bewertet. Das Potenzial erreicht damit stets 100, sofern ein Score existiert.
 
 **Abnahme nach 02.** Beobachtung, Hypothese und bestätigter Befund besitzen Quelle, Host und Nachweisstatus. Ein Port oder Banner allein bestätigt keine Schwachstelle. Unbelegte Aussagen und aktive Prüfanweisungen durch defensive Empfehlungen ersetzen. OS-Hinweise ohne Dienstprüfung separat ausweisen. Mischbestände zeigen erfasst, bewertet und ungeprüft getrennt. Index, Abzüge und Grenzen sind nachvollziehbar. Unbegründete Punktgewinne entfallen auch in `security/executive_actions.py:56–74` und PDF. Tests decken 0, fehlende Daten, unbekannte Dienste und widersprüchliche Hinweise ab.

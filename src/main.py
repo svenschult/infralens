@@ -1,4 +1,5 @@
 from config.config import load_config
+from security.analyzer import EVIDENCE_NOTE
 
 from infrastructure.scan_context import create_scan_context
 
@@ -67,6 +68,8 @@ def main():
     intelligence = analysis["management_intelligence"]
     score = intelligence["score"]
     index_label = f"{score}/100 ({intelligence['level']})" if score is not None else intelligence["level"]
+    print(EVIDENCE_NOTE)
+    print(intelligence["summary"])
     print(f"\n[+] InfraLens Security Index: {index_label}")
 
     try:

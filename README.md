@@ -58,15 +58,17 @@ Für verschiedene Aufträge getrennte Ausgabeordner verwenden. Die Kundenauswahl
 - Der Parser wertet TCP-Dienstzeilen im Nmap-Textformat aus. Einzelhostansichten einschließlich der Topologie beschreiben den ersten Host im Prüfumfang. Inventar, Maßnahmen und NIS2-Zuordnungen berücksichtigen alle einbezogenen Hosts.
 - Ein Import schließt kein Gerät anhand der lokalen IP-Adresse aus. Ein Ausschluss setzt im Analysekontext eine ausdrücklich bestätigte Identität, einen aktivierten Ausschluss und genau einen passenden Host voraus. GUI und CLI bestätigen die Identität derzeit nicht automatisch und bieten noch keinen Bestätigungsdialog.
 - Mehrfach vorkommende IP-Adressen bleiben getrennte Blöcke. Die Blocknummer gilt nur innerhalb dieser Auswertung. Sie belegt weder die Anzahl physischer Geräte noch deren Identität über mehrere Läufe hinweg.
-- Ein offener Port ist eine Beobachtung. Risikostufen, vermutete Geräterollen und Maßnahmen beruhen auf Regeln. Eine bestätigte Schwachstelle erfordert zusätzliche Nachweise.
-- Fehlen auswertbare offene Dienste, erscheint der Index als **Nicht bewertbar**. Das unterscheidet sich von einem berechneten Wert von 0 Punkten. Auch ein hoher Wert belegt keine vollständige Prüfung.
+- **Beobachtung:** Die Datei meldet einen Portstatus, eine Dienstbezeichnung, einen Bannertext oder einen Betriebssystemhinweis. Diese Angaben können unvollständig oder widersprüchlich sein.
+- **Hypothese:** Regeln leiten pro Hostblock mögliche Rollen, Risikostufen und defensive Sollmaßnahmen ab. Bei ausgewählten Widersprüchen zwischen Dienst und Banner erscheint ein Prüfhinweis. Die tatsächliche Version und Konfiguration sind gesondert zu verifizieren.
+- **Bestätigter Befund:** Dafür sind unabhängige Nachweise erforderlich. Der Import bestätigt keine Schwachstellen. Ein leerer Bestand bestätigter Befunde ist kein Sicherheitsnachweis.
+- Fehlt für alle offenen Dienste eine passende Regel oder liegt nur ein Betriebssystemhinweis vor, erscheint der Index als **Nicht bewertbar**. Bei gemischten Daten zeigt die Zusammenfassung, wie viele Hostblöcke in die Bewertung einfließen. Das unterscheidet sich von einem berechneten Wert von 0 Punkten. Auch ein hoher Wert belegt keine vollständige Prüfung.
 - Die NIS2-Zuordnung dient der Orientierung. Sie liefert weder eine Zertifizierung noch eine rechtsverbindliche Compliance-Bewertung.
 
 ## Lokale Daten und optionale Erklärungen
 
 Kundendaten und Notizen liegen lokal in `data/customers.json`. Zugriff auf diese Datei, Eingabedateien und Berichte beschränken. Für die Entwicklung ausschließlich synthetische Daten verwenden und vertrauliche Dateien aus der Versionsverwaltung heraushalten.
 
-Nur der boolesche JSON-Wert `true` für `enable_ai` aktiviert ergänzende Erklärungen im Markdown-Bericht. Bestehende Einstellungen bleiben wirksam. Dafür müssen Ollama und das Modell `llama3` separat bereitgestellt werden. InfraLens startet keinen Dienst und lädt kein Modell herunter. Bei aktivierter Funktion gehen Dienst, Port, Version und Risikostufe an das lokale Modell. Die Antworten vor einer Weitergabe fachlich prüfen.
+Nur der boolesche JSON-Wert `true` für `enable_ai` aktiviert ergänzende Erklärungen im Markdown-Bericht. Bestehende Einstellungen bleiben wirksam. Dafür müssen Ollama und das Modell `llama3` separat bereitgestellt werden. InfraLens startet keinen Dienst und lädt kein Modell herunter. Bei aktivierter Funktion gehen Dienst, Port, Version und Risikostufe an das lokale Modell. Diese optionalen Freitexte sind ungeprüfte Entwürfe und können fehlerhafte Aussagen enthalten. Vor einer Weitergabe fachlich prüfen.
 
 ## Regressionstests
 

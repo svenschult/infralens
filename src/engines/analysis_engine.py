@@ -3,7 +3,7 @@ from collections import Counter
 from parsing.nmap_parser import parse_nmap_hosts
 
 from security.analyzer import analyze_findings
-from security.attack_paths import generate_attack_paths
+from security.attack_paths import defensive_guidance
 from security.action_plan import create_action_plan
 from security.management_intelligence import calculate_infralens_security_index
 from security.executive_actions import create_executive_actions
@@ -38,7 +38,8 @@ def run_analysis(input_path, scan_context, enable_nis2: bool = True):
     addresses = Counter(host["ip"] for host in hosts)
     findings = []
     analyzed_findings = []
-    attack_paths = []
+    guidance = []
+    hosts_with_open_services = []
     nis2_mapping = {} if enable_nis2 else None
 
     # Hostblöcke getrennt verarbeiten, auch wenn Dienste oder Adressen gleich sind.
@@ -48,15 +49,17 @@ def run_analysis(input_path, scan_context, enable_nis2: bool = True):
         host_id = ip if addresses[ip] == 1 else f"{ip} [Block {index + 1}]"
         host["host_id"] = host_id
         observations = [
-            {**service, "host_ip": ip, "host_id": host_id} for service in host["services"]
+            {**service, "host_ip": ip, "host_id": host_id, "evidence_type": "observation"}
+            for service in host["services"]
         ]
         findings.extend(observations)
         analyzed = analyze_findings([
             item.copy() for item in observations if item["state"] == "open"
         ])
+        hosts_with_open_services.append({**host, "services": analyzed})
         analyzed_findings.extend(analyzed)
-        paths = generate_attack_paths(analyzed)
-        attack_paths.extend({**path, "host_ip": ip, "host_id": host_id} for path in paths)
+        paths = defensive_guidance(analyzed)
+        guidance.extend({**path, "host_ip": ip, "host_id": host_id} for path in paths)
 
         network = analyze_network(info)
         inventory = create_host_inventory(info, analyzed)
@@ -73,16 +76,7 @@ def run_analysis(input_path, scan_context, enable_nis2: bool = True):
             for category, items in mapping.items():
                 nis2_mapping.setdefault(category, []).extend(items)
 
-    # Portbeobachtungen bleiben erhalten. Nur offene Dienste fließen in die Bewertung ein.
-    hosts_with_open_services = [
-        {
-            **host,
-            "services": [
-                service for service in host["services"] if service["state"] == "open"
-            ],
-        }
-        for host in hosts
-    ]
+    # Die Rohbeobachtungen einschließlich geschlossener Ports stehen in findings.
     assets = [
         {**asset, "host_id": host["host_id"]}
         for host in hosts_with_open_services
@@ -110,9 +104,10 @@ def run_analysis(input_path, scan_context, enable_nis2: bool = True):
     return {
         "scan_context": context,
         "findings": findings,
+        "confirmed_findings": [],
         "analyzed_findings": analyzed_findings,
         "target_info": target_info,
-        "attack_paths": attack_paths,
+        "attack_paths": guidance,  # Bestehender Schlüssel, ausschließlich Sollmaßnahmen.
         "network_analysis": network_analysis,
         "host_inventory": host_inventory,
         "assets": assets,

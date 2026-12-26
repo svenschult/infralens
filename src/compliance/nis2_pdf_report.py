@@ -1,3 +1,4 @@
+from security.analyzer import EVIDENCE_NOTE
 import os
 from matplotlib.figure import Figure
 
@@ -27,7 +28,7 @@ def create_risk_chart(nis2_statistics):
             sizes.append(data["percentage"])
 
     if not sizes:
-        labels = ["Keine Findings"]
+        labels = ["Keine Zuordnungen"]
         sizes = [100]
 
     figure = Figure(figsize=(6, 6))
@@ -39,7 +40,7 @@ def create_risk_chart(nis2_statistics):
         startangle=90,
         wedgeprops={"width": 0.4}
     )
-    axes.set_title("NIS2-orientierte Risikoverteilung")
+    axes.set_title("Verteilung der NIS2-Zuordnungen")
     return render_chart(figure)
 
 
@@ -68,9 +69,8 @@ def create_nis2_pdf_report(
 
     story.append(Paragraph("Executive Summary", styles["Heading2"]))
     story.append(Paragraph(
-        "Dieser Bericht stellt eine NIS2-orientierte technische Übersicht auf Basis "
-        "der erkannten Infrastruktur- und Security-Findings dar. "
-        "Er dient als technische Gap-Analyse und ersetzt keine rechtsverbindliche Compliance-Prüfung.",
+        EVIDENCE_NOTE + " Die Zuordnungen dienen der Orientierung. "
+        "Ihre Anteile sind kein Erfüllungsgrad und keine Zertifizierung.",
         styles["BodyText"]
     ))
     story.append(Spacer(1, 16))
@@ -80,7 +80,7 @@ def create_nis2_pdf_report(
     target_data = [
         ["Hostname", target_info.get("hostname", "Unbekannt")],
         ["IP-Adresse", target_info.get("host_id", target_info.get("ip", "Unbekannt"))],
-        ["Betriebssystem", target_info.get("os", "Unbekannt")],
+        ["OS-Hinweis", target_info.get("os", "Unbekannt")],
         ["MAC/Hersteller", target_info.get("mac", "Unbekannt")]
     ]
 
@@ -130,7 +130,7 @@ def create_nis2_pdf_report(
                 story.append(Paragraph(f"- {item}", styles["BodyText"]))
         else:
             story.append(Paragraph(
-                "- Keine direkten technischen Hinweise aus dem aktuellen Scan erkannt.",
+                "- Keine Zuordnung aus den vorliegenden Daten. Die Erfüllung bleibt offen.",
                 styles["BodyText"]
             ))
 
@@ -141,7 +141,7 @@ def create_nis2_pdf_report(
     story.append(Paragraph("Priorisierte Empfehlungen", styles["Heading2"]))
 
     recommendations = [
-        "Kritische und hohe Risiken priorisiert prüfen.",
+        "Hinweise mit hoher Priorität fachlich prüfen.",
         "Zugriffskontrollen und administrative Zugänge überprüfen.",
         "Nicht benötigte Dienste deaktivieren.",
         "Netzwerksegmentierung bewerten.",

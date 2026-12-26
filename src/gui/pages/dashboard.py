@@ -1,3 +1,4 @@
+from security.analyzer import EVIDENCE_NOTE
 
 from collections import Counter
 
@@ -69,8 +70,8 @@ class DashboardPage(QWidget):
 
         definitions = [
             ("score", "Security Index"),
-            ("assets", "Erkannte Kunden-Assets"),
-            ("critical", "Kritische Geräte"),
+            ("assets", "Hostblöcke"),
+            ("critical", "Kritische Einstufungen"),
             ("actions", "Offene Maßnahmen"),
         ]
 
@@ -95,7 +96,7 @@ class DashboardPage(QWidget):
         risk_layout.setContentsMargins(20, 20, 20, 20)
         risk_layout.setSpacing(14)
 
-        risk_title = QLabel("Risikoverteilung")
+        risk_title = QLabel("Heuristische Einstufungen")
         risk_title.setObjectName("metricTitle")
 
         risk_layout.addWidget(risk_title)
@@ -105,6 +106,7 @@ class DashboardPage(QWidget):
             ("High", "Hoch", "#f97316"),
             ("Medium", "Mittel", "#eab308"),
             ("Low", "Niedrig", "#22c55e"),
+            ("Nicht bewertet", "Unbewertet", "#94a3b8"),
         ]
 
         for key, name, color in risk_definitions:
@@ -204,11 +206,7 @@ class DashboardPage(QWidget):
 
         layout.addWidget(action_card)
 
-        disclaimer = QLabel(
-            "Hinweis: Der InfraLens Security Index basiert "
-            "auf einer heuristischen Bewertung der "
-            "verfügbaren Scan-Daten."
-        )
+        disclaimer = QLabel(EVIDENCE_NOTE)
 
         disclaimer.setObjectName("subtitle")
         disclaimer.setWordWrap(True)
@@ -406,7 +404,7 @@ class DashboardPage(QWidget):
             entries.append(
                 f"{index}. [{priority}] "
                 f"{action.get('title', '')}\n"
-                f"    Gerät: {action.get('device', '')} "
+                f"    Host: {action.get('device', '')} "
                 f"({action.get('host_id', action.get('ip', ''))})"
             )
 
