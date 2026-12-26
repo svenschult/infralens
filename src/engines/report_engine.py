@@ -81,6 +81,7 @@ def prepare_report_paths(report_dir, history_folder):
 
 def generate_reports(report_selection, report_paths, analysis, scan_context, *, enable_ai: bool = False) -> None:
     # Reports erzeugen
+    scan_context = analysis.get("scan_context", scan_context)
     if report_selection["create_normal_report"]:
         create_markdown_report(
             analysis["analyzed_findings"],

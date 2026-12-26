@@ -94,6 +94,8 @@ def create_markdown_report(
                 f"-{deduction.get('points', 0)} Punkte – "
                 f"{deduction.get('reason', 'Keine Begründung')}\n"
             )
+    elif score is None:
+        content += "- Ohne Bewertung sind keine Abzüge bestimmbar.\n"
     else:
         content += "- Keine relevanten Punktabzüge erkannt.\n"
 
@@ -107,7 +109,7 @@ def create_markdown_report(
         "mögliche Angriffspfade und defensive Maßnahmen.\n\n"
     )
 
-    content += f"- Bewertete Geräte: {len(asset_inventory)}\n"
+    content += f"- Erfasste Geräte: {len(asset_inventory)}\n"
     content += f"- Gefundene offene Dienste: {len(findings)}\n\n"
 
     content += "### Risikoübersicht Geräte\n\n"
@@ -141,7 +143,7 @@ def create_markdown_report(
         if asset.get("risk") in ["Critical", "High"]:
             top_items_found = True
 
-            content += f"### {asset['risk']} - {asset['ip']}\n\n"
+            content += f"### {asset['risk']} - {asset.get('host_id', asset['ip'])}\n\n"
             content += f"- Hostname: {asset['hostname']}\n"
             content += f"- Betriebssystem: {asset['os']}\n"
 
@@ -155,7 +157,9 @@ def create_markdown_report(
 
             content += "\n"
 
-    if not top_items_found:
+    if score is None and not top_items_found:
+        content += "Keine ausreichenden Dienstbefunde für eine Bewertung.\n\n"
+    elif not top_items_found:
         content += "Keine Critical- oder High-Risiken in der Gerätebewertung erkannt.\n\n"
 
     content += "---\n\n"
@@ -166,7 +170,7 @@ def create_markdown_report(
     if action_plan:
         for index, action in enumerate(action_plan, start=1):
             content += f"### {index}. {action['priority']} - {action['title']}\n\n"
-            content += f"- Gerät: {action['hostname']} ({action['ip']})\n"
+            content += f"- Gerät: {action['hostname']} ({action.get('host_id', action['ip'])})\n"
             content += f"- Grund: {action['reason']}\n"
             content += f"- Status: {action['status']}\n\n"
     else:
@@ -179,7 +183,7 @@ def create_markdown_report(
 
     if asset_inventory:
         for asset in asset_inventory:
-            content += f"### {asset['ip']}\n\n"
+            content += f"### {asset.get('host_id', asset['ip'])}\n\n"
             content += f"- Hostname: {asset['hostname']}\n"
             content += f"- Betriebssystem: {asset['os']}\n"
             content += f"- MAC/Hersteller: {asset['mac']}\n"
@@ -204,7 +208,7 @@ def create_markdown_report(
                         f"{service['version']}\n"
                     )
             else:
-                content += "  - Keine offenen Dienste erkannt\n"
+                content += "  - Keine offenen Dienste dokumentiert\n"
 
             content += "- Maßnahmen:\n"
             for recommendation in asset["recommendations"]:
@@ -217,8 +221,8 @@ def create_markdown_report(
     content += "---\n\n"
 
     # Infrastructure Overview
-    content += "## 7. Infrastructure Overview\n\n"
-    content += f"- Primäres Ziel / erster Host: {target_info['ip']}\n"
+    content += "## 7. Einzelhostansicht – erster Host im Prüfumfang\n\n"
+    content += f"- Primäres Ziel / erster Host: {target_info.get('host_id', target_info['ip'])}\n"
     content += f"- Hostname: {target_info['hostname']}\n"
     content += f"- Betriebssystem: {target_info['os']}\n"
     content += f"- MAC/Hersteller: {target_info['mac']}\n\n"
@@ -246,7 +250,7 @@ def create_markdown_report(
 
     for finding in findings:
         content += f"### Port {finding['port']} - {finding['service']}\n\n"
-        content += f"- Host: {finding.get('host_ip', 'Unbekannt')}\n"
+        content += f"- Host: {finding.get('host_id', finding.get('host_ip', 'Unbekannt'))}\n"
         content += f"- Status: {finding['state']}\n"
         content += f"- Version: {finding['version']}\n"
         content += f"- Risiko: {finding['risk']}\n"
@@ -271,7 +275,7 @@ def create_markdown_report(
 
     if attack_paths:
         for path in attack_paths:
-            content += f"### {path['service']}\n\n"
+            content += f"### {path['service']} – Host {path.get('host_id', path.get('host_ip', 'Unbekannt'))}\n\n"
             content += "Möglicher Angreiferpfad:\n\n"
 
             for step in path["attack_path"]:
@@ -288,7 +292,7 @@ def create_markdown_report(
 
     if attack_paths:
         for path in attack_paths:
-            content += f"### {path['service']}\n\n"
+            content += f"### {path['service']} – Host {path.get('host_id', path.get('host_ip', 'Unbekannt'))}\n\n"
 
             for defense in path["defense"]:
                 content += f"- {defense}\n"

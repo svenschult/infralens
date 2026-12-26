@@ -4,7 +4,7 @@
 
 InfraLens wertet Nmap-Textdateien lokal unter Windows aus. IT-Verantwortliche in kleinen und mittleren Unternehmen können damit Geräte und Dienste erfassen, Prüfhinweise priorisieren und Berichte für die technische und kaufmännische Leitung erstellen.
 
-**Entwicklungsstand (v1.0.0-dev):** Die Desktop-Oberfläche eignet sich zur interaktiven Auswertung. Berichte werden derzeit über die Kommandozeile erstellt. Vor einem Einsatz mit Kundendaten sind insbesondere die Hostzuordnung und die Trennung von Aufträgen zu prüfen. Die [Entwicklungsroadmap](docs/ENTWICKLUNGSROADMAP.md) beschreibt die offenen Aufgaben und Freigabekriterien.
+**Entwicklungsstand (v1.0.0-dev):** Die Desktop-Oberfläche eignet sich zur interaktiven Auswertung. Berichte werden derzeit über die Kommandozeile erstellt. Vor einem Einsatz mit Kundendaten sind insbesondere die Trennung von Aufträgen und die fachliche Bewertung zu prüfen. Die [Entwicklungsroadmap](docs/ENTWICKLUNGSROADMAP.md) beschreibt die offenen Aufgaben und Freigabekriterien.
 
 Das [Sicherheits- und Datenschutzkonzept](docs/SICHERHEIT_UND_DATENSCHUTZ.md) beschreibt die geplanten Schutzmaßnahmen und die vor einem Einsatz erforderlichen Nachweise. Der Labormodus ist noch nicht implementiert.
 
@@ -51,7 +51,9 @@ Die Ausgabe liegt im Unterordner `history_directory` von `report_directory`. Bei
 
 ## Ergebnisse einordnen
 
-- Der Parser wertet TCP-Dienstzeilen im Nmap-Textformat aus. Bei mehreren Hosts beziehen sich einzelne Angaben, etwa zur Netzwerktopologie, auf den ersten Host. Zuordnungen vor der Weitergabe kontrollieren.
+- Der Parser wertet TCP-Dienstzeilen im Nmap-Textformat aus. Einzelhostansichten einschließlich der Topologie beschreiben den ersten Host im Prüfumfang. Inventar, Maßnahmen und NIS2-Zuordnungen berücksichtigen alle einbezogenen Hosts.
+- Ein Import schließt kein Gerät anhand der lokalen IP-Adresse aus. Ein Ausschluss setzt im Analysekontext eine ausdrücklich bestätigte Identität, einen aktivierten Ausschluss und genau einen passenden Host voraus. GUI und CLI bestätigen die Identität derzeit nicht automatisch und bieten noch keinen Bestätigungsdialog.
+- Mehrfach vorkommende IP-Adressen bleiben getrennte Blöcke. Die Blocknummer gilt nur innerhalb dieser Auswertung. Sie belegt weder die Anzahl physischer Geräte noch deren Identität über mehrere Läufe hinweg.
 - Ein offener Port ist eine Beobachtung. Risikostufen, vermutete Geräterollen und Maßnahmen beruhen auf Regeln. Eine bestätigte Schwachstelle erfordert zusätzliche Nachweise.
 - Fehlen auswertbare offene Dienste, erscheint der Index als **Nicht bewertbar**. Das unterscheidet sich von einem berechneten Wert von 0 Punkten. Auch ein hoher Wert belegt keine vollständige Prüfung.
 - Die NIS2-Zuordnung dient der Orientierung. Sie liefert weder eine Zertifizierung noch eine rechtsverbindliche Compliance-Bewertung.

@@ -10,6 +10,7 @@ def create_action_plan(asset_inventory):
         for recommendation in asset.get("recommendations", []):
             action = {
                 "priority": risk,
+                "host_id": asset.get("host_id", asset.get("ip", "Unbekannt")),
                 "ip": asset.get("ip", "Unbekannt"),
                 "hostname": asset.get("hostname", "Unbekannt"),
                 "title": recommendation,

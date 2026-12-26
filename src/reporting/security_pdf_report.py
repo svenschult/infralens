@@ -152,7 +152,7 @@ def create_security_pdf_report(
                     Paragraph("Gerät", small),
                     Paragraph(
                         f"{action.get('device', 'Unbekannt')} "
-                        f"({action.get('ip', 'Unbekannt')})",
+                        f"({action.get('host_id', action.get('ip', 'Unbekannt'))})",
                         small
                     )
                 ],
@@ -243,6 +243,8 @@ def create_security_pdf_report(
         deduction_table = Table(deduction_data, colWidths=[110, 60, 300], repeatRows=1)
         deduction_table.setStyle(header_table_style())
         story.append(deduction_table)
+    elif score is None:
+        story.append(Paragraph("Ohne Bewertung sind keine Abzüge bestimmbar.", normal))
     else:
         story.append(Paragraph("Keine relevanten Punktabzüge erkannt.", normal))
 
@@ -285,10 +287,10 @@ def create_security_pdf_report(
     story.append(Spacer(1, 20))
 
     # Zielsystem
-    story.append(Paragraph("6. Zielsystem / Scan-Kontext", styles["Heading2"]))
+    story.append(Paragraph("6. Einzelhostansicht – erster Host im Prüfumfang", styles["Heading2"]))
 
     target_data = [
-        [Paragraph("Primärer Host", small), Paragraph(target_info.get("ip", "Unbekannt"), small)],
+        [Paragraph("Primärer Host", small), Paragraph(target_info.get("host_id", target_info.get("ip", "Unbekannt")), small)],
         [Paragraph("Hostname", small), Paragraph(target_info.get("hostname", "Unbekannt"), small)],
         [Paragraph("Betriebssystem", small), Paragraph(target_info.get("os", "Unbekannt"), small)],
         [Paragraph("MAC / Hersteller", small), Paragraph(target_info.get("mac", "Unbekannt"), small)]
@@ -335,7 +337,7 @@ def create_security_pdf_report(
         for action in action_plan:
             device = (
                 f"{action.get('hostname', 'Unbekannt')} "
-                f"({action.get('ip', 'Unbekannt')})"
+                f"({action.get('host_id', action.get('ip', 'Unbekannt'))})"
             )
 
             action_data.append([
@@ -362,7 +364,7 @@ def create_security_pdf_report(
             asset_block = []
 
             title = (
-                f"{asset.get('ip', 'Unbekannt')} "
+                f"{asset.get('host_id', asset.get('ip', 'Unbekannt'))} "
                 f"- Risiko: {asset.get('risk', 'Unbekannt')}"
             )
 

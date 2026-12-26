@@ -41,6 +41,8 @@ Die Zusatzprüfungen erfolgten separat mit temporären Dateien und gesperrten Py
 
 ### 02 · Einheitlicher Prüfumfang und eindeutige Hosts
 
+**Status im Entwicklungsbranch:** Der Filter arbeitet vor der Bewertung. Nur wenn `scanner_confirmed` und `exclude_from_inventory` beide den booleschen Wert True haben und die IP eindeutig passt, entfällt der Host. Ohne verbleibenden Host entsteht keine Auswertung. Eine lokale IP allein genügt nicht. GUI und CLI bieten noch keine manuelle Identitätsbestätigung. Die Tests in `tests/test_host_scope.py` prüfen auch die umgekehrte Reihenfolge, Mehrfachadressen, den Worker und den Berichtsexport. Die nachstehenden Befunde beziehen sich auf den Ausgangsstand.
+
 `infrastructure/scan_context.py:4–45` ermittelt die lokale Adresse über einen UDP-Verbindungsaufruf und ignoriert beim Filtern das Ausschlussflag. `gui/main_window.py:357–371` setzt den Kontext auch nach lokalem Lauf zurück. Die CLI verwendet ihn auch bei Importen. `engines/analysis_engine.py:28–70,86–96` filtert erst beim Inventar. Netzwerk, Topologie und Hostinventar beziehen sich auf den ersten Host. `security/attack_paths.py:56–60` verliert die Hostkennung.
 
 **Reproduziert.** Mit MULTI_HOST aus der Testsuite, Prüfgerät 192.0.2.10 und Ausschluss False fehlt dieser Host im Inventar, bleibt im Dienstbefund und der Index liegt bei 100 statt 95.

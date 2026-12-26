@@ -152,6 +152,7 @@ def create_asset_inventory(hosts):
 
         asset = {
             "hostname": host.get("hostname", "Unbekannt"),
+            "host_id": host.get("host_id", host.get("ip", "Unbekannt")),
             "ip": host.get("ip", "Unbekannt"),
             "os": host.get("os", "Unbekannt"),
             "mac": host.get("mac", "Unbekannt"),

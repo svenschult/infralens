@@ -15,7 +15,7 @@ def map_findings_to_nis2(findings, attack_paths, network_analysis, host_inventor
         port = finding.get("port", "Unbekannt")
         version = finding.get("version", "Unbekannt")
 
-        host_ip = finding.get("host_ip", "Unbekannt")
+        host_ip = finding.get("host_id", finding.get("host_ip", "Unbekannt"))
         finding_text = f"Host {host_ip} / Port {port} / {service} / Risiko: {risk} / Version: {version}"
 
         if risk in ["Critical", "High"]:
@@ -36,22 +36,23 @@ def map_findings_to_nis2(findings, attack_paths, network_analysis, host_inventor
         if service in ["mysql", "postgresql", "ms-sql-s"]:
             nis2_mapping["Business Continuity"].append(finding_text)
 
+    host = host_inventory.get("host_id", host_inventory.get("ip", "Unbekannt"))
     if attack_paths:
         nis2_mapping["Incident Handling"].append(
-            "Angriffspfade erkannt: Incident-Response-Prozesse und Monitoring sollten geprüft werden."
+            f"Host {host} / Prüfhinweis: Vorfallbearbeitung und Monitoring prüfen."
         )
 
     for item in network_analysis:
         if "privates netzwerk" in item.lower() or "intern" in item.lower():
             nis2_mapping["Risk Management"].append(
-                f"Netzwerk-Kontext: {item}"
+                f"Host {host} / Netzwerk-Kontext: {item}"
             )
 
     roles = host_inventory.get("roles", [])
     for role in roles:
         if "Server" in role or "System" in role:
             nis2_mapping["Risk Management"].append(
-                f"Erkannte Host-Rolle: {role}"
+                f"Host {host} / Mögliche Rolle: {role}"
             )
 
     return nis2_mapping

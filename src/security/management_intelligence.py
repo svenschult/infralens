@@ -23,7 +23,7 @@ def calculate_infralens_security_index(asset_inventory, action_plan):
     # Gerätebasierte Bewertung
     for asset in asset_inventory:
         risk = asset.get("risk", "Low")
-        ip = asset.get("ip", "Unbekannt")
+        ip = asset.get("host_id", asset.get("ip", "Unbekannt"))
         hostname = asset.get("hostname", "Unbekannt")
         os_info = asset.get("os", "Unbekannt")
 
@@ -143,7 +143,7 @@ def create_management_summary(score, asset_inventory, action_plan):
         )
 
     summary += (
-        f" Es wurden {len(asset_inventory)} bewertete Geräte erfasst. "
+        f" Es wurden {len(asset_inventory)} Geräte erfasst. "
         f"Davon weisen {critical_assets} Geräte ein kritisches und "
         f"{high_assets} Geräte ein hohes Risiko auf. "
         f"Der Maßnahmenplan enthält {open_actions} priorisierte Punkte."

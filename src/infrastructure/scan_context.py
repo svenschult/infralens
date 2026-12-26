@@ -1,4 +1,5 @@
 import socket
+from ipaddress import ip_address
 
 
 def get_scanner_ip():
@@ -18,36 +19,38 @@ def get_scanner_ip():
 
 
 def create_scan_context(*, local_scan: bool = False) -> dict:
-    if not local_scan:
-        return {
-            "scanner_ip": "Unbekannt",
-            "scanner_role": "Prüfgerät / Scan-System",
-            "exclude_from_inventory": False,
-            "note": "Das ursprüngliche Prüfgerät wurde noch nicht eindeutig zugeordnet.",
-        }
-
-    # Kontext zum Prüfgerät erstellen
-    scanner_ip = get_scanner_ip()
-
     return {
-        "scanner_ip": scanner_ip,
+        "scanner_ip": get_scanner_ip() if local_scan else "Unbekannt",
         "scanner_role": "Prüfgerät / Scan-System",
-        "exclude_from_inventory": True,
-        "note": (
-            "Dieses System wurde als Prüfgerät erkannt und wird nicht "
-            "als Kunden-Asset bewertet."
-        )
+        "scanner_confirmed": False,
+        "exclude_from_inventory": False,
+        "note": "Prüfgerät nicht bestätigt. Kein Host ausgeschlossen.",
     }
 
 
-def filter_scanner_from_assets(asset_inventory, scan_context):
-    # Prüfgerät aus der Kundeninventarliste entfernen
-    scanner_ip = scan_context.get("scanner_ip", "Unbekannt")
+def _address(value: object) -> str | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        address = ip_address(value)
+    except ValueError:
+        return None
+    if address.is_unspecified or address.is_multicast or address.is_loopback or str(address) == "255.255.255.255":
+        return None
+    return str(address)
 
-    filtered_assets = []
 
-    for asset in asset_inventory:
-        if asset.get("ip") != scanner_ip:
-            filtered_assets.append(asset)
+def filter_scanner_from_assets(asset_inventory: list[dict], scan_context: dict) -> list[dict]:
+    """Nur eine ausdrücklich bestätigte, im Lauf eindeutige Adresse ausschließen."""
+    if (scan_context.get("exclude_from_inventory") is not True
+            or scan_context.get("scanner_confirmed") is not True):
+        return asset_inventory
 
-    return filtered_assets
+    scanner = _address(scan_context.get("scanner_ip"))
+    if scanner is None:
+        return asset_inventory
+
+    matches = [host for host in asset_inventory if _address(host.get("ip")) == scanner]
+    if len(matches) != 1:
+        return asset_inventory
+    return [host for host in asset_inventory if host is not matches[0]]

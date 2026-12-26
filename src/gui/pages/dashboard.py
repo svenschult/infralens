@@ -407,7 +407,7 @@ class DashboardPage(QWidget):
                 f"{index}. [{priority}] "
                 f"{action.get('title', '')}\n"
                 f"    Gerät: {action.get('device', '')} "
-                f"({action.get('ip', '')})"
+                f"({action.get('host_id', action.get('ip', ''))})"
             )
 
         self.executive_summary.setText(

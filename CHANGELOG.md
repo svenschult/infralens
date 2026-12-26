@@ -4,6 +4,12 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+### Prüfumfang und Hostzuordnung
+
+- Der Ausschluss des Prüfgeräts erfolgt vor der Auswertung und erfordert eine ausdrückliche Bestätigung sowie eine eindeutige Adresse.
+- Berichte und Maßnahmen ordnen gleichartige Dienste ihrem Host zu. Mehrfach erfasste Adressen erhalten eine Blockkennung.
+- Die NIS2-Zuordnung berücksichtigt die Netz- und Rollenhinweise jedes einbezogenen Hosts. Dadurch können sich die Anzahlen gegenüber älteren Berichten ändern.
+
 ### Offlinebetrieb
 
 - Modellanfragen im Markdown-Export erfordern eine ausdrückliche boolesche Aktivierung.

@@ -14,6 +14,7 @@ def create_executive_actions(action_plan):
             "priority": priority,
             "title": action.get("title", "Keine Maßnahme"),
             "device": action.get("hostname", "Unbekannt"),
+            "host_id": action.get("host_id", action.get("ip", "Unbekannt")),
             "ip": action.get("ip", "Unbekannt"),
             "reason": action.get("reason", ""),
             "effort": estimate_effort(action),
@@ -46,7 +47,7 @@ def priority_sort_key(action):
         "Low": 3
     }
 
-    return order.get(priority, 99)
+    return order.get(priority, 99), action["host_id"]
 
 
 # ==========================================

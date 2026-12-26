@@ -170,7 +170,7 @@ class AssetPage(QWidget):
             risk = asset.get("risk", "Unbekannt")
 
             values = [
-                asset.get("ip", "Unbekannt"),
+                asset.get("host_id", asset.get("ip", "Unbekannt")),
                 asset.get("hostname", "Unbekannt"),
                 asset.get("os", "Unbekannt"),
                 ", ".join(asset.get("roles", [])),
@@ -224,7 +224,7 @@ class AssetPage(QWidget):
 
         lines = [
             f"Hostname: {asset.get('hostname', 'Unbekannt')}",
-            f"IP-Adresse: {asset.get('ip', 'Unbekannt')}",
+            f"IP-Adresse: {asset.get('host_id', asset.get('ip', 'Unbekannt'))}",
             f"MAC-Adresse: {asset.get('mac', 'Unbekannt')}",
             f"Betriebssystem: {asset.get('os', 'Unbekannt')}",
             "",

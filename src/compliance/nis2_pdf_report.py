@@ -81,11 +81,11 @@ def create_nis2_pdf_report(
     ))
     story.append(Spacer(1, 16))
 
-    story.append(Paragraph("Zielsystem", styles["Heading2"]))
+    story.append(Paragraph("Einzelhostansicht – erster Host im Prüfumfang", styles["Heading2"]))
 
     target_data = [
         ["Hostname", target_info.get("hostname", "Unbekannt")],
-        ["IP-Adresse", target_info.get("ip", "Unbekannt")],
+        ["IP-Adresse", target_info.get("host_id", target_info.get("ip", "Unbekannt"))],
         ["Betriebssystem", target_info.get("os", "Unbekannt")],
         ["MAC/Hersteller", target_info.get("mac", "Unbekannt")]
     ]
@@ -126,7 +126,7 @@ def create_nis2_pdf_report(
     story.append(stats_table)
     story.append(PageBreak())
 
-    story.append(Paragraph("NIS2-orientiertes Mapping", styles["Heading2"]))
+    story.append(Paragraph("NIS2-orientiertes Mapping aller Hosts im Prüfumfang", styles["Heading2"]))
 
     for category, items in nis2_mapping.items():
         story.append(Paragraph(category, styles["Heading3"]))
