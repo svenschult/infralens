@@ -4,6 +4,12 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+### Berichtsexport
+
+- Windows veröffentlicht die gewählten Berichte gemeinsam in einem neuen Laufordner. Parallele Exporte bleiben getrennt. Bereits vorhandene Ordner und ältere Einzeldateien bleiben erhalten.
+- Diagramme für Sicherheits- und NIS2-PDF entstehen im Arbeitsspeicher. Gemeinsame temporäre Bilddateien entfallen.
+- Die CLI meldet den Erfolg erst nach Abschluss der gesamten Auswahl. Fehler und Abbrüche führen zu einem eigenen Rückgabecode.
+
 ### Prüfumfang und Hostzuordnung
 
 - Der Ausschluss des Prüfgeräts erfolgt vor der Auswertung und erfordert eine ausdrückliche Bestätigung sowie eine eindeutige Adresse.

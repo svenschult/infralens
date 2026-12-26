@@ -1,5 +1,3 @@
-import os
-
 from config.config import load_config
 
 from infrastructure.scan_context import create_scan_context
@@ -27,8 +25,6 @@ def main():
     enable_ai = config.get("enable_ai") is True
     enable_nis2 = config.get("enable_nis2", True)
 
-    os.makedirs(report_dir, exist_ok=True)
-
     # Laufzeitumgebung vorbereiten
     initialize_runtime(enable_ai)
 
@@ -55,12 +51,6 @@ def main():
     if report_selection is None:
         return
 
-    # Report-Pfade vorbereiten
-    report_paths = prepare_report_paths(
-        report_dir,
-        history_folder
-    )
-
     print(f"\n[+] Analysiere: {input_file}")
 
     # Analyse durchführen
@@ -79,17 +69,21 @@ def main():
     index_label = f"{score}/100 ({intelligence['level']})" if score is not None else intelligence["level"]
     print(f"\n[+] InfraLens Security Index: {index_label}")
 
-    # Reports erzeugen
-    generate_reports(
-        report_selection,
-        report_paths,
-        analysis,
-        scan_context,
-        enable_ai=enable_ai
-    )
+    try:
+        report_paths = prepare_report_paths(report_dir, history_folder)
+        generate_reports(report_selection, report_paths, analysis, scan_context, enable_ai=enable_ai)
+    except FileExistsError:
+        print("[!] Export fehlgeschlagen. Ein Ziel ist bereits belegt.")
+        return 1
+    except KeyboardInterrupt:
+        print("[!] Export abgebrochen.")
+        return 130
+    except Exception:
+        print("[!] Export fehlgeschlagen. Ausgabeordner, Speicherplatz und Dateisystem prüfen.")
+        return 1
 
     print("\n[+] InfraLens Vorgang abgeschlossen.")
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

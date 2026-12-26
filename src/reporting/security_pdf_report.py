@@ -194,26 +194,26 @@ def create_security_pdf_report(
     story.append(Paragraph("3. Management Dashboard", styles["Heading2"]))
     story.append(Spacer(1, 10))
 
-    risk_chart_path = create_risk_distribution_chart(asset_inventory)
-    role_chart_path = create_asset_role_chart(asset_inventory)
-    os_chart_path = create_os_distribution_chart(asset_inventory)
+    risk_chart_data = create_risk_distribution_chart(asset_inventory)
+    role_chart_data = create_asset_role_chart(asset_inventory)
+    os_chart_data = create_os_distribution_chart(asset_inventory)
 
     story.append(Paragraph("Risikoverteilung", styles["Heading3"]))
-    risk_chart = Image(risk_chart_path, width=300, height=300)
+    risk_chart = Image(risk_chart_data, width=300, height=300)
     risk_chart.hAlign = "CENTER"
     story.append(risk_chart)
 
     story.append(Spacer(1, 18))
 
     story.append(Paragraph("Geräte-Rollen", styles["Heading3"]))
-    role_chart = Image(role_chart_path, width=430, height=250)
+    role_chart = Image(role_chart_data, width=430, height=250)
     role_chart.hAlign = "CENTER"
     story.append(role_chart)
 
     story.append(PageBreak())
 
     story.append(Paragraph("Betriebssystem-Verteilung", styles["Heading3"]))
-    os_chart = Image(os_chart_path, width=430, height=250)
+    os_chart = Image(os_chart_data, width=430, height=250)
     os_chart.hAlign = "CENTER"
     story.append(os_chart)
 
@@ -419,14 +419,6 @@ def create_security_pdf_report(
     # PDF schreiben
     doc.build(story)
 
-    # Temporäre Diagramme entfernen
-    cleanup_chart_files([
-        risk_chart_path,
-        role_chart_path,
-        os_chart_path
-    ])
-
-
 def create_score_bar(score):
     filled_blocks = int(score / 10)
     empty_blocks = 10 - filled_blocks
@@ -467,12 +459,3 @@ def header_table_style():
         ("PADDING", (0, 0), (-1, -1), 5),
         ("VALIGN", (0, 0), (-1, -1), "TOP")
     ])
-
-
-def cleanup_chart_files(chart_paths):
-    for chart_path in chart_paths:
-        try:
-            if os.path.exists(chart_path):
-                os.remove(chart_path)
-        except Exception:
-            pass

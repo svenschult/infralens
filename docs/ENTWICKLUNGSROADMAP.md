@@ -57,6 +57,12 @@ Die Zusatzprüfungen erfolgten separat mit temporären Dateien und gesperrten Py
 
 ### 04 · Auftrag und Dateien gegen Verwechslung schützen
 
+**04a · Berichtsschutz zur Prüfung umgesetzt.** Die Export-Engine erzeugt die Auswahl in einer eigenen temporären Ablage unterhalb der Berichtshistorie. Sie prüft die genaue Dateiliste und verlangt reguläre, nicht leere Dateien. Ein einzelner Windows-Verzeichniswechsel im selben übergeordneten Ordner veröffentlicht die Auswahl gemeinsam. Belegte Ziele werden nicht ersetzt. Diagramme bleiben im Arbeitsspeicher. `tests/test_report_protection.py` prüft parallele Läufe, die Sichtbarkeit vor und nach dem Umbenennen, bestehende Ziele, fehlende, leere und zusätzliche Ausgaben, Fehler und Abbruch.
+
+**Grenzen.** Der gemeinsame Export über `generate_reports` ist für Windows ausgelegt. Andere Plattformen werden vor dem Schreiben der Berichte abgewiesen. Die Prüfung umfasst weder den fachlichen Inhalt noch die dauerhafte Speicherung bei Stromausfall. Ein erzwungener Prozessabbruch oder gesperrte Dateien können temporäre Ordner hinterlassen. Vor der Produktivfreigabe Wiederanlauf und das Verhalten auf den vorgesehenen Wechselmedien einschließlich exFAT prüfen. Einzelne Renderer sind interne Schreibfunktionen.
+
+**04b · Offen.** Kunden- und Auftragskennung durchgängig zuordnen, Scanquellen schützen und den Kundenwechsel prüfen. Die folgenden Fundstellen beschreiben den Ausgangsstand.
+
 `main.py:46,64–94` reicht den Kunden nicht zum Export weiter. `engines/report_engine.py:53–79` erzeugte bei zwei Aufrufen in derselben Minute identische Pfade. `engines/scan_engine.py:82–108` nutzt denselben konfigurierten Pfad für Bestand und neuen Lauf. Die GUI verwendet bereits eine Zufallskomponente (`gui/pages/scanner.py:328–338`). `reporting/report_charts.py:11–17` verwendet gemeinsame temporäre Namen. Bereinigung erfolgt im regulären Ablauf (`reporting/security_pdf_report.py:419–425,470–476`, `compliance/nis2_pdf_report.py:166–176`).
 
 **Abnahme.** Lauf-ID und Kunden-ID oder ausdrücklich anonymer Auftrag begleiten jede Ausgabe. Zwei gleichzeitige Aufträge mit identischem Zeitstempel überschreiben weder Quelle noch Bericht und teilen keine Diagramme. Temporär je Lauf schreiben, bei Fehler aufräumen und nur vollständige Ausgaben als erfolgreich melden. Kundenwechsel leert alle vorherigen Details. Tests vergleichen synthetische Markierungen zweier Kunden und simulieren einen abgebrochenen PDF-Export.

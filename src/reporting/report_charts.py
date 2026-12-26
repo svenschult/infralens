@@ -1,20 +1,20 @@
-import os
-import tempfile
+from io import BytesIO
+from threading import Lock
 
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 
 
-# ==========================================
-# Hilfsfunktionen
-# ==========================================
+# Matplotlib nutzt gemeinsame Ressourcen. Diagramme nur nacheinander zeichnen.
+_chart_lock = Lock()
 
-def create_temp_chart_path(filename):
-    temp_dir = tempfile.gettempdir()
 
-    return os.path.join(
-        temp_dir,
-        filename
-    )
+def render_chart(figure: Figure) -> BytesIO:
+    buffer = BytesIO()
+    with _chart_lock:
+        figure.tight_layout()
+        figure.savefig(buffer, format="png")
+    buffer.seek(0)
+    return buffer
 
 
 # ==========================================
@@ -47,23 +47,16 @@ def create_risk_distribution_chart(asset_inventory):
         labels = ["Keine Daten"]
         values = [1]
 
-    chart_path = create_temp_chart_path(
-        "infralens_risk_distribution.png"
-    )
-
-    plt.figure(figsize=(5, 5))
-    plt.pie(
+    figure = Figure(figsize=(5, 5))
+    axes = figure.subplots()
+    axes.pie(
         values,
         labels=labels,
         autopct="%1.1f%%",
         startangle=90
     )
-    plt.title("Risikoverteilung")
-    plt.tight_layout()
-    plt.savefig(chart_path)
-    plt.close()
-
-    return chart_path
+    axes.set_title("Risikoverteilung")
+    return render_chart(figure)
 
 
 # ==========================================
@@ -87,19 +80,12 @@ def create_asset_role_chart(asset_inventory):
     labels = list(role_count.keys())
     values = list(role_count.values())
 
-    chart_path = create_temp_chart_path(
-        "infralens_asset_roles.png"
-    )
-
-    plt.figure(figsize=(7, 4))
-    plt.bar(labels, values)
-    plt.title("Geräte-Rollen")
-    plt.xticks(rotation=35, ha="right")
-    plt.tight_layout()
-    plt.savefig(chart_path)
-    plt.close()
-
-    return chart_path
+    figure = Figure(figsize=(7, 4))
+    axes = figure.subplots()
+    axes.bar(labels, values)
+    axes.set_title("Geräte-Rollen")
+    axes.set_xticks(axes.get_xticks(), labels, rotation=35, ha="right")
+    return render_chart(figure)
 
 
 # ==========================================
@@ -127,19 +113,12 @@ def create_os_distribution_chart(asset_inventory):
     labels = list(os_count.keys())
     values = list(os_count.values())
 
-    chart_path = create_temp_chart_path(
-        "infralens_os_distribution.png"
-    )
-
-    plt.figure(figsize=(7, 4))
-    plt.bar(labels, values)
-    plt.title("Betriebssystem-Verteilung")
-    plt.xticks(rotation=35, ha="right")
-    plt.tight_layout()
-    plt.savefig(chart_path)
-    plt.close()
-
-    return chart_path
+    figure = Figure(figsize=(7, 4))
+    axes = figure.subplots()
+    axes.bar(labels, values)
+    axes.set_title("Betriebssystem-Verteilung")
+    axes.set_xticks(axes.get_xticks(), labels, rotation=35, ha="right")
+    return render_chart(figure)
 
 
 def shorten_os_name(os_info):

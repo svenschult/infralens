@@ -96,8 +96,6 @@ class ScopeTests(unittest.TestCase):
         paths = prepare_report_paths(self.root, "history")
         selection = {"create_normal_report": True, "create_nis2_report": True}
         with (
-            patch("reporting.report_charts.create_temp_chart_path",
-                  side_effect=lambda name: str(self.root / name)),
             patch("reporting.security_pdf_report.Paragraph", wraps=Paragraph) as security,
             patch("compliance.nis2_pdf_report.Paragraph", wraps=Paragraph) as nis2,
             patch("builtins.print"),
@@ -133,14 +131,16 @@ class ScopeTests(unittest.TestCase):
             patch.object(cli, "create_scan_context", return_value=CONFIRMED),
             patch("builtins.input", side_effect=["3", "1", "3"]),
             patch("builtins.print") as output,
-            patch("engines.report_engine.create_security_pdf_report") as pdf,
-            patch("engines.report_engine.create_nis2_pdf_report") as nis2,
+            patch("engines.report_engine.create_security_pdf_report",
+                  side_effect=lambda path, *_: Path(path).write_bytes(b"synthetic")) as pdf,
+            patch("engines.report_engine.create_nis2_pdf_report",
+                  side_effect=lambda *args: Path(args[-1]).write_bytes(b"synthetic")) as nis2,
         ):
             cli.main()
         self.assertIn("90/100", str(output.call_args_list))
         self.assertEqual(pdf.call_args.args[2], completed[0]["asset_inventory"])
         self.assertEqual(nis2.call_args.args[0], completed[0]["nis2_mapping"])
-        report, = (self.root / "history").glob("*.md")
+        report, = (self.root / "history").glob("run_*/*.md")
         text = report.read_text(encoding="utf-8")
         self.assertEqual(text.count(SCANNER), 1)
         self.assertIn("ausgeschlossen", text)

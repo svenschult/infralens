@@ -1,7 +1,7 @@
 import os
-import tempfile
+from matplotlib.figure import Figure
 
-import matplotlib.pyplot as plt
+from reporting.report_charts import render_chart
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -30,23 +30,17 @@ def create_risk_chart(nis2_statistics):
         labels = ["Keine Findings"]
         sizes = [100]
 
-    temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".png")
-    temp_file.close()
-
-    plt.figure(figsize=(6, 6))
-    plt.pie(
+    figure = Figure(figsize=(6, 6))
+    axes = figure.subplots()
+    axes.pie(
         sizes,
         labels=labels,
         autopct="%1.1f%%",
         startangle=90,
         wedgeprops={"width": 0.4}
     )
-    plt.title("NIS2-orientierte Risikoverteilung")
-    plt.tight_layout()
-    plt.savefig(temp_file.name)
-    plt.close()
-
-    return temp_file.name
+    axes.set_title("NIS2-orientierte Risikoverteilung")
+    return render_chart(figure)
 
 
 def create_nis2_pdf_report(
@@ -103,8 +97,8 @@ def create_nis2_pdf_report(
 
     story.append(Paragraph("Statistische Übersicht", styles["Heading2"]))
 
-    chart_path = create_risk_chart(nis2_statistics)
-    story.append(Image(chart_path, width=320, height=320))
+    chart_data = create_risk_chart(nis2_statistics)
+    story.append(Image(chart_data, width=320, height=320))
     story.append(Spacer(1, 16))
 
     stats_data = [["NIS2-Kategorie", "Anzahl", "Anteil"]]
@@ -169,8 +163,3 @@ def create_nis2_pdf_report(
     ))
 
     doc.build(story)
-
-    try:
-        os.remove(chart_path)
-    except Exception:
-        pass

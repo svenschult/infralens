@@ -104,7 +104,6 @@ class StabilizationTests(unittest.TestCase):
         selection = {"create_normal_report": True, "create_nis2_report": True}
 
         with (
-            patch("reporting.report_charts.create_temp_chart_path", side_effect=lambda name: str(self.root / name)),
             patch("reporting.security_pdf_report.Paragraph", wraps=Paragraph) as pdf_paragraph,
             patch("builtins.print"),
         ):
@@ -157,7 +156,8 @@ class StabilizationTests(unittest.TestCase):
 
         with (
             patch("reporting.markdown_report.generate_ai_explanation", return_value="Testantwort") as explain,
-            patch("engines.report_engine.create_security_pdf_report"),
+            patch("engines.report_engine.create_security_pdf_report",
+                  side_effect=lambda path, *_: Path(path).write_bytes(b"synthetic")),
             patch("builtins.print"),
         ):
             generate_reports(selection, paths, analysis, self.context, enable_ai=False)
@@ -166,6 +166,7 @@ class StabilizationTests(unittest.TestCase):
             self.assertNotIn("KI-Erklärung", markdown)
             self.assertIn("Host: 192.0.2.11", markdown)
 
+            paths = prepare_report_paths(self.root, "history")
             generate_reports(selection, paths, analysis, self.context, enable_ai=True)
             self.assertEqual(explain.call_count, 2)
 
@@ -197,8 +198,6 @@ class StabilizationTests(unittest.TestCase):
                     patch("subprocess.Popen") as process,
                     patch("reporting.markdown_report.generate_ai_explanation") as explain,
                     patch("requests.sessions.Session.request") as request,
-                    patch("reporting.report_charts.create_temp_chart_path",
-                          side_effect=lambda filename: str(self.root / filename)),
                     patch("reporting.security_pdf_report.Paragraph", wraps=Paragraph) as pdf_paragraph,
                     patch("builtins.print") as output,
                 ):
@@ -211,7 +210,7 @@ class StabilizationTests(unittest.TestCase):
                     f"InfraLens Security Index: {cli_score}" in call.args[0]
                     for call in output.call_args_list
                 ))
-                markdown_path, = (self.root / name).glob("*.md")
+                markdown_path, = (self.root / name).glob("run_*/*.md")
                 markdown = markdown_path.read_text(encoding="utf-8")
                 self.assertIn(f"**{report_score}**", markdown)
                 self.assertNotIn("KI-Erklärung", markdown)

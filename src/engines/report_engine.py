@@ -1,5 +1,8 @@
 import os
 from datetime import datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from reporting.markdown_report import create_markdown_report
 from reporting.security_pdf_report import create_security_pdf_report
@@ -51,35 +54,23 @@ def select_report_types(enable_nis2=True):
 
 
 def prepare_report_paths(report_dir, history_folder):
-    # Zeitgestempelte Report-Pfade vorbereiten
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
-
-    history_dir = os.path.join(
-        report_dir,
-        history_folder
-    )
-
-    os.makedirs(history_dir, exist_ok=True)
-
+    run_id = uuid4().hex
+    history = Path(report_dir, history_folder).absolute()
+    history.mkdir(parents=True, exist_ok=True)
+    run = history / f"run_{timestamp}_{run_id}"
     return {
         "timestamp": timestamp,
-        "history_dir": history_dir,
-        "markdown_output_path": os.path.join(
-            history_dir,
-            f"report_{timestamp}.md"
-        ),
-        "security_pdf_path": os.path.join(
-            history_dir,
-            f"security_report_{timestamp}.pdf"
-        ),
-        "nis2_pdf_path": os.path.join(
-            history_dir,
-            f"nis2_report_{timestamp}.pdf"
-        )
+        "run_id": run_id,
+        "history_dir": str(history),
+        "run_dir": str(run),
+        "markdown_output_path": str(run / "report.md"),
+        "security_pdf_path": str(run / "security_report.pdf"),
+        "nis2_pdf_path": str(run / "nis2_report.pdf"),
     }
 
 
-def generate_reports(report_selection, report_paths, analysis, scan_context, *, enable_ai: bool = False) -> None:
+def _render_reports(report_selection, report_paths, analysis, scan_context, *, enable_ai: bool = False) -> None:
     # Reports erzeugen
     scan_context = analysis.get("scan_context", scan_context)
     if report_selection["create_normal_report"]:
@@ -109,16 +100,6 @@ def generate_reports(report_selection, report_paths, analysis, scan_context, *, 
             analysis["executive_actions"]
         )
 
-        print(
-            f"[+] Markdown Security Report erstellt: "
-            f"{report_paths['markdown_output_path']}"
-        )
-
-        print(
-            f"[+] PDF Security Report erstellt: "
-            f"{report_paths['security_pdf_path']}"
-        )
-
     if report_selection["create_nis2_report"]:
         create_nis2_pdf_report(
             analysis["nis2_mapping"],
@@ -127,7 +108,43 @@ def generate_reports(report_selection, report_paths, analysis, scan_context, *, 
             report_paths["nis2_pdf_path"]
         )
 
-        print(
-            f"[+] NIS2 PDF Report erstellt: "
-            f"{report_paths['nis2_pdf_path']}"
-        )
+
+def generate_reports(report_selection, report_paths, analysis, scan_context, *, enable_ai: bool = False) -> None:
+    """Erst nach erfolgreicher Erstellung alle gewählten Berichte veröffentlichen."""
+    keys = []
+    if report_selection["create_normal_report"]:
+        keys.extend(("markdown_output_path", "security_pdf_path"))
+    if report_selection["create_nis2_report"]:
+        keys.append("nis2_pdf_path")
+    if not keys:
+        raise ValueError("Keine Berichtsart ausgewählt.")
+
+    # Windows verweigert das Umbenennen auch bei einem bereits vorhandenen leeren Ziel.
+    if os.name != "nt":
+        raise OSError("Die sichere Veröffentlichung ist nur für Windows freigegeben.")
+
+    history = Path(report_paths["history_dir"])
+    run = Path(report_paths["run_dir"])
+    targets = {key: Path(report_paths[key]) for key in keys}
+    if run.parent != history or not run.name.startswith("run_") or any(
+        target.parent != run for target in targets.values()
+    ):
+        raise ValueError("Ungültige Laufpfade.")
+
+    with TemporaryDirectory(dir=history, prefix=".infralens-") as folder:
+        work = Path(folder)
+        staged = {key: str(work / target.name) for key, target in targets.items()}
+        _render_reports(report_selection, staged, analysis, scan_context, enable_ai=enable_ai)
+
+        expected = {Path(path) for path in staged.values()}
+        if len(expected) != len(keys) or set(work.iterdir()) != expected:
+            raise OSError("Fehlende oder unerwartete Dateien im Export.")
+        if any(path.is_symlink() or not path.is_file() or not path.stat().st_size for path in expected):
+            raise OSError("Ungültige oder leere Berichtsausgabe.")
+
+        # Beide Ordner liegen im selben Verzeichnis. Kein Kopieren oder Ersetzen.
+        os.rename(work, run)
+
+    print(f"[+] Export {report_paths['run_id']} vollständig erstellt.")
+    for target in targets.values():
+        print(f"[+] {target}")

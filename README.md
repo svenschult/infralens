@@ -47,7 +47,11 @@ In `config/settings.json` bestimmen `scan_directory` und `scan_file` die Eingabe
 2. In der Scan-Auswahl **1** für die vorhandene Datei wählen.
 3. In der Berichtsauswahl **1** für Markdown und Sicherheits-PDF wählen. Bei aktiviertem `enable_nis2` erzeugt **2** nur das NIS2-PDF und **3** alle drei Dateien.
 
-Die Ausgabe liegt im Unterordner `history_directory` von `report_directory`. Bei zwei Exporten innerhalb derselben Minute können gleichnamige Dateien überschrieben werden. Für verschiedene Aufträge getrennte Ausgabeordner verwenden. Die Kundenauswahl allein trennt die Berichte noch nicht zuverlässig.
+Im konfigurierten `history_directory` unter `report_directory` erhält jeder CLI-Export einen eigenen Ordner mit dem Namen `run_<Zeitstempel>_<Laufkennung>`. Je nach Auswahl enthält er `report.md` und `security_report.pdf`, nur `nis2_report.pdf` oder alle drei Dateien. Ältere Berichte bleiben an ihrem bisherigen Ort.
+
+Unter Windows erstellt InfraLens die Auswahl in einem temporären Unterordner und benennt ihn nach der Prüfung in einem Schritt um. Ein belegter Zielname bricht den Export ab. Das Laufwerk muss das Umbenennen von Verzeichnissen erlauben. Nach einem Stromausfall oder erzwungenen Prozessende können Arbeitsordner mit dem Präfix `.infralens-` zurückbleiben. Sie gelten als unvollständig und dürfen nicht weitergegeben werden.
+
+Für verschiedene Aufträge getrennte Ausgabeordner verwenden. Die Kundenauswahl allein trennt die Berichte noch nicht zuverlässig.
 
 ## Ergebnisse einordnen
 

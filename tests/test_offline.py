@@ -27,7 +27,10 @@ class OfflineTests(unittest.TestCase):
         self.run = self.enterContext(patch("subprocess.run"))
         self.socket = self.enterContext(patch("socket.socket.connect", side_effect=OSError))
         self.enterContext(patch("builtins.print"))
-        self.enterContext(patch("engines.report_engine.create_security_pdf_report"))
+        self.enterContext(patch(
+            "engines.report_engine.create_security_pdf_report",
+            side_effect=lambda path, *_: Path(path).write_bytes(b"synthetic"),
+        ))
 
     def reset_calls(self) -> None:
         for monitor in (self.http, self.process, self.run, self.socket):
@@ -77,7 +80,7 @@ class OfflineTests(unittest.TestCase):
                 nmap.assert_called_once_with()
                 ollama.assert_called_once_with()
                 self.assertEqual(customer_file.mock_calls, [])
-                report, = (output / "history").glob("*.md")
+                report, = (output / "history").glob("run_*/*.md")
                 self.assertGreater(report.stat().st_size, 0)
                 self.assert_offline()
 
@@ -89,14 +92,14 @@ class OfflineTests(unittest.TestCase):
     def test_direct_exports(self) -> None:
         context = {"scanner_ip": "Unbekannt"}
         analysis = run_analysis(self.source, context)
-        paths = prepare_report_paths(self.root, "history")
         selection = {"create_normal_report": True, "create_nis2_report": False}
         for options in OFF:
             with self.subTest(options=options):
                 self.reset_calls()
+                paths = prepare_report_paths(self.root, "history")
                 generate_reports(selection, paths, analysis, context, **options)
                 create_markdown_report(
-                    analysis["analyzed_findings"], paths["markdown_output_path"],
+                    analysis["analyzed_findings"], self.root / "direct.md",
                     analysis["target_info"], analysis["attack_paths"],
                     analysis["network_analysis"], analysis["host_inventory"],
                     analysis["topology_notes"], analysis["assets"],
@@ -105,5 +108,6 @@ class OfflineTests(unittest.TestCase):
                 )
                 self.assert_offline()
         self.reset_calls()
+        paths = prepare_report_paths(self.root, "history")
         generate_reports(selection, paths, analysis, context, enable_ai=True)
         self.assertEqual(self.http.call_count, 2)
