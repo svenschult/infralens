@@ -180,7 +180,7 @@ class StabilizationTests(unittest.TestCase):
         }
         for name, scan_text, cli_score, report_score in (
             ("discovery", DISCOVERY, "Nicht bewertbar", "Nicht bewertbar"),
-            ("mehrhost", MULTI_HOST, "95/100", "95 / 100"),
+            ("mehrhost", MULTI_HOST, "90/100", "90 / 100"),
             ("null-punkte", ZERO_SCORE, "0/100", "0 / 100"),
         ):
             with self.subTest(scan=name):
@@ -229,7 +229,7 @@ class StabilizationTests(unittest.TestCase):
         self.addCleanup(app.processEvents)
 
         for scan_text, score_label, count in (
-            (MULTI_HOST, "95/100", 3),
+            (MULTI_HOST, "90/100", 3),
             (ZERO_SCORE, "0/100", 5),
             (DISCOVERY, "Nicht bewertbar", 2),
         ):

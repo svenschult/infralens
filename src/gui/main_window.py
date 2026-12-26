@@ -432,7 +432,8 @@ class MainWindow(QMainWindow):
         )
 
         self.scanner_page.write_log(
-            f"[INFO] Security Index: {score if score is not None else 'Nicht bewertbar'}"
+            f"[INFO] Security Index: {score if score is not None else 'Nicht bewertbar'} "
+            f"– {intelligence['summary']}"
         )
 
         self.statusBar().showMessage(

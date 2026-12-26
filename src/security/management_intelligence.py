@@ -1,110 +1,70 @@
-# ==========================================
-# InfraLens Management Intelligence Engine
-# ==========================================
+from ipaddress import ip_address
 
 
-def calculate_infralens_security_index(asset_inventory, action_plan):
-    if not any(
-        asset.get("services") and asset.get("risk") in {"Low", "Medium", "High", "Critical"}
-        for asset in asset_inventory
-    ):
-        return {
-            "score": None,
-            "level": "Nicht bewertbar",
-            "deductions": [],
-            "potential_score": None,
-            "improvement_potential": None,
-            "summary": "Keine bewertbaren Dienstbeobachtungen. Die Sicherheitslage bleibt offen."
-        }
+RULE_VERSION = "1.1"
+DEDUCTIONS = {"Critical": 20, "High": 10, "Medium": 5, "Low": 0}
 
-    # Startwert
-    score = 100
+
+def _scope_limit(assets: list[dict]) -> str:
+    addresses = set()
+    for asset in assets:
+        try:
+            address = ip_address(asset.get("ip"))
+            if address.is_unspecified or address.is_multicast:
+                return "Eine Hostadresse ist nicht eindeutig zuordenbar."
+            address = getattr(address, "ipv4_mapped", None) or address
+        except ValueError:
+            return "Eine Hostadresse fehlt oder ist ungültig."
+        if address in addresses:
+            return "Eine IP-Adresse kommt mehrfach vor. Die Hostblöcke sind nicht eindeutig zuordenbar."
+        addresses.add(address)
+    return ""
+
+
+def calculate_infralens_security_index(asset_inventory: list[dict], action_plan: list[dict]) -> dict:
+    """Je eindeutigem Hostblock zählt nur die höchste belegte Regelstufe."""
+    assessed = [
+        asset for asset in asset_inventory
+        if asset.get("services") and asset.get("risk") in DEDUCTIONS
+    ]
+    missing = len(asset_inventory) - len(assessed)
+    limit = _scope_limit(asset_inventory)
+    if not assessed and not limit:
+        limit = "Keine bewertbaren Dienstbeobachtungen."
 
     deductions = []
-    improvement_potential = 0
+    score = None
+    level = "Nicht bewertbar"
+    if not limit:
+        for asset in assessed:
+            risk = asset["risk"]
+            points = DEDUCTIONS[risk]
+            if points:
+                deductions.append({
+                    "category": "Hosthypothese",
+                    "points": points,
+                    "reason": f"{asset['ip']} – {risk}",
+                    "detail": asset.get("risk_reasons", []),
+                })
+        total = sum(item["points"] for item in deductions)
+        score = max(0, 100 - total)
+        level = f"100 minus {total} Punkte, Untergrenze 0"
 
-    # Gerätebasierte Bewertung
-    for asset in asset_inventory:
-        risk = asset.get("risk", "Low")
-        ip = asset.get("host_id", asset.get("ip", "Unbekannt"))
-        hostname = asset.get("hostname", "Unbekannt")
-        os_info = asset.get("os", "Unbekannt")
-
-        if risk == "Critical":
-            score -= 20
-            improvement_potential += 20
-
-            deductions.append({
-                "category": "Hosthypothese",
-                "points": 20,
-                "reason": f"Kritische Einstufung: {hostname} ({ip})",
-                "detail": os_info
-            })
-
-        elif risk == "High":
-            score -= 10
-            improvement_potential += 10
-
-            deductions.append({
-                "category": "Hosthypothese",
-                "points": 10,
-                "reason": f"Hohe Einstufung: {hostname} ({ip})",
-                "detail": os_info
-            })
-
-        elif risk == "Medium":
-            score -= 5
-            improvement_potential += 5
-
-            deductions.append({
-                "category": "Hosthypothese",
-                "points": 5,
-                "reason": f"Mittlere Einstufung: {hostname} ({ip})",
-                "detail": os_info
-            })
-
-    # Maßnahmenplan berücksichtigen
-    for action in action_plan:
-        priority = action.get("priority", "Low")
-
-        if priority == "Critical":
-            improvement_potential += 10
-
-        elif priority == "High":
-            improvement_potential += 5
-
-        elif priority == "Medium":
-            improvement_potential += 2
-
-    # Score begrenzen
-    if score < 0:
-        score = 0
-
-    potential_score = score + improvement_potential
-
-    if potential_score > 100:
-        potential_score = 100
-
-    return {
-        "score": score,
-        "level": get_score_level(score),
-        "deductions": deductions,
-        "potential_score": potential_score,
-        "improvement_potential": potential_score - score,
-        "summary": create_management_summary(score, asset_inventory, action_plan)
-    }
-
-
-def get_score_level(score):
-    return f"{100 - score} Punkte Abzug im Regelmodell"
-
-
-def create_management_summary(score, asset_inventory, action_plan):
-    assessed = sum(item["risk"] != "Nicht bewertet" for item in asset_inventory)
-    return (
-        f"Der heuristische Index von {score}/100 beruht auf "
-        f"{assessed} von {len(asset_inventory)} Hostblöcken. "
-        "Mehrere Blöcke können dasselbe System beschreiben. "
-        "Der Index belegt weder Sicherheit noch eine Schwachstelle. "
+    outcome = f"Nicht bewertbar. {limit}" if limit else f"{score}/100. {level}."
+    summary = (
+        f"Regelversion {RULE_VERSION}. Regelbasierter Index: {outcome} "
+        f"Abdeckung der Einzelbewertung: {len(assessed)} von {len(asset_inventory)} Hostblöcken bewertbar, "
+        f"{missing} nicht bewertbar. Keine Aussage zur Gesamtsicherheit. "
         f"Vorgeschlagene Maßnahmen: {len(action_plan)}."
     )
+    return {
+        "rule_version": RULE_VERSION,
+        "assessed": len(assessed),
+        "unassessed": missing,
+        "score": score,
+        "level": level,
+        "deductions": deductions,
+        "potential_score": None,
+        "improvement_potential": None,
+        "summary": summary,
+    }

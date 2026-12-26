@@ -53,9 +53,20 @@ Die Zusatzprüfungen erfolgten separat mit temporären Dateien und gesperrten Py
 
 **03a · Zur Prüfung umgesetzt.** Beobachtungen aus der Nmap-Datei bleiben von den regelbasierten Hypothesen getrennt. Der Import kann keine Schwachstelle bestätigen. Die Nachweisgrenze steht bei den Diensthinweisen. Die Standardberichte enthalten defensive Sollmaßnahmen. Der bisherige Ergebnisschlüssel `attack_paths` enthält aus Kompatibilitätsgründen nur noch diesen defensiven Teil mit Hostbezug. Optionale Modelltexte bleiben ungeprüft. Die Erkennung widersprüchlicher Banner ist auf ausgewählte Produktnamen begrenzt.
 
-**Erwartungswerte aus synthetischen Tests.** Ein alleiniger OS-Hinweis oder ausschließlich unbekannte Dienste ergeben keinen Index und keine risikobasierte Maßnahme. Ein HTTP-Dienst mit widersprüchlicher Betriebssystemangabe nur im Banner ergibt 95 statt 80 Punkten. Das Banner belegt kein installiertes Altsystem. Bei zwei gleich adressierten Blöcken mit HTTP und FTP im ersten und nur einem OS-Hinweis im zweiten verbleiben 90 Punkte. Die bisherigen Mehrhost- und Nullpunktfälle bleiben bei 95 und 0. Die Höhe der Abzüge wurde nicht geändert.
+**Historische Erwartungswerte aus 03a vor Regelversion 1.1.** Ein alleiniger OS-Hinweis oder ausschließlich unbekannte Dienste ergeben keinen Index und keine risikobasierte Maßnahme. Ein HTTP-Dienst mit widersprüchlicher Betriebssystemangabe nur im Banner ergibt 95 statt 80 Punkten. Das Banner belegt kein installiertes Altsystem. Bei zwei gleich adressierten Blöcken mit HTTP und FTP im ersten und nur einem OS-Hinweis im zweiten verbleiben 90 Punkte. Die bisherigen Mehrhost- und Nullpunktfälle bleiben bei 95 und 0. Die Höhe der Abzüge wurde nicht geändert.
 
-**03b · Offen.** Dienst- und Hostregeln auf abweichende Einstufungen prüfen, insbesondere bei SSH und gemischter Abdeckung. Abzüge, Kappung bei null und die Aussagekraft bei wiederholten Hostblöcken anhand einer festen Falltabelle prüfen. Die intern noch berechneten Potenziale und geschätzten Punktgewinne vor jeder erneuten Anzeige fachlich begründen oder entfernen. Abnahme erst nach Vergleich der bisherigen und neuen Erwartungswerte in CLI, GUI und beiden Berichtsformaten.
+**03b · Regelversion 1.1 zur Prüfung umgesetzt.** Eine gemeinsame Dienstregel bestimmt die Untergrenze für die jeweilige Hosthypothese. Höhere Hostregeln bleiben erhalten. Die stärkste Einstufung zählt pro Hostblock einmal mit 20, 10 oder 5 Punkten Abzug. Untergrenze ist null. Ohne bewertbare Dienste oder bei fehlender oder mehrfach vorkommender Adresse entfällt der Gesamtwert. Einzelhinweise und die Abdeckung sind weiterhin sichtbar. Prognosen zu Punktgewinnen werden nicht berechnet.
+
+| Synthetischer Prüfstand | Vor 03b | Version 1.1 | Grund |
+|---|---|---|---|
+| HTTP und SSH auf getrennten Hosts, ein Block ohne Dienste | 95 | 90 | Zwei mittlere Hinweise, zwei von drei Blöcken bewertbar |
+| Nach bestätigtem Ausschluss des HTTP-Hosts | 100 | 95 | Der SSH-Hinweis bleibt auf Hostebene erhalten |
+| Ein Host mit SMB als Dienstname | 100 | 90 | Die hohe Dienststufe gilt auch für den Host |
+| HTTP und FTP im ersten Block, nur OS-Hinweis im zweiten, gleiche IP | 90 | Nicht bewertbar | Die Anzahl unabhängiger Systeme ist ungeklärt |
+| Fünf kritische Hostblöcke mit verschiedenen Adressen | 0 | 0 | Die Untergrenze bleibt ein gültiger Messwert |
+| Reine Erkennung ohne bewertbare Dienste | Nicht bewertbar | Nicht bewertbar | Es fehlt eine Grundlage für Abzüge |
+
+Die Tests in `tests/test_index.py` vergleichen Dashboard, CLI, Markdown und Sicherheits-PDF. Historische Ausgaben bleiben unverändert. Ein späterer Verlaufsvergleich muss unterschiedliche oder fehlende Regelversionen und Änderungen der Abdeckung kennzeichnen.
 
 **Ausgangsstand vor 03a.**
 

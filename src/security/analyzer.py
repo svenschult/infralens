@@ -24,8 +24,10 @@ for name in ("netbios-ssn", "microsoft-ds", "smb"):
 _BANNER_SERVICES = {"openssh": {"ssh"}, "apache httpd": {"http", "https"}, "vsftpd": {"ftp"}}
 
 
-def has_service_rule(service: str) -> bool:
-    return service.lower() in _SERVICE_RULES
+def service_rule(service: str) -> tuple[str, str]:
+    return _SERVICE_RULES.get(
+        service.lower(), ("Nicht bewertet", "Dienst und Zweck anhand der Systemdokumentation klären.")
+    )
 
 
 def analyze_findings(findings: list[dict]) -> list[dict]:
@@ -34,9 +36,7 @@ def analyze_findings(findings: list[dict]) -> list[dict]:
     for finding in findings:
         service = finding["service"].lower()
         version = finding["version"].lower()
-        risk, recommendation = _SERVICE_RULES.get(
-            service, ("Nicht bewertet", "Dienst und Zweck anhand der Systemdokumentation klären.")
-        )
+        risk, recommendation = service_rule(service)
         limit = "Dienst und Version müssen am System unabhängig geprüft werden."
         if risk == "Nicht bewertet":
             limit = "Keine passende Dienstregel. Das Risiko bleibt offen."

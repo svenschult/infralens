@@ -1,4 +1,4 @@
-from security.analyzer import has_service_rule
+from security.analyzer import service_rule
 
 
 def detect_device_role(host):
@@ -52,20 +52,25 @@ def assess_asset_risk(host):
     os_info = host.get("os", "").lower()
     services = host.get("services", [])
 
-    if not any(has_service_rule(item.get("service", "")) for item in services):
+    risk = "Nicht bewertet"
+    reasons = []
+    recommendations = []
+    service_names = sorted({item.get("service", "").lower() for item in services})
+    for name in service_names:
+        service_risk, recommendation = service_rule(name)
+        if service_risk == "Nicht bewertet":
+            continue
+        risk = max_risk(risk, service_risk)
+        reasons.append(f"Diensthinweis {name}: {service_risk}")
+        if recommendation not in recommendations:
+            recommendations.append(recommendation)
+
+    if risk == "Nicht bewertet":
         return {
-            "risk": "Nicht bewertet",
+            "risk": risk,
             "reasons": ["Keine bewertbaren offenen Dienste. OS-Hinweise allein reichen nicht aus."],
             "recommendations": ["Systemangaben und Dienstumfang mit dem Inventar abgleichen."],
         }
-    risk = "Low"
-    reasons = []
-    recommendations = []
-
-    service_names = [
-        service.get("service", "").lower()
-        for service in services
-    ]
 
     versions = " ".join([
         service.get("version", "").lower()
@@ -74,60 +79,35 @@ def assess_asset_risk(host):
 
     # Alte Betriebssysteme
     if "windows xp" in os_info:
-        risk = "Critical"
+        risk = max_risk(risk, "Critical")
         reasons.append("Windows XP als OS-Hinweis, unbestätigt")
         recommendations.append("Version verifizieren und bei Bedarf Ersatz planen.")
 
     elif "windows 7" in os_info:
-        risk = "High"
+        risk = max_risk(risk, "High")
         reasons.append("Windows 7 als OS-Hinweis, unbestätigt")
         recommendations.append("Supportstatus prüfen und bei Bedarf ein Upgrade planen.")
 
     elif "windows server 2003" in os_info:
-        risk = "Critical"
+        risk = max_risk(risk, "Critical")
         reasons.append("Windows Server 2003 als OS-Hinweis, unbestätigt")
         recommendations.append("Version verifizieren und bei Bedarf Ersatz planen.")
 
     elif "windows server 2008" in os_info:
-        risk = "High"
+        risk = max_risk(risk, "High")
         reasons.append("Windows Server 2008 als OS-Hinweis, unbestätigt")
         recommendations.append("Supportstatus prüfen und bei Bedarf eine Migration planen.")
 
-    # Unsichere Dienste
-    if "ftp" in service_names:
-        risk = max_risk(risk, "High")
-        reasons.append("Hinweis auf FTP")
-        recommendations.append("FTP deaktivieren oder durch SFTP/FTPS ersetzen.")
-
+    # Zusätzliche Hostregel für Telnet.
     if "telnet" in service_names:
         risk = max_risk(risk, "Critical")
         reasons.append("Hinweis auf Telnet")
         recommendations.append("Telnet deaktivieren und SSH verwenden.")
 
-    if "microsoft-ds" in service_names or "netbios-ssn" in service_names:
-        risk = max_risk(risk, "High")
-        reasons.append("Hinweis auf Dateifreigaben")
-        recommendations.append("SMB-Freigaben, Gastzugriff und Segmentierung prüfen.")
-
-    if "mysql" in service_names or "postgresql" in service_names or "ms-sql-s" in service_names:
-        risk = max_risk(risk, "High")
-        reasons.append("Dienstname deutet auf eine Datenbank hin")
-        recommendations.append("Datenbankzugriff auf notwendige Systeme beschränken.")
-
-    # Webinterfaces / Firmware Hinweise
-    if "http" in service_names or "https" in service_names:
-        risk = max_risk(risk, "Medium")
-        reasons.append("Hinweis auf einen Webdienst")
-        recommendations.append("Webinterface, Firmware-Version und Authentifizierung prüfen.")
-
     if "fritz" in versions or "openwrt" in versions or "router" in versions:
         risk = max_risk(risk, "Medium")
         reasons.append("Router-/Firmware-Hinweis erkannt")
         recommendations.append("Firmware-Version prüfen und Updates einspielen.")
-
-    if not reasons:
-        reasons.append("Keine zusätzliche Hostregel ausgelöst. Diensthinweise einzeln prüfen.")
-        recommendations.append("Gerät dokumentieren und regelmäßig erneut prüfen.")
 
     return {
         "risk": risk,

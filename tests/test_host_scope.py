@@ -39,7 +39,7 @@ class ScopeTests(unittest.TestCase):
             with self.subTest(context=context):
                 result = run_analysis(self.source, context)
                 self.assertEqual(len(result["asset_inventory"]), 3)
-                self.assertEqual(result["management_intelligence"]["score"], 95)
+                self.assertEqual(result["management_intelligence"]["score"], 90)
 
     def test_unknown_and_nonunique_scanner(self) -> None:
         for address in ("Unbekannt", "", "invalid", "0.0.0.0", "255.255.255.255", None):
@@ -52,8 +52,8 @@ class ScopeTests(unittest.TestCase):
     def test_confirmed_exclusion_precedes_analysis(self) -> None:
         result = run_analysis(self.source, CONFIRMED)
         self.assertEqual(result["target_info"]["ip"], "192.0.2.11")
-        self.assertEqual(result["management_intelligence"]["score"], 100)
-        self.assertFalse(result["action_plan"])
+        self.assertEqual(result["management_intelligence"]["score"], 95)
+        self.assertEqual({a["host_id"] for a in result["action_plan"]}, {"192.0.2.11"})
         for key, value in result.items():
             if key != "scan_context":
                 self.assertNotIn(SCANNER, str(value), key)

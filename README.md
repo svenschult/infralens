@@ -64,6 +64,16 @@ Für verschiedene Aufträge getrennte Ausgabeordner verwenden. Die Kundenauswahl
 - Fehlt für alle offenen Dienste eine passende Regel oder liegt nur ein Betriebssystemhinweis vor, erscheint der Index als **Nicht bewertbar**. Bei gemischten Daten zeigt die Zusammenfassung, wie viele Hostblöcke in die Bewertung einfließen. Das unterscheidet sich von einem berechneten Wert von 0 Punkten. Auch ein hoher Wert belegt keine vollständige Prüfung.
 - Die NIS2-Zuordnung dient der Orientierung. Sie liefert weder eine Zertifizierung noch eine rechtsverbindliche Compliance-Bewertung.
 
+### Security Index – Regelversion 1.1
+
+Der Index beschreibt die Anwendung der Regeln auf die vorliegenden Hostblöcke. Er erlaubt keine Aussage zur Gesamtsicherheit. Die Zusammenfassung nennt die Regelversion und weist aus, wie viele Blöcke einzeln bewertbar sind und wie viele unbewertet bleiben.
+
+Für jeden bewertbaren Hostblock zählt die höchste Dienststufe. Eine höhere Hostregel, etwa ein zusätzlicher Betriebssystemhinweis bei einem bewertbaren Dienst, bleibt wirksam. Von 100 Punkten werden je Block einmalig 20 Punkte für Critical, 10 für High oder 5 für Medium abgezogen. Low ergibt keinen Abzug. Die Untergrenze ist 0. Mehrere Dienste desselben Blocks führen zu keinem weiteren Abzug.
+
+Ein Beispiel mit HTTP und SSH auf zwei unterschiedlichen Adressen sowie einem dritten Block ohne Dienstangaben ergibt 90/100 bei zwei von drei bewertbaren Blöcken. Frühere Auswertungen konnten hier 95/100 anzeigen, weil SSH auf Hostebene zu niedrig eingestuft wurde.
+
+Fehlt eine eindeutige Adresse oder kommt dieselbe IP mehrfach vor, bleibt der Gesamtindex **Nicht bewertbar**. Die Einzelhinweise bleiben sichtbar. Ältere Berichte ohne Regelversion bleiben unverändert. Für Vergleiche nur dieselbe Regelversion bei vergleichbarem Prüfumfang und vergleichbarer Abdeckung verwenden.
+
 ## Lokale Daten und optionale Erklärungen
 
 Kundendaten und Notizen liegen lokal in `data/customers.json`. Zugriff auf diese Datei, Eingabedateien und Berichte beschränken. Für die Entwicklung ausschließlich synthetische Daten verwenden und vertrauliche Dateien aus der Versionsverwaltung heraushalten.

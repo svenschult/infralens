@@ -4,6 +4,12 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+### Security Index – Regelversion 1.1
+
+- Hostblöcke übernehmen mindestens die höchste Stufe ihrer bewertbaren Dienste. Die Abzüge von 20, 10 und 5 Punkten bleiben erhalten.
+- Wiederholte oder fehlende Hostadressen verhindern die Gesamtbewertung. Einzelne Beobachtungen und Maßnahmen bleiben erhalten.
+- Die Ausgaben nennen Regelversion und Abdeckung. Prognosen über künftige Punktgewinne entfallen auch intern. Berichte ohne Versionsangabe sind nur mit Kenntnis der damaligen Regeln einzuordnen.
+
 ### Befundqualität
 
 - Standardberichte trennen technische Beobachtungen, vermutete Risiken und defensive Empfehlungen. Aktive Prüfanleitungen und unbelegte Punktgewinne entfallen.

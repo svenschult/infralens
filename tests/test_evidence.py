@@ -53,7 +53,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(second["host_id"], "192.0.2.50 [Block 1]")
         self.assertNotIn("pentest_hint", second)
         self.assertNotIn("attack_path", result["attack_paths"][0])
-        self.assertEqual(result["management_intelligence"]["score"], 90)
+        self.assertIsNone(result["management_intelligence"]["score"])
         self.assertEqual({a["host_id"] for a in result["action_plan"]}, {second["host_id"]})
 
     def test_banner_does_not_establish_os_or_vulnerability(self) -> None:
@@ -67,7 +67,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(self.analyze(ZERO_SCORE)["management_intelligence"]["score"], 0)
         result = self.analyze(MULTI_HOST)
         summary = result["management_intelligence"]["summary"]
-        self.assertEqual(result["management_intelligence"]["score"], 95)
+        self.assertEqual(result["management_intelligence"]["score"], 90)
         self.assertIn("2 von 3 Hostblöcken", summary)
         self.assertNotIn("stabil", summary)
 

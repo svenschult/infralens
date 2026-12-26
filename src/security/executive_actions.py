@@ -18,7 +18,6 @@ def create_executive_actions(action_plan):
             "ip": action.get("ip", "Unbekannt"),
             "reason": action.get("reason", ""),
             "effort": estimate_effort(action),
-            "security_gain": estimate_security_gain(action),
             "business_risk": estimate_business_risk(priority),
             "status": action.get("status", "Offen")
         }
@@ -48,26 +47,6 @@ def priority_sort_key(action):
     }
 
     return order.get(priority, 99), action["host_id"]
-
-
-# ==========================================
-# Sicherheitsgewinn
-# ==========================================
-
-def estimate_security_gain(action):
-
-    priority = action.get("priority", "Low")
-
-    if priority == "Critical":
-        return 15
-
-    if priority == "High":
-        return 10
-
-    if priority == "Medium":
-        return 5
-
-    return 2
 
 
 # ==========================================
