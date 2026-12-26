@@ -1,233 +1,82 @@
-# 🛡️ InfraLens
+# InfraLens
 
-<p align="center">
-  <img src="assets/logo/infralens_logo.png" alt="InfraLens Logo" width="350">
-</p>
+<img src="assets/logo/infralens_logo.png" alt="InfraLens" width="260">
 
-<p align="center">
+InfraLens wertet Nmap-Textdateien lokal unter Windows aus. IT-Verantwortliche in kleinen und mittleren Unternehmen können damit Geräte und Dienste erfassen, Prüfhinweise priorisieren und Berichte für die technische und kaufmännische Leitung erstellen.
 
-**Professional Infrastructure & Security Assessment Platform**
+**Entwicklungsstand (v1.0.0-dev):** Die Desktop-Oberfläche eignet sich zur interaktiven Auswertung. Berichte werden derzeit über die Kommandozeile erstellt. Vor einem Einsatz mit Kundendaten sind insbesondere die Hostzuordnung und die Trennung von Aufträgen zu prüfen. Die [Entwicklungsroadmap](docs/ENTWICKLUNGSROADMAP.md) beschreibt die offenen Aufgaben und Freigabekriterien.
 
-*Understand • Assess • Prioritize • Improve*
+## Einrichtung unter Windows
 
-</p>
+Vorausgesetzt werden Python 3.13 und die Pakete PySide6, requests, matplotlib und reportlab aus [requirements.txt](requirements.txt). Alle Befehle in PowerShell im Projektstamm ausführen. Dort sucht InfraLens nach der Konfiguration.
 
----
+Für eine neue Umgebung zuerst prüfen, ob `python --version` Python 3.13 anzeigt. Anschließend einmalig ausführen.
 
-# 🚀 Overview
-
-InfraLens is a professional infrastructure and security assessment platform designed to help IT professionals and organizations analyze their networks, identify security risks and generate management-ready reports.
-
-Unlike traditional network scanners, InfraLens focuses on turning technical scan results into understandable business decisions.
-
-The goal is not only to detect problems, but to explain them, prioritize them and provide actionable recommendations.
-
----
-
-# ✨ Features
-
-## Infrastructure
-
-* ✅ Automatic Network Discovery
-* ✅ Asset Inventory
-* ✅ Host Detection
-* ✅ Operating System Detection
-* ✅ Service Detection
-* ✅ Infrastructure Analysis
-
----
-
-## Security
-
-* ✅ Security Assessment
-* ✅ Risk Classification
-* ✅ Attack Path Analysis
-* ✅ Executive Action Center
-* ✅ Management Intelligence
-* ✅ InfraLens Security Index
-
----
-
-## Reporting
-
-* ✅ Professional PDF Reports
-* ✅ Markdown Reports
-* ✅ Management Dashboard
-* ✅ Risk Charts
-* ✅ Executive Summary
-* ✅ Action Plan
-
----
-
-## Compliance
-
-* ✅ NIS2 Assessment
-* 🚧 ISO 27001 (planned)
-* 🚧 CIS Controls (planned)
-* 🚧 BSI Baseline Protection (planned)
-
----
-
-## Customer Management
-
-* ✅ Customer Database
-* ✅ Project Selection
-* ✅ Customer Notes
-* 🚧 Conversation History
-* 🚧 Scan History
-* 🚧 Project Timeline
-
----
-
-## Artificial Intelligence
-
-* ✅ AI Security Explanations
-* 🚧 Auditor Assistant
-* 🚧 Executive Management Summary
-* 🚧 Conversation Assistant
-
----
-
-# 🏗️ Architecture
-
-```text
-                    main.py
-                       │
-        ┌──────────────┼──────────────┐
-        │              │              │
- Runtime Engine   Customer Engine   Scan Engine
-                       │
-                 Analysis Engine
-                       │
-      ┌────────────────┼────────────────┐
-      │                │                │
- Security       Infrastructure     Compliance
-                       │
-                 Report Engine
-                       │
-     Markdown • PDF • NIS2 Reports
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
----
+Ist die Umgebung bereits eingerichtet, direkt mit dem gewünschten Einstieg fortfahren. Das Herunterladen der Pakete kann eine Internetverbindung erfordern. Für den Dateiimport, die regelbasierte Analyse und den Export mit deaktivierten Modellerklärungen sind weder Netzwerkzugang noch Nmap oder Ollama erforderlich.
 
-# 📁 Project Structure
+## Datei in der Desktop-Oberfläche auswerten
 
-```text
-src/
-
-├── ai/
-├── automation/
-├── compliance/
-├── config/
-├── customers/
-├── engines/
-├── infrastructure/
-├── parsing/
-├── reporting/
-├── security/
-
-docs/
-tests/
+```powershell
+.\.venv\Scripts\python.exe src\gui_main.py
 ```
 
----
+1. Optional unter **Kunden** einen Auftraggeber anlegen oder auswählen. Dort lassen sich auch Stammdaten und Notizen bearbeiten.
+2. Unter **Netzwerkscan** auf **Scan importieren** klicken und eine Nmap-Textdatei mit der Endung `.txt` oder `.nmap` auswählen. Die Analyse startet nach dem Import.
+3. Im **Dashboard** den Security Index und die vorgeschlagenen Maßnahmen prüfen. Unter **Asset Inventory** Geräte suchen und Details zu Diensten und Risikohinweisen einsehen.
 
-# 📊 Current Capabilities
+Das Ziel für einen neuen Scan bleibt beim Start leer. Nur für einen aktiven Scan wird Nmap benötigt. Netzwerke ausschließlich mit ausdrücklicher Genehmigung prüfen.
 
-* Professional Infrastructure Assessment
-* Executive Management Dashboard
-* Automatic Asset Inventory
-* Risk Prioritization
-* Security Index Calculation
-* Attack Path Simulation
-* NIS2 Reporting
-* Executive Action Center
+Die Menüpunkte Security, Compliance, Berichte, Historie und Einstellungen sind Platzhalter. Die nächsten Schritte umfassen die Detailansicht für Befunde und den Export aus der Oberfläche.
 
----
+## Berichte über die Kommandozeile erstellen
 
-# 🛣️ Roadmap
+In `config/settings.json` bestimmen `scan_directory` und `scan_file` die Eingabedatei. Vor dem Start prüfen, ob diese Datei zum gewünschten Auftrag gehört. Für den Offlinebetrieb `enable_ai` auf `false` setzen.
 
-## Version 1.0
-
-* Executive Action Center
-* Corporate PDF Design
-* Customer Management
-* Professional Reports
-
----
-
-## Version 1.1
-
-* Auditor Assistant
-* AI Management Summary
-* Conversation Guide
-* Historical Scan Comparison
-
----
-
-## Version 2.0
-
-* Graphical User Interface
-* Website Analysis
-* CVE Integration
-* Firmware Detection
-* Active Directory Assessment
-* Compliance Dashboard
-
----
-
-## Version 3.0
-
-* Cloud Synchronization
-* Multi-Customer Management
-* Remote Assessments
-* Ticket System
-* Managed Security Features
-
----
-
-# 🎯 Vision
-
-InfraLens is not intended to be another network scanner.
-
-Its mission is to transform technical security data into clear, understandable and actionable information for IT professionals, decision-makers and business leaders.
-
-The long-term vision is to become a complete Security Assessment Platform for small and medium-sized businesses.
-
----
-
-# ⚙️ Installation
-
-```bash
-git clone https://github.com/<svenschult>/infralens.git
-
-cd InfraLens
-
-pip install -r requirements.txt
-
-python src/main.py
+```powershell
+.\.venv\Scripts\python.exe src\main.py
 ```
 
----
+1. Auftraggeber auswählen oder mit **3** ohne Auftraggeber fortfahren.
+2. In der Scan-Auswahl **1** für die vorhandene Datei wählen.
+3. In der Berichtsauswahl **1** für Markdown und Sicherheits-PDF wählen. Bei aktiviertem `enable_nis2` erzeugt **2** nur das NIS2-PDF und **3** alle drei Dateien.
 
-# 📄 License
+Die Ausgabe liegt im Unterordner `history_directory` von `report_directory`. Bei zwei Exporten innerhalb derselben Minute können gleichnamige Dateien überschrieben werden. Für verschiedene Aufträge getrennte Ausgabeordner verwenden. Die Kundenauswahl allein trennt die Berichte noch nicht zuverlässig.
+
+## Ergebnisse einordnen
+
+- Der Parser wertet TCP-Dienstzeilen im Nmap-Textformat aus. Bei mehreren Hosts beziehen sich einzelne Angaben, etwa zur Netzwerktopologie, auf den ersten Host. Zuordnungen vor der Weitergabe kontrollieren.
+- Ein offener Port ist eine Beobachtung. Risikostufen, vermutete Geräterollen und Maßnahmen beruhen auf Regeln. Eine bestätigte Schwachstelle erfordert zusätzliche Nachweise.
+- Fehlen auswertbare offene Dienste, erscheint der Index als **Nicht bewertbar**. Das unterscheidet sich von einem berechneten Wert von 0 Punkten. Auch ein hoher Wert belegt keine vollständige Prüfung.
+- Die NIS2-Zuordnung dient der Orientierung. Sie liefert weder eine Zertifizierung noch eine rechtsverbindliche Compliance-Bewertung.
+
+## Lokale Daten und optionale Erklärungen
+
+Kundendaten und Notizen liegen lokal in `data/customers.json`. Zugriff auf diese Datei, Eingabedateien und Berichte beschränken. Für die Entwicklung ausschließlich synthetische Daten verwenden und vertrauliche Dateien aus der Versionsverwaltung heraushalten.
+
+Nur der boolesche JSON-Wert `true` für `enable_ai` aktiviert ergänzende Erklärungen im Markdown-Bericht. Bestehende Einstellungen bleiben wirksam. Dafür müssen Ollama und das Modell `llama3` separat bereitgestellt werden. InfraLens startet keinen Dienst und lädt kein Modell herunter. Bei aktivierter Funktion gehen Dienst, Port, Version und Risikostufe an das lokale Modell. Die Antworten vor einer Weitergabe fachlich prüfen.
+
+## Regressionstests
+
+Für die Tests in einer PowerShell-Sitzung das Quellverzeichnis in den Python-Suchpfad aufnehmen und Qt ohne sichtbares Fenster starten.
+
+```powershell
+$env:PYTHONPATH = "src"
+$env:QT_QPA_PLATFORM = "offscreen"
+$env:MPLBACKEND = "Agg"
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -t . -v
+```
+
+Die Tests verwenden synthetische Daten und prüfen unter anderem Mehrhostdateien, den Offlinebetrieb, die Anzeige im Dashboard und den Berichtsexport. Der separate Modellbenchmark gehört nicht zu diesem Testlauf.
+
+Änderungen am Projekt sind im [Changelog](CHANGELOG.md) dokumentiert.
+
+## Rechte
 
 Copyright © 2026 Sven Schult. Alle Rechte vorbehalten.
 
 Eine Nutzung, Vervielfältigung, Veränderung, Weitergabe oder kommerzielle Verwertung bedarf der vorherigen ausdrücklichen Genehmigung des Rechteinhabers, soweit gesetzlich nicht anders gestattet.
-
----
-
-# 👨‍💻 Developer
-
-Developed by **Sven Schult**
-
-InfraLens is being developed with a strong focus on professional reporting, practical usability and understandable IT security for small and medium-sized businesses.
-
----
-
-# ⭐ Support
-
-If you like this project, consider giving it a ⭐ on GitHub.
-
-It helps the project become more visible and supports future development.

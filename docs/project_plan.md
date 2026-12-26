@@ -274,8 +274,7 @@ und professionellem Security Reporting.
 #### Release
 
 - [ ] CHANGELOG finalisieren
-- [ ] README aktualisieren
-- [ ] README_DE aktualisieren
+- [ ] Deutsche README.md vor der Veröffentlichung prüfen
 - [ ] Learning Journey aktualisieren
 - [ ] Merge in main
 - [ ] Git Tag v1.0.0

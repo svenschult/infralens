@@ -18,7 +18,7 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 - `scan_engine.py` hinzugefügt
 - `analysis_engine.py` hinzugefügt
 - `report_engine.py` hinzugefügt
-- `README_DE.md` ergänzt
+- Deutsche Projektbeschreibung ergänzt und anschließend in `README.md` zusammengeführt
 - `ARCHITECTURE.md` ergänzt
 - `PRODUCT_VISION.md` ergänzt
 - Sprint-Dokumentation für Clean Structure ergänzt
