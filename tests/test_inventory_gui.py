@@ -1,7 +1,9 @@
+import ntpath
 import os
 import tempfile
 import unittest
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from PySide6.QtWidgets import QApplication
@@ -14,6 +16,80 @@ from tests.test_stabilization import MULTI_HOST
 
 
 CUSTOMER = dict(company="Beispiel <b>Text</b>", id="a" * 32, project="Test")
+
+
+def windows_drive(case):
+    drive = Mock(return_value=3)
+    case.enterContext(patch("gui.pages.reports.os", SimpleNamespace(name="nt", path=ntpath)))
+    kernel = SimpleNamespace(GetDriveTypeW=drive)
+    case.enterContext(patch("gui.pages.reports.ctypes", SimpleNamespace(windll=SimpleNamespace(kernel32=kernel))))
+    return drive
+
+
+class LocalTestPath:
+    """Windows-Laufwerkskennung mit echten temporären Dateizugriffen."""
+
+    drive = "T:"
+    anchor = "T:/"
+
+    def __init__(self, path):
+        self.path = Path(path)
+
+    def __getattr__(self, name):
+        return getattr(self.path, name)
+
+    def __fspath__(self):
+        return str(self.path)
+
+    __str__ = __fspath__
+
+    @property
+    def parent(self):
+        return LocalTestPath(self.path.parent)
+
+
+class ReportFolderTests(unittest.TestCase):
+    def setUp(self):
+        self.drive = windows_drive(self)
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.folder = LocalTestPath(root / "Ziel")
+        Path(str(self.folder)).mkdir()
+
+    def test_invalid_paths_rejected_before_drive_lookup(self):
+        from gui.pages.reports import local_folder
+
+        for name in ("relativ", "//example.invalid/share/ordner", "T:/CON", "T:/ordner/../ziel"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                local_folder(PureWindowsPath(name))
+        self.drive.assert_not_called()
+
+    def test_existing_local_folder_and_drive_types(self):
+        from gui.pages.reports import local_folder
+
+        for code in (2, 3, 4, 0):
+            self.drive.reset_mock()
+            self.drive.return_value = code
+            with self.subTest(code=code):
+                if code in (2, 3):
+                    local_folder(self.folder)
+                else:
+                    with self.assertRaises(ValueError):
+                        local_folder(self.folder)
+                self.drive.assert_called_once_with("T:/")
+
+    def test_missing_folder_and_linked_parents(self):
+        from gui.pages.reports import local_folder
+
+        local_folder(self.folder)
+        with self.assertRaises(ValueError):
+            local_folder(LocalTestPath(self.folder.path / "fehlt"))
+        for method in ("is_symlink", "is_junction"):
+            with self.subTest(method=method), patch.object(
+                Path, method, autospec=True, side_effect=lambda path: path == self.folder.parents[0]
+            ) as check:
+                with self.assertRaises(ValueError):
+                    local_folder(self.folder)
+                check.assert_any_call(self.folder.parents[0])
 
 
 class InventoryGuiTests(unittest.TestCase):
@@ -257,3 +333,139 @@ class InventoryGuiTests(unittest.TestCase):
                 self.assertEqual(report["scan_context"]["exclude_from_inventory"], expected == 2)
                 for key in ("nis2_mapping", "action_plan", "management_intelligence"):
                     self.assertEqual(self.window.current_analysis[key], report[key])
+
+    def report_import(self):
+        from gui.workers.analysis_worker import AnalysisWorker
+
+        def start(worker):
+            worker.run()
+            worker.finished.emit()
+
+        self.window.set_active_customer(CUSTOMER)
+        self.window.config.update(enable_nis2=True, enable_ai=True)
+        self.window.pages.setCurrentWidget(self.window.report_page)
+        self.enterContext(patch("gui.pages.scanner.QFileDialog.getOpenFileName",
+                                return_value=(str(self.source), "")))
+        self.enterContext(patch.object(AnalysisWorker, "start", start))
+        self.drive = windows_drive(self)
+        self.enterContext(patch("gui.pages.reports.Path", LocalTestPath))
+        self.target = self.enterContext(patch("gui.pages.reports.QFileDialog.getExistingDirectory",
+                                              return_value=str(self.source.parent)))
+        self.kind = self.enterContext(patch("gui.pages.reports.QInputDialog.getItem"))
+        self.reference = self.enterContext(patch("gui.pages.reports.QInputDialog.getText",
+                                                 return_value=("TEST-7", True)))
+        self.confirm = self.enterContext(patch("gui.pages.reports.confirm", return_value=True))
+        self.window.scanner_page.import_button.click()
+        self.assertTrue(self.window.current_analysis)
+        self.assertFalse(self.confirm.called)
+        return self.window.report_page.button.click
+
+    def test_offline_report_files(self):
+        from gui.pages.reports import NORMAL, NIS2, BOTH
+
+        click = self.report_import()
+        expected = {"report.md", "security_report.pdf"}
+        seen = set()
+        with patch("reporting.markdown_report.generate_ai_explanation") as ai:
+            for kind, files in ((NORMAL, expected), (NIS2, {"nis2_report.pdf"}),
+                                (BOTH, expected | {"nis2_report.pdf"})):
+                self.kind.return_value = (kind, True)
+                click()
+                prompt = self.confirm.call_args.args[1]
+                for value in (kind, CUSTOMER["id"], CUSTOMER["company"], "TEST-7",
+                              str(self.source), str(self.source.parent)):
+                    self.assertIn(value, prompt)
+                run, = set(self.source.parent.glob("run_*")) - seen
+                seen.add(run)
+                self.assertIn(CUSTOMER["id"], run.name)
+                self.assertEqual({p.name for p in run.iterdir()}, files)
+                if "report.md" in files:
+                    self.assertIn("TEST-7", (run / "report.md").read_text("utf8"))
+            ai.assert_not_called()
+        self.assertEqual(self.info.call_count, 3)
+        self.warning.assert_not_called()
+        self.assertNotIn("assignment", self.window.current_analysis["scan_context"])
+        self.assertEqual(len(list(self.source.parent.glob("run_*"))), 3)
+
+    def test_report_cancellation_and_limits(self):
+        from gui.pages.reports import NORMAL, NIS2
+
+        click = self.report_import()
+        with patch("engines.report_engine.generate_reports") as export:
+            self.window.config["enable_nis2"] = False
+            self.kind.return_value = (NIS2, True)
+            click()
+            self.assertEqual(self.kind.call_args.args[3], [NORMAL])
+            self.kind.return_value = (NORMAL, True)
+            self.reference.return_value = ("../bad", True)
+            click()
+            self.reference.return_value = ("TEST-7", True)
+            self.target.return_value = ""
+            click()
+            self.confirm.assert_not_called()
+            self.target.return_value = str(self.source.parent)
+            self.confirm.return_value = False
+            click()
+            self.confirm.assert_called_once()
+            self.window.scanner_page.scan_completed.emit(str(self.source))
+            click()
+            self.confirm.assert_called_once()
+            export.assert_not_called()
+        self.assertEqual(list(self.source.parent.iterdir()), [self.source])
+
+    def test_report_changes_during_confirmation(self):
+        from gui.pages.reports import BOTH
+
+        click = self.report_import()
+        self.kind.return_value = (BOTH, True)
+        with patch("engines.report_engine.generate_reports") as export:
+            for change in (
+                lambda: self.window.config.update(enable_nis2=False),
+                lambda: setattr(self.store, "return_value", [CUSTOMER | {"project": "Neu"}]),
+                lambda: self.source.write_text("Anderer Inhalt", "utf8"),
+                lambda: self.source.write_text(MULTI_HOST, "utf-8-sig"),
+                lambda: self.window.set_active_customer(None),
+            ):
+                self.window.config["enable_nis2"] = True
+                self.store.return_value = [CUSTOMER]
+                self.source.write_text(MULTI_HOST, "utf8")
+                self.confirm.side_effect = lambda *_: (change(), True)[1]
+                click()
+            self.assertEqual(self.confirm.call_count, 5)
+            export.assert_not_called()
+        self.assertEqual(list(self.source.parent.iterdir()), [self.source])
+
+    def test_report_target_no_longer_local(self):
+        from gui.pages.reports import NORMAL
+
+        click = self.report_import()
+        self.kind.return_value = (NORMAL, True)
+
+        def disconnect(*args):
+            self.drive.return_value = 4
+            return True
+
+        self.confirm.side_effect = disconnect
+        with patch("engines.report_engine.generate_reports") as export:
+            click()
+            self.app.processEvents()
+            self.confirm.assert_called_once()
+            self.assertEqual(self.drive.call_count, 2)
+            export.assert_not_called()
+        self.warning.assert_called_once()
+        self.info.assert_not_called()
+
+    def test_report_engine_failure_is_not_retried(self):
+        from gui.pages.reports import NORMAL
+
+        click = self.report_import()
+        self.kind.return_value = (NORMAL, True)
+        with patch("engines.report_engine.generate_reports", side_effect=OSError("SYNTHETIC")) as export:
+            click()
+            self.app.processEvents()
+            export.assert_called_once()
+            self.confirm.assert_called_once()
+        self.warning.assert_called_once()
+        self.assertNotIn("SYNTHETIC", self.warning.call_args.args[2])
+        self.info.assert_not_called()
+        self.assertEqual(list(self.source.parent.iterdir()), [self.source])

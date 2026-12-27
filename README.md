@@ -4,7 +4,7 @@
 
 InfraLens wertet Nmap-Textdateien lokal unter Windows aus. IT-Verantwortliche in kleinen und mittleren Unternehmen können damit Geräte und Dienste erfassen, Prüfhinweise priorisieren und Berichte für die technische und kaufmännische Leitung erstellen.
 
-**Entwicklungsstand (v1.0.0-dev):** Die Desktop-Oberfläche eignet sich zur interaktiven Auswertung. Berichte werden derzeit über die Kommandozeile erstellt. Vor einem Einsatz mit Kundendaten sind insbesondere die Trennung von Aufträgen und die fachliche Bewertung zu prüfen. Die [Entwicklungsroadmap](docs/ENTWICKLUNGSROADMAP.md) beschreibt die offenen Aufgaben und Freigabekriterien.
+**Entwicklungsstand (v1.0.0-dev):** Die Desktop-Oberfläche eignet sich zur interaktiven Auswertung. Berichte lassen sich über die CLI und nach einem Dateiimport mit Auftraggeber auch über die Oberfläche erstellen. Vor einem Einsatz mit Kundendaten sind insbesondere die Trennung von Aufträgen und die fachliche Bewertung zu prüfen. Die [Entwicklungsroadmap](docs/ENTWICKLUNGSROADMAP.md) beschreibt die offenen Aufgaben und Freigabekriterien.
 
 Das [Sicherheits- und Datenschutzkonzept](docs/SICHERHEIT_UND_DATENSCHUTZ.md) beschreibt die geplanten Schutzmaßnahmen und die vor einem Einsatz erforderlichen Nachweise. Der Labormodus ist noch nicht implementiert.
 
@@ -49,7 +49,15 @@ Die CLI meldet fehlende optionale Komponenten. Ohne `requests` entfallen Modelle
 
 Das Ziel für einen neuen Scan bleibt beim Start leer. Nur für einen aktiven Scan wird Nmap benötigt. Netzwerke ausschließlich mit ausdrücklicher Genehmigung prüfen.
 
-Die Menüpunkte Security, Compliance, Berichte, Historie und Einstellungen sind Platzhalter. Die nächsten Schritte umfassen die Detailansicht für Befunde und den Export aus der Oberfläche.
+Die Menüpunkte Security, Compliance, Historie und Einstellungen sind Platzhalter.
+
+### Berichte aus einem Dateiimport speichern (Windows)
+
+1. Vor dem Import den Auftraggeber auswählen. Nach der Analyse unter **Berichte** auf **Berichte lokal exportieren** klicken. Die Ausgabe umfasst die gesamte Analyse unabhängig vom Inventarfilter.
+2. Sicherheitsbericht (Markdown und PDF) wählen. Bei ausdrücklich aktiviertem `enable_nis2` und vorliegender Zuordnung lässt sich die NIS2-Orientierung als PDF einzeln oder zusätzlich auswählen. Sie belegt keine Konformität.
+3. Auftragsreferenz angeben und einen vorhandenen lokalen Ordner wählen. Firma, Kunden-ID, Projekt, Auftrag, Quelle, Prüfumfang und Ziel kontrollieren. Erst **Ja** startet den Export ohne Modellerklärungen in einen neuen Laufordner.
+
+Vor der Ausgabe prüft InfraLens die Kundenzuordnung, die Analyse, den Quellinhalt und das Ziel erneut. Bei Änderungen die Zuordnung prüfen und die Datei erneut importieren. Die Prüfung belegt weder Herkunft noch Berechtigung und verhindert keinen gleichzeitigen Austausch beim Lesen oder Schreiben. Nur geschützte, nicht synchronisierte Ordner verwenden. Ohne Kunden oder nach aktivem Scan steht dieser GUI-Export nicht zur Verfügung.
 
 ### Inventarliste ansehen
 

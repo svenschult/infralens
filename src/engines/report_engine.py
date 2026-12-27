@@ -114,7 +114,8 @@ def _render_reports(report_selection, report_paths, analysis, scan_context, *, e
         )
 
 
-def generate_reports(report_selection, report_paths, analysis, scan_context, *, enable_ai: bool = False) -> None:
+def generate_reports(report_selection, report_paths, analysis, scan_context, *,
+                     enable_ai: bool = False, print_paths: bool = True) -> None:
     """Erst nach erfolgreicher Erstellung alle gewählten Berichte veröffentlichen."""
     keys = []
     if report_selection["create_normal_report"]:
@@ -156,6 +157,7 @@ def generate_reports(report_selection, report_paths, analysis, scan_context, *, 
         # Beide Ordner liegen im selben Verzeichnis. Kein Kopieren oder Ersetzen.
         os.rename(work, run)
 
-    print(f"[+] Export {report_paths['run_id']} vollständig erstellt.")
-    for target in targets.values():
-        print(f"[+] {target}")
+    if print_paths:
+        print(f"[+] Export {report_paths['run_id']} vollständig erstellt.")
+        for target in targets.values():
+            print(f"[+] {target}")

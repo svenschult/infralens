@@ -1,8 +1,9 @@
 
 from pathlib import Path
+from hashlib import sha256
 
 from infrastructure.scan_context import import_scope
-from parsing.import_limits import decode_import, read_import
+from parsing.import_limits import ImportProblem, decode_import, read_import
 from datetime import datetime
 from uuid import uuid4
 
@@ -40,7 +41,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 class ScannerPage(QWidget):
 
     scan_completed = Signal(str)
-    scoped_import = Signal(str, object, object)
+    scoped_import = Signal(str, object, object, object)
 
     def __init__(self):
 
@@ -532,9 +533,11 @@ class ScannerPage(QWidget):
 
             return
 
-        if choose_scope:
-            try:
-                snapshot = decode_import(read_import(imported_path))
+        try:
+            data = read_import(imported_path)
+            snapshot = decode_import(data)
+            choice = {}
+            if choose_scope:
                 address, ok = QInputDialog.getText(self, "Prüfumfang", "IP des eigenen Prüfgeräts:")
                 choice = import_scope(
                     snapshot, address if ok else "",
@@ -543,11 +546,12 @@ class ScannerPage(QWidget):
                         QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
                     ) == QMessageBox.Yes,
                 )
-            except (OSError, ValueError):
-                QMessageBox.critical(self, "Import", "Datei nicht lesbar oder ungültig.")
-                return
-            if not choice:
-                self.write_log("Keine eindeutige Bestätigung. Alle Hostblöcke bleiben enthalten.")
+        except (OSError, ValueError) as error:
+            message = str(error) if isinstance(error, ImportProblem) else "Datei nicht lesbar."
+            QMessageBox.critical(self, "Import", message)
+            return
+        if choose_scope and not choice:
+            self.write_log("Keine eindeutige Bestätigung. Alle Hostblöcke bleiben enthalten.")
 
         self.output_path = Path(imported_path)
 
@@ -562,7 +566,4 @@ class ScannerPage(QWidget):
             f"[OK] Datei importiert: {imported_path}"
         )
 
-        if choose_scope:
-            self.scoped_import.emit(str(imported_path), snapshot, choice)
-        else:
-            self.scan_completed.emit(imported_path)
+        self.scoped_import.emit(str(imported_path), snapshot, choice, sha256(data).digest())

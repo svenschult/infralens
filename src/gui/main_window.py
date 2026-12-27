@@ -24,6 +24,7 @@ from gui.pages.dashboard import DashboardPage
 from gui.pages.customers import CustomerPage
 from gui.pages.scanner import ScannerPage
 from gui.pages.assets import AssetPage
+from gui.pages.reports import ReportPage
 from gui.inventory_options import InventoryOptions
 from gui.inventory_preview import InventoryPreview
 from engines.customer_engine import verify_customer
@@ -53,6 +54,7 @@ class MainWindow(QMainWindow):
         self.config = load_config()
 
         self.active_customer = None
+        self.import_digest = None
         self.current_scan_path = None
         self.current_analysis = None
         self.analysis_customer = None
@@ -73,6 +75,7 @@ class MainWindow(QMainWindow):
 
         self.dashboard_page = DashboardPage()
         self.customer_page = CustomerPage()
+        self.report_page = ReportPage(self)
         self.scanner_page = ScannerPage()
         self.asset_page = AssetPage()
         self.inventory_dialog = None
@@ -161,7 +164,7 @@ class MainWindow(QMainWindow):
             ),
             (
                 "Berichte",
-                self.create_placeholder("Berichte")
+                self.report_page
             ),
             (
                 "Historie",
@@ -387,6 +390,7 @@ class MainWindow(QMainWindow):
     def clear_analysis(self):
         self.close_inventory_dialog()
 
+        self.import_digest = None
         self.current_scan_path = None
         self.current_analysis = None
         self.analysis_customer = None
@@ -398,7 +402,7 @@ class MainWindow(QMainWindow):
     # SCAN MANAGEMENT
     # ==========================================
 
-    def handle_scan_completed(self, file_path, snapshot=None, choice=None):
+    def handle_scan_completed(self, file_path, snapshot=None, choice=None, digest=None):
 
         if self.is_analysis_running():
             return
@@ -406,6 +410,7 @@ class MainWindow(QMainWindow):
         self.clear_analysis()
 
         self.current_scan_path = str(file_path)
+        self.import_digest = digest
 
         self.analysis_customer = deepcopy(
             self.active_customer

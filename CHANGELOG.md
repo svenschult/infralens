@@ -4,6 +4,7 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- Nach einem Dateiimport mit Auftraggeber lassen sich Sicherheitsbericht und optionale NIS2-Orientierung in der Oberfläche manuell für einen bestätigten Auftrag speichern.
 - Fehlende Python-Pakete melden die Startskripte mit Code 3. Ein fehlendes requests blockiert die Offline-Auswertung nicht mehr.
 - GUI und CLI prüfen beim Start die Konfiguration im Projekt. Bei Fehlern brechen sie mit einem Hinweis und Code 2 ab. Relative CLI-Basisordner hängen nicht mehr vom Startverzeichnis ab.
 - Beim Offline-Import können GUI und CLI ein ausdrücklich bestätigtes Prüfgerät für diesen Lauf ausschließen. Ohne eindeutige Auswahl bleibt der Prüfumfang vollständig.
