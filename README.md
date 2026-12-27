@@ -55,7 +55,11 @@ Unter **Security** erscheint nach dem Dateiimport je ausgewertetem offenen Diens
 
 Die Ansicht ist schreibgeschützt und führt keine Prüfungen aus. Fehlende Hinweise belegen keine sichere Umgebung. Ein Wechsel von Kunde oder Projekt sowie die Auswahl einer neuen Datei leeren die bisherige Analyse, auch wenn der neue Import anschließend fehlschlägt.
 
-Die Menüpunkte Compliance, Historie und Einstellungen sind Platzhalter.
+### NIS2-Zuordnungen ansehen
+
+Wenn `enable_nis2` ausdrücklich auf `true` steht, zeigt **Compliance** nach dem Dateiimport die vorhandenen Zuordnungen. Eine Kategorie auswählen, um die Hinweise im Klartext zu lesen. Ein Hinweis kann mehreren Kategorien zugeordnet sein. Ein Anteil von 100 % bedeutet nur, dass alle Zuordnungen auf diese Kategorie entfallen. Die Ansicht liefert keinen Erfüllungsgrad und ersetzt weder Rechtsberatung noch eine vollständige Compliance-Prüfung.
+
+Historie und Einstellungen sind Platzhalter.
 
 ### Berichte aus einem Dateiimport speichern (Windows)
 

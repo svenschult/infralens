@@ -4,6 +4,7 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- Bei ausdrücklich aktivierter NIS2-Option zeigt Compliance die Verteilung der Zuordnungen und die zugehörigen Hinweise aus dem Dateiimport.
 - Unter Security lassen sich Prüfhinweise und Empfehlungen zu offenen Diensten aus dem aktuellen Dateiimport lesen.
 - Nach einem Dateiimport mit Auftraggeber lassen sich Sicherheitsbericht und optionale NIS2-Orientierung in der Oberfläche manuell für einen bestätigten Auftrag speichern.
 - Fehlende Python-Pakete melden die Startskripte mit Code 3. Ein fehlendes requests blockiert die Offline-Auswertung nicht mehr.

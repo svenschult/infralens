@@ -26,6 +26,7 @@ from gui.pages.scanner import ScannerPage
 from gui.pages.assets import AssetPage
 from gui.pages.reports import ReportPage
 from gui.pages.security import SecurityPage
+from gui.pages.compliance import CompliancePage
 from gui.inventory_options import InventoryOptions
 from gui.inventory_preview import InventoryPreview
 from engines.customer_engine import verify_customer
@@ -77,6 +78,7 @@ class MainWindow(QMainWindow):
         self.dashboard_page = DashboardPage()
         self.customer_page = CustomerPage()
         self.security_page = SecurityPage()
+        self.compliance_page = CompliancePage(self.config.get("enable_nis2"))
         self.report_page = ReportPage(self)
         self.scanner_page = ScannerPage()
         self.asset_page = AssetPage()
@@ -163,7 +165,7 @@ class MainWindow(QMainWindow):
             ),
             (
                 "Compliance",
-                self.create_placeholder("Compliance")
+                self.compliance_page
             ),
             (
                 "Berichte",
@@ -401,6 +403,7 @@ class MainWindow(QMainWindow):
         self.dashboard_page.clear_analysis()
         self.asset_page.set_analysis(None)
         self.security_page.set_analysis(None)
+        self.compliance_page.set_analysis(None, self.config.get("enable_nis2"))
 
     # ==========================================
     # SCAN MANAGEMENT
@@ -487,6 +490,9 @@ class MainWindow(QMainWindow):
         self.current_analysis = analysis
         offline = self.import_digest is not None and self.analysis_customer == self.active_customer
         self.security_page.set_analysis(analysis, self.current_scan_path if offline else None)
+        self.compliance_page.set_analysis(
+            analysis if offline and self.current_scan_path else None, self.config.get("enable_nis2")
+        )
 
         self.dashboard_page.set_customer(
             self.analysis_customer

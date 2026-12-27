@@ -101,3 +101,65 @@ class SecurityTests(unittest.TestCase):
         self.load()
         self.window.scanner_page.scan_completed.emit(str(self.source))
         self.assert_empty()
+
+    def test_nis2_distribution_and_plain_text(self):
+        self.window.config["enable_nis2"] = True
+        self.load()
+        self.window.navigation.button(5).click()
+        page = self.window.compliance_page
+        self.assertIs(self.window.pages.currentWidget(), page)
+        before = deepcopy(self.window.current_analysis)
+        mapping = before["nis2_mapping"]
+        self.assertGreater(sum(BANNER in text for items in mapping.values() for text in items), 1)
+        self.assertEqual(page.table.rowCount(), len(mapping))
+        self.assertEqual(page.table.editTriggers(), QAbstractItemView.NoEditTriggers)
+        self.assertTrue(page.details.isReadOnly())
+        for row, (name, items) in enumerate(mapping.items()):
+            page.table.setCurrentCell(row, 0)
+            values = before["nis2_statistics"][name]
+            self.assertEqual(page.table.item(row, 0).text(), name)
+            self.assertEqual(page.table.item(row, 1).text(), str(values["count"]))
+            self.assertEqual(page.table.item(row, 2).text(), f"{values['percentage']} %")
+            self.assertEqual(page.details.toPlainText(),
+                             "\n\n".join(items) or "Keine Zuordnungen in dieser Kategorie.")
+        self.assertEqual(self.window.current_analysis, before)
+
+    def test_nis2_requires_explicit_enablement(self):
+        page = self.window.compliance_page
+        for enabled in (None, False, "true", 1):
+            if enabled is not None:
+                self.window.config["enable_nis2"] = enabled
+            self.load()
+            self.assertEqual(page.table.rowCount(), 0)
+            self.assertIn("deaktiviert", page.details.toPlainText())
+
+    def test_nis2_empty_and_stale(self):
+        self.window.config["enable_nis2"] = True
+        page = self.window.compliance_page
+        self.load()
+        self.assertGreater(page.table.rowCount(), 0)
+        self.window.set_active_customer(CUSTOMER | {"project": "B"})
+        self.assertEqual(page.table.rowCount(), 0)
+        self.assertNotIn(BANNER, page.details.toPlainText())
+        page.set_analysis({"nis2_mapping": {"Test": []}, "nis2_statistics": None}, True)
+        self.assertEqual(page.table.rowCount(), 0)
+        self.load("Nmap scan report for 192.0.2.19\n")
+        self.assertIn("Keine Zuordnungen", page.details.toPlainText())
+        self.assertNotIn("%", page.details.toPlainText())
+        self.load()
+        self.load("")
+        self.error.assert_called_once()
+        self.assertEqual(page.table.rowCount(), 0)
+        self.assertFalse(page.groups)
+
+    def test_nis2_single_category_is_not_a_compliance_score(self):
+        page = self.window.compliance_page
+        values = {"count": 1, "percentage": 100.0}
+        data = {"nis2_mapping": {"Test": [BANNER]}, "nis2_statistics": {"Test": values}}
+        page.set_analysis(data, True)
+        self.assertEqual(page.table.horizontalHeaderItem(2).text(), "Anteil an allen Zuordnungen")
+        self.assertEqual(page.table.item(0, 2).text(), "100.0 %")
+        self.assertEqual(page.details.toPlainText(), BANNER)
+        page.set_analysis(dict(data, nis2_statistics={"Test": {}}), True)
+        self.assertEqual(page.table.rowCount(), 0)
+        self.assertNotIn(BANNER, page.details.toPlainText())
