@@ -41,6 +41,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 class ScannerPage(QWidget):
 
     scan_completed = Signal(str)
+    import_selected = Signal()
     scoped_import = Signal(str, object, object, object)
 
     def __init__(self):
@@ -517,6 +518,7 @@ class ScannerPage(QWidget):
         if not file_path:
             return
 
+        self.import_selected.emit()
         try:
 
             imported_path = import_scan_file(

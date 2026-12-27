@@ -25,6 +25,7 @@ from gui.pages.customers import CustomerPage
 from gui.pages.scanner import ScannerPage
 from gui.pages.assets import AssetPage
 from gui.pages.reports import ReportPage
+from gui.pages.security import SecurityPage
 from gui.inventory_options import InventoryOptions
 from gui.inventory_preview import InventoryPreview
 from engines.customer_engine import verify_customer
@@ -75,6 +76,7 @@ class MainWindow(QMainWindow):
 
         self.dashboard_page = DashboardPage()
         self.customer_page = CustomerPage()
+        self.security_page = SecurityPage()
         self.report_page = ReportPage(self)
         self.scanner_page = ScannerPage()
         self.asset_page = AssetPage()
@@ -87,6 +89,7 @@ class MainWindow(QMainWindow):
             self.set_active_customer
         )
 
+        self.scanner_page.import_selected.connect(self.clear_analysis)
         self.scanner_page.scoped_import.connect(self.handle_scan_completed)
         self.scanner_page.scan_completed.connect(
             self.handle_scan_completed
@@ -156,7 +159,7 @@ class MainWindow(QMainWindow):
             ("Asset Inventory", self.asset_page),
             (
                 "Security",
-                self.create_placeholder("Security Assessment")
+                self.security_page
             ),
             (
                 "Compliance",
@@ -397,6 +400,7 @@ class MainWindow(QMainWindow):
 
         self.dashboard_page.clear_analysis()
         self.asset_page.set_analysis(None)
+        self.security_page.set_analysis(None)
 
     # ==========================================
     # SCAN MANAGEMENT
@@ -481,6 +485,8 @@ class MainWindow(QMainWindow):
         self.close_inventory_dialog()
 
         self.current_analysis = analysis
+        offline = self.import_digest is not None and self.analysis_customer == self.active_customer
+        self.security_page.set_analysis(analysis, self.current_scan_path if offline else None)
 
         self.dashboard_page.set_customer(
             self.analysis_customer

@@ -1,0 +1,103 @@
+import os
+import tempfile
+import unittest
+from copy import deepcopy
+from pathlib import Path
+from unittest.mock import patch
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QAbstractItemView, QMessageBox
+
+from gui.main_window import MainWindow
+from gui.workers.analysis_worker import AnalysisWorker
+from tests.test_host_scope import BLOCKS, SCANNER
+
+
+CUSTOMER = dict(company="Test", id="a" * 32, project="A")
+BANNER = 'OpenSSH <a href="https://example.invalid">Text</a> & <img src="test">'
+MIXED = BLOCKS[0].replace("http first", "http " + BANNER) + BLOCKS[1].replace("http", "<b>Test</b>")
+
+
+class SecurityTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, QT_QPA_PLATFORM="offscreen"))
+        self.app = QApplication.instance() or QApplication([])
+        self.source = Path(self.enterContext(tempfile.TemporaryDirectory())) / "synthetic.txt"
+        self.enterContext(patch("gui.main_window.load_config", return_value={}))
+        self.enterContext(patch("gui.pages.customers.get_customers", return_value=[]))
+        self.enterContext(patch("gui.pages.scanner.get_scan_information", return_value={}))
+        self.enterContext(patch("gui.pages.scanner.QFileDialog.getOpenFileName",
+                                return_value=(str(self.source), "")))
+        self.error = self.enterContext(patch.object(QMessageBox, "critical"))
+
+        def start(worker):
+            worker.run()
+            worker.finished.emit()
+
+        self.enterContext(patch.object(AnalysisWorker, "start", start))
+        self.window = MainWindow()
+        self.addCleanup(self.window.close)
+        self.window.set_active_customer(CUSTOMER)
+        self.page = self.window.security_page
+
+    def load(self, text=MIXED):
+        self.source.write_text(text, encoding="utf8")
+        self.window.scanner_page.import_button.click()
+        self.window.navigation.button(4).click()
+        self.assertIs(self.window.pages.currentWidget(), self.page)
+
+    def assert_empty(self):
+        self.assertEqual(self.page.table.rowCount(), 0)
+        self.assertFalse(self.page.details.toPlainText())
+        self.assertNotIn(self.source.name, self.page.source.text())
+
+    def test_import_text_and_rule_values(self):
+        self.load()
+        table = self.page.table
+        self.assertEqual(table.rowCount(), 2)
+        self.assertEqual(table.editTriggers(), QAbstractItemView.NoEditTriggers)
+        self.assertTrue(self.page.details.isReadOnly())
+        self.assertEqual(self.page.source.textFormat(), Qt.PlainText)
+        self.assertIn(self.source.name, self.page.source.text())
+        self.assertIn(BANNER, self.page.details.toPlainText())
+        self.assertIn("Widerspruch", self.page.details.toPlainText())
+        self.assertEqual(table.item(1, 2).text(), "<b>Test</b>")
+        self.assertEqual(table.item(1, 3).text(), "Nicht bewertet")
+        before = deepcopy(self.window.current_analysis)
+        for row, finding in enumerate(before["analyzed_findings"]):
+            table.setCurrentCell(row, 1)
+            for col, key in enumerate(("host_id", "port", "service", "risk", "priority")):
+                self.assertEqual(table.item(row, col).text(), finding[key])
+            for key in ("version", "evidence_limit", "recommendation"):
+                self.assertIn(finding[key], self.page.details.toPlainText())
+        self.assertEqual(self.window.current_analysis, before)
+
+    def test_scope_and_empty_analysis(self):
+        self.window.scanner_page.choose_scope.setChecked(True)
+        with (patch("gui.pages.scanner.QInputDialog.getText", return_value=(SCANNER, True)),
+              patch.object(QMessageBox, "question", return_value=QMessageBox.Yes)):
+            self.load()
+        self.assertEqual(self.page.table.rowCount(), 1)
+        self.assertIn("Bestätigtes Prüfgerät aus dem Prüfumfang ausgeschlossen.", self.page.source.text())
+        self.assertNotIn(SCANNER, self.page.details.toPlainText())
+        self.assertNotIn(BANNER, self.page.details.toPlainText())
+        self.load("Nmap scan report for 192.0.2.19\n")
+        self.assertEqual(self.page.table.rowCount(), 0)
+        self.assertIn("ungeklärt", self.page.details.toPlainText())
+        self.assertIn("Kein Host aus dem Prüfumfang ausgeschlossen.", self.page.source.text())
+
+    def test_clear_after_change_or_failed_import(self):
+        self.assert_empty()
+        self.load()
+        self.window.set_active_customer(CUSTOMER | {"project": "B"})
+        self.assert_empty()
+        self.load()
+        self.window.set_active_customer(None)
+        self.assert_empty()
+        self.load()
+        self.load("")
+        self.error.assert_called_once()
+        self.assert_empty()
+        self.load()
+        self.window.scanner_page.scan_completed.emit(str(self.source))
+        self.assert_empty()

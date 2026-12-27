@@ -49,7 +49,13 @@ Die CLI meldet fehlende optionale Komponenten. Ohne `requests` entfallen Modelle
 
 Das Ziel für einen neuen Scan bleibt beim Start leer. Nur für einen aktiven Scan wird Nmap benötigt. Netzwerke ausschließlich mit ausdrücklicher Genehmigung prüfen.
 
-Die Menüpunkte Security, Compliance, Historie und Einstellungen sind Platzhalter.
+### Prüfhinweise lesen
+
+Unter **Security** erscheint nach dem Dateiimport je ausgewertetem offenen Dienst eine Zeile. Die Tabelle zeigt Hostblock, Port, Dienst, Risikohypothese und Priorität. Eine Zeile auswählen, um Banner, Versionshinweis, Nachweisgrenze und Empfehlung aus der Analyse zu lesen. Dateiname und Prüfumfang stehen über der Tabelle. Die Hinweise beziehen sich auf den Stand beim Import. Spätere Änderungen der Quelldatei werden in dieser Ansicht nicht überwacht.
+
+Die Ansicht ist schreibgeschützt und führt keine Prüfungen aus. Fehlende Hinweise belegen keine sichere Umgebung. Ein Wechsel von Kunde oder Projekt sowie die Auswahl einer neuen Datei leeren die bisherige Analyse, auch wenn der neue Import anschließend fehlschlägt.
+
+Die Menüpunkte Compliance, Historie und Einstellungen sind Platzhalter.
 
 ### Berichte aus einem Dateiimport speichern (Windows)
 
