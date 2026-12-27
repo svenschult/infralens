@@ -4,6 +4,7 @@ import os
 
 from datetime import datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 from reporting.assignment import valid_customer_id
@@ -13,64 +14,134 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CUSTOMER_FILE = PROJECT_ROOT / "data" / "customers.json"
 
 
-def ensure_customer_file():
+class CustomerDataError(ValueError):
+    """Verständliche Meldung ohne Kundendaten oder lokale Pfade."""
 
-    CUSTOMER_FILE.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
 
-    if not CUSTOMER_FILE.exists():
+class SavedButLocked(CustomerDataError):
+    """Die Änderung ist bereits gespeichert."""
 
-        with CUSTOMER_FILE.open(
-            "w",
-            encoding="utf-8"
-        ) as file:
 
-            json.dump(
-                [],
-                file,
-                indent=4,
-                ensure_ascii=False
-            )
+CONFLICT = "Kundendaten wurden geändert oder sind gesperrt. Bitte erneut laden."
+
+
+def _unique_fields(pairs):
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise CustomerDataError("Doppelte Felder in der Kundendatei.")
+    return values
+
+
+def _validate(customers):
+    if not isinstance(customers, list):
+        raise CustomerDataError("Die Kundendatei muss eine Liste enthalten.")
+    seen = set()
+    for index, row in enumerate(customers, 1):
+        error = CustomerDataError(f"Ungültiger Kundendatensatz an Position {index}.")
+        if not isinstance(row, dict) or not valid_customer_id(row.get("id")):
+            raise error
+        if row["id"] in seen:
+            raise CustomerDataError("Kunden-ID mehrfach vorhanden. Bitte Kundendatei prüfen.")
+        seen.add(row["id"])
+        for key in ("company", "contact", "location", "email", "phone", "project",
+                    "created_at", "updated_at"):
+            value = row.get(key, "")
+            if not isinstance(value, str) or not value.isprintable():
+                raise error
+        if not row.get("company", "").strip():
+            raise error
+        notes = row.get("notes", [])
+        if not isinstance(notes, list):
+            raise error
+        for note in notes:
+            if not isinstance(note, dict) or not all(
+                isinstance(note.get(key, ""), str) for key in ("text", "type", "created_at")
+            ) or not note.get("text", "").strip():
+                raise error
+
+
+def _check_path():
+    for path in (CUSTOMER_FILE.parent, CUSTOMER_FILE):
+        if path.is_symlink() or path.is_junction():
+            raise CustomerDataError("Verknüpfte Kundendateien oder Datenordner sind nicht zulässig.")
+
+
+def _read_store():
+    try:
+        _check_path()
+        raw = CUSTOMER_FILE.read_bytes()
+    except FileNotFoundError:
+        return [], None
+    except OSError:
+        raise CustomerDataError("Kundendatei nicht lesbar. Zugriff prüfen.") from None
+
+    try:
+        rows = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields)
+        _validate(rows)
+        # Auch ungültige Unicode-Escapes und nicht endliche Zahlen ablehnen.
+        json.dumps(rows, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except CustomerDataError:
+        raise
+    except (ValueError, RecursionError):
+        raise CustomerDataError("Kundendatei beschädigt. Bitte UTF-8 und JSON prüfen.") from None
+    return rows, raw
 
 
 def load_customers():
-
-    ensure_customer_file()
-
-    with CUSTOMER_FILE.open(
-        "r",
-        encoding="utf-8"
-    ) as file:
-
-        customers = json.load(file)
-
-    if not isinstance(customers, list):
-        raise ValueError("Ungültiges Kundendatenformat.")
-
-    return customers
+    return _read_store()[0]
 
 
-def save_customers(customers):
+def save_customers(customers, *, expected):
+    """Nur den zuvor gelesenen Stand ersetzen. Die Sperre gilt für InfraLens."""
+    _validate(customers)
+    try:
+        payload = json.dumps(customers, indent=4, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        # JSON darf auch in Zusatzfeldern keine Schlüssel oder Typen still ändern.
+        if json.loads(payload, object_pairs_hook=_unique_fields) != customers:
+            raise ValueError
+    except (TypeError, ValueError, OverflowError, RecursionError):
+        raise CustomerDataError("Ungültige Kundendaten. Eingaben und Zusatzfelder prüfen.") from None
 
-    ensure_customer_file()
-
-    temp_file = CUSTOMER_FILE.with_suffix(".json.tmp")
-
-    with temp_file.open(
-        "w",
-        encoding="utf-8"
-    ) as file:
-
-        json.dump(
-            customers,
-            file,
-            indent=4,
-            ensure_ascii=False
-        )
-
-    os.replace(temp_file, CUSTOMER_FILE)
+    saved = False
+    lock = CUSTOMER_FILE.with_name(CUSTOMER_FILE.name + ".lock")
+    temporary = None
+    try:
+        _check_path()
+        CUSTOMER_FILE.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            lock.touch(exist_ok=False)
+        except FileExistsError:
+            raise CustomerDataError(CONFLICT) from None
+        try:
+            with NamedTemporaryFile(
+                mode="wb", dir=CUSTOMER_FILE.parent,
+                prefix=CUSTOMER_FILE.name + ".", suffix=".tmp", delete=False
+            ) as stream:
+                temporary = Path(stream.name)
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if _read_store()[1] != expected:
+                raise CustomerDataError(CONFLICT)
+            os.replace(temporary, CUSTOMER_FILE)
+            saved = True
+            temporary = None
+        finally:
+            try:
+                if temporary is not None:
+                    temporary.unlink(missing_ok=True)
+            finally:
+                try:
+                    lock.unlink(missing_ok=True)
+                except OSError:
+                    if saved:
+                        raise SavedButLocked(
+                            "Änderung gespeichert. Die Sperre konnte nicht entfernt werden. "
+                            "Bitte nicht erneut speichern. Bestand und Sperre prüfen."
+                        ) from None
+                    raise
+    except OSError:
+        raise CustomerDataError("Speicherfehler. Kundendatei und Schreibrechte prüfen.") from None
 
 
 def create_customer_id(company):
@@ -141,11 +212,11 @@ def create_customer(
             first_note
         )
 
-    customers = load_customers()
+    customers, expected = _read_store()
 
     customers.append(customer)
 
-    save_customers(customers)
+    save_customers(customers, expected=expected)
 
     return customer
 
@@ -162,9 +233,9 @@ def get_customer_by_id(customer_id):
     return None
 
 
-def update_customer(customer_id, **fields):
+def update_customer(customer_id, *, original=None, **fields):
 
-    customers = load_customers()
+    customers, expected = _read_store()
 
     allowed_fields = {
         "company",
@@ -180,12 +251,17 @@ def update_customer(customer_id, **fields):
         if customer["id"] != customer_id:
             continue
 
+        if original is not None and original != customer:
+            raise CustomerDataError(CONFLICT)
+
         for key, value in fields.items():
 
             if key not in allowed_fields:
                 continue
 
-            value = str(value).strip()
+            if not isinstance(value, str):
+                raise CustomerDataError("Ungültiger Feldtyp.")
+            value = value.strip()
 
             if key == "company" and not value:
                 raise ValueError(
@@ -198,7 +274,7 @@ def update_customer(customer_id, **fields):
             "%Y-%m-%d %H:%M"
         )
 
-        save_customers(customers)
+        save_customers(customers, expected=expected)
 
         return customer
 
@@ -208,22 +284,26 @@ def update_customer(customer_id, **fields):
 def add_customer_note(
     customer_id,
     note_type,
-    text
+    text,
+    *,
+    original=None
 ):
 
-    customers = load_customers()
+    customers, expected = _read_store()
 
     for customer in customers:
 
         if customer["id"] == customer_id:
 
+            if original is not None and customer != original:
+                raise CustomerDataError(CONFLICT)
             add_note_to_customer(
                 customer,
                 note_type,
                 text
             )
 
-            save_customers(customers)
+            save_customers(customers, expected=expected)
 
             return customer
 
@@ -267,6 +347,8 @@ def create_new_customer():
             first_note=first_note
         )
 
+    except CustomerDataError:
+        raise
     except ValueError as error:
 
         print(f"[!] {error}")

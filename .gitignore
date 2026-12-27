@@ -1,17 +1,10 @@
+# Lokale Importe, Scan-Ergebnisse und Berichte einschließlich Unterordner
+/scans/
+/reports/
 
-# Scan-Ergebnisse
-scans/*.txt
-scans/*.xml
-scans/*.gnmap
-
-# Reports / Ergebnisdateien
-reports/*.pdf
-reports/*.md
-reports/history/*
-
-# Kundendaten
+# Kundenbestand, Sperre, Zwischenstände und lokale Kopien
 data/customers.json
-data/customers.json.tmp
+data/customers.json.*
 
 # KI-Benchmark-Ergebnisse
 tests/ai/results/

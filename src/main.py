@@ -6,7 +6,9 @@ from security.analyzer import EVIDENCE_NOTE
 from infrastructure.scan_context import create_scan_context
 
 from engines.runtime_engine import initialize_runtime
-from engines.customer_engine import confirm_assignment, select_customer, verify_customer
+from engines.customer_engine import (
+    CustomerDataError, SavedButLocked, confirm_assignment, select_customer, verify_customer,
+)
 from engines.scan_engine import select_scan_source
 from engines.report_engine import (
     select_report_types,
@@ -36,6 +38,12 @@ def main():
     # Auftraggeber auswählen
     try:
         customer = select_customer()
+    except SavedButLocked as warning:
+        print(f"[!] {warning} Kein Export.")
+        return 1
+    except CustomerDataError as error:
+        print(f"[!] {error} Vorgang abgebrochen.")
+        return 1
     except (ValueError, OSError, EOFError):
         print("[!] Keine eindeutige Kundenauswahl. Vorgang abgebrochen.")
         return 1

@@ -2,6 +2,8 @@
 from reporting.assignment import ReportAssignment
 
 from customers.customer_manager import (
+    CustomerDataError,
+    SavedButLocked,
     customer_menu,
     verify_customer,
     load_customers,
@@ -92,11 +94,14 @@ def edit_customer(customer_id, **fields):
 def save_customer_note(
     customer_id,
     note_type,
-    text
+    text,
+    *,
+    original=None
 ):
 
     return add_customer_note(
         customer_id,
         note_type,
-        text
+        text,
+        original=original,
     )

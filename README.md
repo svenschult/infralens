@@ -92,6 +92,16 @@ Fehlt eine eindeutige Adresse oder kommt dieselbe IP mehrfach vor, bleibt der Ge
 
 Kundendaten und Notizen liegen lokal in `data/customers.json`. Zugriff auf diese Datei, Eingabedateien und Berichte beschränken. Für die Entwicklung ausschließlich synthetische Daten verwenden und vertrauliche Dateien aus der Versionsverwaltung heraushalten.
 
+Eine fehlende Kundendatei wird erst beim ersten Speichern angelegt. Bei beschädigtem JSON, mehrfachen Kunden-IDs oder ungültigen Datensätzen die Datei sichern und fachkundig prüfen lassen. InfraLens führt keine automatische Reparatur durch.
+
+Meldet InfraLens „Änderung gespeichert“ mit einer verbliebenen Sperre, ist der neue Stand bereits gespeichert. Die Eingabe nicht wiederholen. Bestand und Sperre prüfen. Ungültige Zusatzfelder oder nicht als UTF-8 speicherbare Werte stoppen den Schreibvorgang vor dem Anlegen der Zwischenkopie.
+
+Die Kundendatei und ihr unmittelbarer Datenordner dürfen keine symbolischen Links oder Junctions sein. Übergeordnete Verzeichnisse müssen vertrauenswürdig sein. Die Pfadprüfung schützt nicht vor einem Austausch während des Zugriffs oder vor Hardlinks.
+
+Bei einem Schreibkonflikt die Kundenliste neu laden, Änderungen vergleichen und erneut eingeben. Nach einem harten Abbruch können `data/customers.json.lock` und temporäre Kopien zurückbleiben. Alle Instanzen schließen und den Bestand prüfen, bevor eine verwaiste Sperre entfernt wird. Temporäre Kopien wie Kundendaten schützen. Die Sperre koordiniert nur mitwirkende InfraLens-Instanzen auf einem lokalen Dateisystem. Externe Bearbeitung während des Speicherns vermeiden.
+
+Git ignoriert den lokalen Kundenbestand samt Arbeitsdateien und die Projektordner `scans/` und `reports/`. Bereits versionierte Dateien und abweichende Ablageorte separat prüfen. Die Ignore-Regeln ersetzen weder Zugriffsschutz noch Sicherungen.
+
 Nur der boolesche JSON-Wert `true` für `enable_ai` aktiviert ergänzende Erklärungen im Markdown-Bericht. Bestehende Einstellungen bleiben wirksam. Dafür müssen Ollama und das Modell `llama3` separat bereitgestellt werden. InfraLens startet keinen Dienst und lädt kein Modell herunter. Bei aktivierter Funktion gehen Dienst, Port, Version und Risikostufe an das lokale Modell. Diese optionalen Freitexte sind ungeprüfte Entwürfe und können fehlerhafte Aussagen enthalten. Vor einer Weitergabe fachlich prüfen.
 
 ## Regressionstests

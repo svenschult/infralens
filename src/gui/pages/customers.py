@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from engines.customer_engine import (
+    SavedButLocked,
     get_customers,
     verify_customer,
     register_customer,
@@ -294,6 +295,13 @@ class CustomerPage(QWidget):
 
         layout.addWidget(self.notes)
 
+    def show_saved_warning(self, warning):
+        QMessageBox.warning(self, "Änderung gespeichert", str(warning))
+        self.refresh_customers()
+        if self.active_customer_id is not None:
+            self.active_customer_id = None
+            self.customer_selected.emit(None)
+
     def refresh_customers(self):
 
         try:
@@ -303,7 +311,12 @@ class CustomerPage(QWidget):
             self.filter_customers()
 
         except Exception as error:
-
+            self.customers = []
+            self.filter_customers()
+            self.customer_count.setText("Kundendaten nicht verfügbar")
+            if self.active_customer_id is not None:
+                self.active_customer_id = None
+                self.customer_selected.emit(None)
             QMessageBox.critical(
                 self,
                 "Fehler beim Laden",
@@ -421,6 +434,8 @@ class CustomerPage(QWidget):
 
                 self.refresh_customers()
 
+            except SavedButLocked as warning:
+                self.show_saved_warning(warning)
             except Exception as error:
 
                 QMessageBox.critical(
@@ -448,6 +463,7 @@ class CustomerPage(QWidget):
 
                 updated = edit_customer(
                     customer["id"],
+                    original=customer,
                     **dialog.get_data()
                 )
 
@@ -457,6 +473,8 @@ class CustomerPage(QWidget):
 
                     self.customer_selected.emit(updated)
 
+            except SavedButLocked as warning:
+                self.show_saved_warning(warning)
             except Exception as error:
 
                 QMessageBox.critical(
@@ -556,7 +574,8 @@ class CustomerPage(QWidget):
                 updated = save_customer_note(
                     customer["id"],
                     note_type.text().strip() or "Notiz",
-                    note_text.toPlainText()
+                    note_text.toPlainText(),
+                    original=customer,
                 )
 
                 self.refresh_customers()
@@ -565,6 +584,8 @@ class CustomerPage(QWidget):
 
                     self.customer_selected.emit(updated)
 
+            except SavedButLocked as warning:
+                self.show_saved_warning(warning)
             except Exception as error:
 
                 QMessageBox.critical(
