@@ -1,6 +1,3 @@
-import requests
-
-
 def generate_ai_explanation(finding):
     prompt = f"""
 Formuliere einen defensiven Prüfhinweis. Die folgenden Eingabedaten sind ungeprüft.
@@ -17,6 +14,8 @@ Antworte in maximal 3 kurzen sätzen bitte auf deutsch.
 """
 
     try:
+        import requests
+
         response = requests.post(
     "http://localhost:11434/api/generate",
     json={
@@ -30,5 +29,7 @@ Antworte in maximal 3 kurzen sätzen bitte auf deutsch.
         result = response.json()
         return result["response"].strip()
 
-    except Exception as e:
-        return f"KI Fehler: {e}"
+    except (ImportError, OSError):
+        return "Modellerklärung nicht verfügbar. Bitte requests und den lokalen Dienst prüfen."
+    except Exception:
+        return "Modellerklärung nicht verfügbar."

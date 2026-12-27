@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from config import config
+from engines.runtime_engine import initialize_runtime
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 
@@ -80,3 +81,43 @@ class StartupTests(unittest.TestCase):
         self.runtime.assert_not_called()
         self.customers.assert_not_called()
         self.gui_customers.assert_not_called()
+
+    def test_missing_required_packages(self):
+        self.enterContext(patch.object(QMessageBox, "critical"))
+        for script, package in (("main.py", "reportlab"), ("main.py", "matplotlib"),
+                                ("gui_main.py", "PySide6"), ("gui_main.py", "reportlab")):
+            with (self.subTest(script=script, package=package),
+                  patch.dict(sys.modules, {package: None}),
+                  redirect_stderr(io.StringIO()) as err):
+                self.start(script, 3)
+                self.assertIn(package, err.getvalue())
+                self.assertNotIn("Traceback", err.getvalue())
+        self.runtime.assert_not_called()
+        self.gui_customers.assert_not_called()
+
+    def test_broken_gui_import(self):
+        with (patch.dict(sys.modules, {"PySide6.QtWidgets": None}),
+              redirect_stderr(io.StringIO()) as err):
+            self.start("gui_main.py", 3)
+        self.assertIn("requirements.txt", err.getvalue())
+        self.assertNotIn("Traceback", err.getvalue())
+
+    def test_offline_without_optional_components(self):
+        self.settings.write_text(json.dumps(VALID), encoding="utf8")
+        self.runtime.side_effect = initialize_runtime
+        with (patch.dict(sys.modules, {"requests": None, "PySide6": None}),
+              patch("builtins.print") as output,
+              patch("engines.scan_engine.select_scan_source", return_value=None),
+              patch("automation.dependency_checker.check_nmap", return_value=False),
+              patch("automation.dependency_checker.check_ollama", return_value=False)):
+            self.start("main.py", None)
+            self.customers.assert_called_once()
+            self.assertIn("Dateiimport", str(output.call_args_list))
+
+    def test_missing_requests_does_not_block_report_import(self):
+        with patch.dict(sys.modules, {"requests": None}):
+            assistant = runpy.run_path(str(SRC / "ai" / "ai_assistant.py"))
+            result = assistant["generate_ai_explanation"](
+                dict(service="Test", port="1", version="Test", risk="Test")
+            )
+        self.assertIn("nicht verfügbar", result)

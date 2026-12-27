@@ -1,23 +1,27 @@
-from parsing.import_limits import ImportProblem, decode_import, read_import
-
 import sys
+from contextlib import nullcontext
 
-from config.config import ConfigError, load_config
-from security.analyzer import EVIDENCE_NOTE
+from automation.dependency_checker import startup_imports
 
-from infrastructure.scan_context import create_scan_context, import_scope
 
-from engines.runtime_engine import initialize_runtime
-from engines.customer_engine import (
-    CustomerDataError, SavedButLocked, confirm_assignment, select_customer, verify_customer,
-)
-from engines.scan_engine import select_scan_source
-from engines.report_engine import (
-    select_report_types,
-    prepare_report_paths,
-    generate_reports
-)
-from engines.analysis_engine import run_analysis
+with startup_imports("reportlab", "matplotlib") if __name__ == "__main__" else nullcontext():
+    from parsing.import_limits import ImportProblem, decode_import, read_import
+    from config.config import ConfigError, load_config
+    from security.analyzer import EVIDENCE_NOTE
+
+    from infrastructure.scan_context import create_scan_context, import_scope
+
+    from engines.runtime_engine import initialize_runtime
+    from engines.customer_engine import (
+        CustomerDataError, SavedButLocked, confirm_assignment, select_customer, verify_customer,
+    )
+    from engines.scan_engine import select_scan_source
+    from engines.report_engine import (
+        select_report_types,
+        prepare_report_paths,
+        generate_reports
+    )
+    from engines.analysis_engine import run_analysis
 
 
 def main(*, choose_scope=False):

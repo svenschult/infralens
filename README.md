@@ -31,6 +31,12 @@ python -m venv .venv
 
 Ist die Umgebung bereits eingerichtet, direkt mit dem gewünschten Einstieg fortfahren. Das Herunterladen der Pakete kann eine Internetverbindung erfordern. Für den Dateiimport, die regelbasierte Analyse und den Export mit deaktivierten Modellerklärungen sind weder Netzwerkzugang noch Nmap oder Ollama erforderlich.
 
+### Startdiagnose
+
+Die Oberfläche benötigt beim Start PySide6 und ReportLab, die CLI ReportLab und Matplotlib. Fehlt eines dieser Pakete oder scheitert ein früher Import mit einem Import- oder Betriebssystemfehler, endet das jeweilige Skript mit Code 3. Die Meldung erscheint in der Standardfehlerausgabe. Falls kein Fenster erscheint, das Skript aus PowerShell starten und die verwendete Python-Umgebung mit `requirements.txt` abgleichen.
+
+Die CLI meldet fehlende optionale Komponenten. Ohne `requests` entfallen Modellerklärungen. Die Suche nach Nmap und Ollama prüft lokale Programmpfade, keine Dienstbereitschaft. Die Diagnose startet keine Werkzeuge und installiert nichts.
+
 ## Datei in der Desktop-Oberfläche auswerten
 
 ```powershell

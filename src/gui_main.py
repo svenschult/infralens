@@ -1,12 +1,16 @@
-
 import sys
+from contextlib import nullcontext
 
-from pathlib import Path
-from PySide6.QtWidgets import QApplication, QMessageBox
+from automation.dependency_checker import startup_imports
 
-from config.config import ConfigError
 
-from gui.main_window import MainWindow
+with startup_imports("PySide6", "reportlab") if __name__ == "__main__" else nullcontext():
+    from pathlib import Path
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from config.config import ConfigError
+
+    from gui.main_window import MainWindow
 
 
 def main():

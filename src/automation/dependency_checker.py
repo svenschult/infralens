@@ -1,7 +1,9 @@
 import os
 import shutil
 import platform
-import importlib
+import sys
+from contextlib import contextmanager
+from importlib.util import find_spec
 
 
 def check_nmap():
@@ -47,7 +49,6 @@ def check_ollama():
 
     if system == "Windows":
         possible_paths = [
-            r"C:\Users\sven_\AppData\Local\Programs\Ollama\ollama.exe",
             r"C:\Program Files\Ollama\ollama.exe"
         ]
 
@@ -72,27 +73,39 @@ def check_ollama():
 
 def check_python_package(package_name):
     try:
-        importlib.import_module(package_name)
-        return True
-    except ImportError:
+        return find_spec(package_name) is not None
+    except (ImportError, ValueError, OSError):
         return False
 
 
-def run_dependency_check():
-    print("\n[+] Dependency Check\n")
+@contextmanager
+def startup_imports(*packages):
+    """Nur die für diesen Einstieg benötigten Pakete vorab suchen."""
+    missing = [name for name in packages if not check_python_package(name)]
+    hint = "Bitte die Python-Umgebung und requirements.txt prüfen."
+    if missing:
+        print("Start abgebrochen. Nicht gefunden:", ", ".join(missing), hint, file=sys.stderr)
+        raise SystemExit(3)
+    try:
+        yield
+    except (ImportError, OSError):
+        print("Start abgebrochen. Eine Programmkomponente konnte nicht geladen werden.",
+              hint, file=sys.stderr)
+        raise SystemExit(3) from None
 
+
+def run_dependency_check():
     dependencies = {
         "Nmap": check_nmap(),
         "Ollama": check_ollama(),
         "Requests": check_python_package("requests"),
         "Matplotlib": check_python_package("matplotlib"),
-        "ReportLab": check_python_package("reportlab")
+        "ReportLab": check_python_package("reportlab"),
     }
-
-    for dependency, status in dependencies.items():
-        if status:
-            print(f"[✓] {dependency} gefunden")
-        else:
-            print(f"[!] {dependency} fehlt")
-
+    if not dependencies["Nmap"]:
+        print("[i] Nmap nicht gefunden. Der Dateiimport bleibt verfügbar.")
+    if not dependencies["Ollama"]:
+        print("[i] Ollama lokal nicht gefunden. Die regelbasierte Analyse bleibt verfügbar.")
+    if not dependencies["Requests"]:
+        print("[i] Ohne requests sind keine Modellerklärungen verfügbar.")
     return dependencies
