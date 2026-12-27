@@ -41,13 +41,15 @@ Die Zusatzprüfungen erfolgten separat mit temporären Dateien und gesperrten Py
 
 ### 02 · Einheitlicher Prüfumfang und eindeutige Hosts
 
-**Status im Entwicklungsbranch:** Der Filter arbeitet vor der Bewertung. Nur wenn `scanner_confirmed` und `exclude_from_inventory` beide den booleschen Wert True haben und die IP eindeutig passt, entfällt der Host. Ohne verbleibenden Host entsteht keine Auswertung. Eine lokale IP allein genügt nicht. GUI und CLI bieten noch keine manuelle Identitätsbestätigung. Die Tests in `tests/test_host_scope.py` prüfen auch die umgekehrte Reihenfolge, Mehrfachadressen, den Worker und den Berichtsexport. Die nachstehenden Befunde beziehen sich auf den Ausgangsstand.
+**Status im Entwicklungsbranch:** Der Filter arbeitet vor der Bewertung. Nur wenn `scanner_confirmed` und `exclude_from_inventory` beide den booleschen Wert True haben und die IP eindeutig passt, entfällt der Host. Ohne verbleibenden Host entsteht keine Auswertung. Eine lokale IP allein genügt nicht. Für Offline-Importe siehe 02b. Die Tests in `tests/test_host_scope.py` prüfen auch die umgekehrte Reihenfolge, Mehrfachadressen, den Worker und den Berichtsexport. Die nachstehenden Befunde beziehen sich auf den Ausgangsstand.
 
 `infrastructure/scan_context.py:4–45` ermittelt die lokale Adresse über einen UDP-Verbindungsaufruf und ignoriert beim Filtern das Ausschlussflag. `gui/main_window.py:357–371` setzt den Kontext auch nach lokalem Lauf zurück. Die CLI verwendet ihn auch bei Importen. `engines/analysis_engine.py:28–70,86–96` filtert erst beim Inventar. Netzwerk, Topologie und Hostinventar beziehen sich auf den ersten Host. `security/attack_paths.py:56–60` verliert die Hostkennung.
 
 **Reproduziert.** Mit MULTI_HOST aus der Testsuite, Prüfgerät 192.0.2.10 und Ausschluss False fehlt dieser Host im Inventar, bleibt im Dienstbefund und der Index liegt bei 100 statt 95.
 
 **Abnahme.** Herkunft und Ausschluss explizit führen. Import ohne bestätigtes Prüfgerät behält alle drei Hosts. Bei bestätigtem Ausschluss erscheint das Gerät nur im Prüfkontext. Dieselben Host-IDs gelten in Inventar, Maßnahmen, Index, NIS2 und Export. Zwei Hosts mit gleichem Dienst und vertauschter Reihenfolge liefern dieselben Zuordnungen. Einzelhostansichten nennen ihren Geltungsbereich.
+
+**02b · Zur Prüfung.** Die GUI bietet eine einmalige Auswahl vor dem Dateiimport, die CLI die Option `--pruefgeraet`. Erst nach Eingabe einer eindeutigen IP und ausdrücklicher Bestätigung entfällt genau ein Hostblock. Die Analyse verwendet dieselbe Textkopie wie die Auswahl. Synthetische Tests vergleichen GUI-Inventar, CLI-Export, Maßnahmen, Index und NIS2 bei Zustimmung, Ablehnung, Abbruch und doppelter IP. Keine Geräteerkennung oder dauerhafte Zuordnung. Grenzen bleiben fehlerhafte Hostangaben im Quelltext, weitere Adressen desselben Geräts und Änderungen während des ersten Lesens. Aktive Scans bleiben unverändert.
 
 ### 03 · Nachweis und Bewertung trennen
 

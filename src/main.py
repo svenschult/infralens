@@ -3,7 +3,7 @@ from parsing.import_limits import ImportProblem, decode_import, read_import
 from config.config import load_config
 from security.analyzer import EVIDENCE_NOTE
 
-from infrastructure.scan_context import create_scan_context
+from infrastructure.scan_context import create_scan_context, import_scope
 
 from engines.runtime_engine import initialize_runtime
 from engines.customer_engine import (
@@ -18,7 +18,7 @@ from engines.report_engine import (
 from engines.analysis_engine import run_analysis
 
 
-def main():
+def main(*, choose_scope=False):
     # Konfiguration laden
     config = load_config()
 
@@ -106,6 +106,19 @@ def main():
 
     # Analyse durchführen
     try:
+        if choose_scope and not local_scan:
+            if snapshot_text is None:
+                snapshot_text = decode_import(read_import(input_path))
+            try:
+                address = input("IP des eigenen Prüfgeräts (leer = alle behalten): ")
+                scan_context.update(import_scope(
+                    snapshot_text, address,
+                    lambda question: input(question + " [ja/Nein] ").strip().lower() == "ja",
+                ))
+            except EOFError:
+                pass
+            if not scan_context["exclude_from_inventory"]:
+                print("Keine eindeutige Bestätigung. Alle Hostblöcke bleiben enthalten.")
         analysis = run_analysis(
             input_path=input_path,
             scan_context=scan_context,
@@ -154,4 +167,9 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pruefgeraet", action="store_true",
+                        help="Beim Dateiimport das eigene Prüfgerät manuell bestätigen")
+    raise SystemExit(main(choose_scope=parser.parse_args().pruefgeraet))

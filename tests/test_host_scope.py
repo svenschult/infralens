@@ -6,7 +6,7 @@ from unittest.mock import patch
 import main as cli
 from engines.analysis_engine import run_analysis
 from gui.workers.analysis_worker import AnalysisWorker
-from infrastructure.scan_context import create_scan_context, filter_scanner_from_assets
+from infrastructure.scan_context import create_scan_context, filter_scanner_from_assets, import_scope
 from tests.test_stabilization import MULTI_HOST
 
 
@@ -22,6 +22,21 @@ class ScopeTests(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.source = self.root / "synthetic.txt"
         self.source.write_text(MULTI_HOST, encoding="utf-8")
+
+    def test_mapped_addresses_cannot_bypass_scope_checks(self):
+        mapped = "::ffff:192.0.2.10"
+        loopback = "::ffff:127.0.0.1"
+        for addresses, selected in (
+            ([SCANNER, mapped], SCANNER),
+            ([mapped, SCANNER], "::ffff:c000:20a"),
+            ([loopback], loopback),
+        ):
+            with self.subTest(selected=selected):
+                text = "".join(f"Nmap scan report for {ip}\n" for ip in addresses)
+                self.assertEqual(import_scope(text, selected, self.fail), {})
+                hosts = [{"ip": ip} for ip in addresses]
+                context = CONFIRMED | {"scanner_ip": selected}
+                self.assertEqual(filter_scanner_from_assets(hosts, context), hosts)
 
     def test_no_implicit_exclusion(self) -> None:
         contexts = [
@@ -128,15 +143,15 @@ class ScopeTests(unittest.TestCase):
                       report_directory=self.root, history_directory="history")
         with (
             patch.object(cli, "load_config", return_value=config),
-            patch.object(cli, "create_scan_context", return_value=CONFIRMED),
-            patch("builtins.input", side_effect=["3", "1", "3"]),
+            patch("infrastructure.scan_context.get_scanner_ip", side_effect=AssertionError),
+            patch("builtins.input", side_effect=["3", "1", "3", SCANNER, "ja"]),
             patch("builtins.print") as output,
             patch("engines.report_engine.create_security_pdf_report",
                   side_effect=lambda path, *_: Path(path).write_bytes(b"synthetic")) as pdf,
             patch("engines.report_engine.create_nis2_pdf_report",
                   side_effect=lambda *args, **kwargs: Path(args[-1]).write_bytes(b"synthetic")) as nis2,
         ):
-            cli.main()
+            cli.main(choose_scope=True)
         self.assertIn("90/100", str(output.call_args_list))
         self.assertEqual(pdf.call_args.args[2], completed[0]["asset_inventory"])
         self.assertEqual(nis2.call_args.args[0], completed[0]["nis2_mapping"])

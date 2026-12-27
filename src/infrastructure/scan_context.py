@@ -1,4 +1,6 @@
 import socket
+
+from parsing.nmap_parser import parse_nmap_hosts
 from ipaddress import ip_address
 
 
@@ -35,6 +37,7 @@ def _address(value: object) -> str | None:
         address = ip_address(value)
     except ValueError:
         return None
+    address = getattr(address, "ipv4_mapped", None) or address
     if address.is_unspecified or address.is_multicast or address.is_loopback or str(address) == "255.255.255.255":
         return None
     return str(address)
@@ -54,3 +57,17 @@ def filter_scanner_from_assets(asset_inventory: list[dict], scan_context: dict) 
     if len(matches) != 1:
         return asset_inventory
     return [host for host in asset_inventory if host is not matches[0]]
+
+
+def import_scope(snapshot, address, confirm):
+    """Einmalige Auswahl ausschließlich aus dem eingelesenen Import."""
+    ip = _address(address.strip())
+    if ip is None or "%" in address:
+        return {}
+    hosts = parse_nmap_hosts(None, snapshot=snapshot)
+    choice = dict(scanner_ip=ip, scanner_confirmed=True, exclude_from_inventory=True)
+    if len(filter_scanner_from_assets(hosts, choice)) == len(hosts):
+        return {}
+    question = (f"IP {ip} als eigenes Prüfgerät bestätigen und diesen Hostblock "
+                "für diesen Import aus Inventar und Bewertung ausschließen?")
+    return choice if confirm(question) is True else {}

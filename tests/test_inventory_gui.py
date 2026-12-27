@@ -205,3 +205,55 @@ class InventoryGuiTests(unittest.TestCase):
             self.open_options(select)
             self.assertIsNone(self.window.inventory_dialog)
         self.assertEqual(self.preview.call_count, 3)
+
+    def test_offline_scope_matches_cli_export(self):
+        import main as cli
+        from PySide6.QtWidgets import QMessageBox
+        from gui.workers.analysis_worker import AnalysisWorker
+        from tests.test_host_scope import BLOCKS, SCANNER
+
+        page = self.window.scanner_page
+        config = dict(scan_directory=self.source.parent, scan_file=self.source.name,
+                      report_directory=self.source.parent, history_directory="history")
+
+        def start(worker):
+            worker.run()
+            worker.finished.emit()
+
+        def confirm(*args):
+            self.source.write_text(BLOCKS[2], encoding="utf-8")
+            return answer
+
+        for ok, answer, duplicate, expected in (
+            (True, QMessageBox.Yes, False, 2),
+            (True, QMessageBox.No, False, 3),
+            (False, QMessageBox.Yes, False, 3),
+            (True, QMessageBox.Yes, True, 4),
+        ):
+            text = "".join(BLOCKS) + (BLOCKS[0] if duplicate else "")
+            self.source.write_text(text, encoding="utf-8")
+            with (
+                self.subTest(ok=ok, answer=answer, duplicate=duplicate),
+                patch("infrastructure.scan_context.get_scanner_ip", side_effect=AssertionError),
+                patch("gui.pages.scanner.QFileDialog.getOpenFileName", return_value=(str(self.source), "")),
+                patch("gui.pages.scanner.QInputDialog.getText", return_value=(SCANNER, ok)),
+                patch.object(QMessageBox, "question", side_effect=confirm) as question,
+                patch.object(AnalysisWorker, "start", start),
+                patch.object(cli, "load_config", return_value=config),
+                patch("builtins.input", side_effect=["3", "1", "3", SCANNER if ok else "",
+                                                    "ja" if answer == QMessageBox.Yes else "nein"]),
+                patch("builtins.print"),
+                patch.object(cli, "generate_reports") as export,
+            ):
+                page.choose_scope.setChecked(True)
+                page.import_button.click()
+                self.assertFalse(page.choose_scope.isChecked())
+                self.assertEqual(question.called, ok and not duplicate)
+                self.assertEqual(len(self.page.assets), expected)
+                self.source.write_text(text, encoding="utf-8")
+                cli.main(choose_scope=True)
+                report = export.call_args.args[2]
+                self.assertEqual(self.page.assets, report["asset_inventory"])
+                self.assertEqual(report["scan_context"]["exclude_from_inventory"], expected == 2)
+                for key in ("nis2_mapping", "action_plan", "management_intelligence"):
+                    self.assertEqual(self.window.current_analysis[key], report[key])

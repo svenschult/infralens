@@ -4,6 +4,7 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- Beim Offline-Import können GUI und CLI ein ausdrücklich bestätigtes Prüfgerät für diesen Lauf ausschließen. Ohne eindeutige Auswahl bleibt der Prüfumfang vollständig.
 - Die Inventarvorschau bietet das lokale Speichern als neue PDF und den Systemdruckdialog an. Vor der Ausgabe werden Analyse, Auswahl und Kundenzuordnung erneut geprüft.
 
 - Eigenständige A4-Inventarliste mit optionalen Diensten und lokaler PDF-Vorschau ergänzt. Die Geräteansicht bietet die Vorschau für alle Hostblöcke oder die Filtertreffer nach ausdrücklicher Bestätigung der Zuordnung an.

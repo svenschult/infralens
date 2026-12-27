@@ -84,6 +84,7 @@ class MainWindow(QMainWindow):
             self.set_active_customer
         )
 
+        self.scanner_page.scoped_import.connect(self.handle_scan_completed)
         self.scanner_page.scan_completed.connect(
             self.handle_scan_completed
         )
@@ -397,7 +398,7 @@ class MainWindow(QMainWindow):
     # SCAN MANAGEMENT
     # ==========================================
 
-    def handle_scan_completed(self, file_path):
+    def handle_scan_completed(self, file_path, snapshot=None, choice=None):
 
         if self.is_analysis_running():
             return
@@ -410,13 +411,13 @@ class MainWindow(QMainWindow):
             self.active_customer
         )
 
-        self.start_analysis()
+        self.start_analysis(snapshot, choice)
 
     # ==========================================
     # ANALYSIS MANAGEMENT
     # ==========================================
 
-    def start_analysis(self):
+    def start_analysis(self, snapshot=None, choice=None):
 
         if not self.current_scan_path:
             return
@@ -427,10 +428,12 @@ class MainWindow(QMainWindow):
         try:
 
             scan_context = create_scan_context()
+            scan_context.update(choice or {})
 
             self.analysis_worker = AnalysisWorker(
                 input_path=self.current_scan_path,
                 scan_context=scan_context,
+                snapshot=snapshot,
                 enable_nis2=self.config.get(
                     "enable_nis2", True
                 ),
@@ -494,6 +497,9 @@ class MainWindow(QMainWindow):
             "management_intelligence", {}
         )
 
+        scope = analysis.get("scan_context", {})
+        if scope.get("exclude_from_inventory"):
+            self.scanner_page.write_log(f"Prüfgerät {scope['scanner_ip']} ausgeschlossen.")
         score = intelligence.get("score") if assets else None
 
         self.scanner_page.write_log(

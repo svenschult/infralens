@@ -14,11 +14,12 @@ class AnalysisWorker(QThread):
         input_path,
         scan_context,
         enable_nis2=True,
-        parent=None
+        parent=None, *, snapshot=None
     ):
 
         super().__init__(parent)
 
+        self.snapshot = snapshot
         self.input_path = input_path
         self.scan_context = scan_context.copy()
         self.enable_nis2 = enable_nis2
@@ -29,6 +30,7 @@ class AnalysisWorker(QThread):
 
             analysis = run_analysis(
                 input_path=self.input_path,
+                snapshot=self.snapshot,
                 scan_context=self.scan_context,
                 enable_nis2=self.enable_nis2
             )
