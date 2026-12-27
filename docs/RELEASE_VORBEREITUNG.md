@@ -45,6 +45,14 @@ Alle 137 synthetischen Cloud-Tests bestanden ohne übersprungene Tests oder bloc
 
 Die Anwendung verwendet das Register nicht. Weder Vollständigkeit gegenüber einem realen Bestand noch eine verschlüsselte Sicherung oder Wiederherstellung sind damit nachgewiesen. D04 bleibt teilweise erfüllt, D07 und G1 bleiben offen.
 
+### D07 · Formatversuch auf Basis 72f840a
+
+142/142 synthetische Tests bestanden ohne übersprungene Tests oder blockierte Zugriffe. Die bisherigen Qt- und Windows-Simulationsgrenzen gelten weiter. Fünf zusätzliche Archivtests prüfen USTAR-Lesbarkeit, Manifest und Zuordnung, fehlende, doppelte oder zusätzliche Einträge, Reihenfolge, Inhaltsänderungen, Abschluss und Größenlimits.
+
+Separat lief der [Linux-Test mit age v1.4.0](SICHERUNGSKONZEPT.md) über den eigenständigen Prozesseinstieg. Eine synthetische Importkopie mit 81.000 Bytes und zwei weitere Objekte kamen vollständig im neuen Speicherziel an. Falsche Phrase, geändertes letztes Byte und abgeschnittener Datenstrom scheiterten bei age. Ein gültig verschlüsseltes abweichendes Manifest scheiterte beim Archivvergleich. Übergröße und abweichender Arbeitsfaktor wurden vor der Entschlüsselung abgelehnt.
+
+Kein produktiver Aufrufer und keine Wiederherstellung auf Datenträger. D07, G1 und G2 bleiben offen.
+
 ## Freigabeentscheidung
 
 Maßstab sind die [Roadmap](ENTWICKLUNGSROADMAP.md) und die [Nachweismatrix](SICHERHEIT_UND_DATENSCHUTZ.md). Teilnachweise schließen kein Gate.

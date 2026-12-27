@@ -45,6 +45,15 @@ Das erste verschlüsselte Element ist ein größenbegrenztes UTF-8-Manifest mit 
 
 Vor Freigabe scrypt-Arbeitsfaktor auf der kleinsten Zielplattform messen und Mindestwert sowie Obergrenze für fremde Header verbindlich festlegen. Ressourcen vor der Ableitung begrenzen. Passwortwechsel erzeugt eine neue geprüfte Sicherung. Ältere Kopien bleiben mit dem bisherigen Passwort lesbar.
 
+### Teilprüfung B · Isolierter Formatversuch unter Linux
+
+Der [Testprozess](../prototypes/age_trial.py) läuft separat und ohne GUI. Aus dem Projektstamm mit `python -B -m prototypes.age_trial /absoluter/Pfad/zu/age` starten. Nur die verifizierte Cloud-Binärdatei von age v1.4.0 mit SHA-256 `73341d900bdb0bc113411164b913d6b5344c91046a0c37ad8ba382518d167202` verwenden. Der Prozess prüft diesen Hash vor dem Versuch. Er setzt eine vertrauenswürdige, während des Tests unveränderte Binärdatei voraus. Kein automatischer Download.
+
+- Der eigenständige, einsträngige Versuch verwendet die offizielle CLI. Die zufällige Testphrase gelangt nur über ein eigenes Pseudoterminal mit Modus 0600 und deaktiviertem Eingabeecho zu age. Ein fehlender geschützter Dialog beendet den Versuch. Nutzdaten laufen über getrennte anonyme Pipes. Prozessargumente, Umgebung und Protokolle enthalten keine Phrase. Sichere Speicherlöschung, Schutz gegen privilegiertes Mitlesen und Windows-Eingabekanäle sind ungeprüft.
+- Das [Archivprofil](../prototypes/snapshot_archive.py) begrenzt USTAR auf 512 KiB, 32 Objekte, 128 KiB je Objekt und 16 KiB für das JSON-Manifest. Der binäre age-Eingang darf höchstens 513 KiB umfassen. Nur ein einzelner scrypt-Empfänger mit Arbeitsfaktor 18 im getesteten Headerformat wird akzeptiert. Das ist eine Versuchsgrenze ohne Empfehlung für Zielhardware.
+- Erst nach vollständig erfolgreichem Prozessende wird der entschlüsselte Speicherpuffer ausgewertet. Der Versuch kennt Sollregister, Sicherungs-ID und synthetische UTC-Zeit unabhängig vom Archiv. Er vergleicht Manifest, reguläre Header, Reihenfolge, Füllbytes und Abschluss bytegenau mit dem erwarteten Profil. Der Registerabgleich prüft die Inhalte. Erst dann erhält der Aufrufer einen neuen Satz von Kopien. Es gibt keine Extraktion ins Dateisystem.
+- Die Grenzen gelten für die synthetischen Puffer. Der Versuch hält mehrere Kopien im Arbeitsspeicher und bietet keine produktive Ressourcenisolation. Ein eigenständiger Wiederanlauf ohne externen Sollstand, Bibliotheksintegration, native Windows-Abnahme und echte Rücksicherung bleiben offen.
+
 ## 3. Ablauf und Fehlerverhalten
 
 1. **Alle Kundendaten sichern.** Berechtigung prüfen. Unter Sperre Anzahl der Kunden, Projekte, Aufträge, Notizen, Scans und Berichte sowie geschätzten Platzbedarf und Ziel anzeigen. Bei ungeklärtem Umfang die Bestätigung sperren. Nur freigegebene lokale Ziele außerhalb aller Quellen zulassen. Netzpfade und synchronisierte Ordner ausschließen. Wechselträger nur mit geprüften Schutz- und Dateisystemeigenschaften zulassen.

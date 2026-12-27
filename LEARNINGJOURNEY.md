@@ -727,3 +727,7 @@ Als Vorsorge prüft `test_report_retry_requires_fresh_confirmation` die manuelle
 ### DEV · Cloud-Testumgebung vor der Abnahme prüfen
 
 Beim ersten Prüflauf zur Kundenzuordnung fehlten PySide6 und requests. Die 15 Qt-Importfehler waren umgebungsbedingt. Da auch `ensurepip` fehlte, richtete die Projektleitung mit `uv` eine isolierte Python-3.13-Umgebung mit den vier bestehenden Anforderungen aus `requirements.txt` ein. Anschließend bestanden alle 127 Tests ohne Änderung am Produkt. Vor dem nächsten Lauf zuerst Interpreter und Paketimporte prüfen.
+
+### DEV · Reihenfolge beim isolierten age-Test
+
+Der erste Entschlüsselungsversuch wartete auf die Passphrase-Abfrage, während age noch auf den Datenstrom wartete. Der Test brach nach Ablauf der Wartezeit vor der Eingabe ab. Der Prüfprozess übergibt jetzt zuerst bis zu 4096 verschlüsselte Bytes über die Eingabepipe. Erst bei sichtbarer Abfrage und abgeschaltetem Echo sendet er die zufällige Testphrase über das private Terminal. Der Rundlauf mit einem mehrteiligen Datenstrom gelang. Die Korrektur betrifft ausschließlich den Linux-Testprozess.
