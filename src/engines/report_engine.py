@@ -110,6 +110,7 @@ def _render_reports(report_selection, report_paths, analysis, scan_context, *, e
             analysis["target_info"],
             report_paths["nis2_pdf_path"],
             report_label=report_paths["label"],
+            import_limit=scan_context.get("import_limit"),
         )
 
 

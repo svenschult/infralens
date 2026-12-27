@@ -53,6 +53,7 @@ def create_nis2_pdf_report(
     output_path,
     *,
     report_label: str = "",
+    import_limit: str | None = None,
 ):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
@@ -73,6 +74,8 @@ def create_nis2_pdf_report(
 
     if report_label:
         story.append(Paragraph(pdf_text(report_label), styles["BodyText"]))
+    if import_limit:
+        story.append(Paragraph(pdf_text(import_limit), styles["BodyText"]))
     story.append(Paragraph("Executive Summary", styles["Heading2"]))
     story.append(Paragraph(
         pdf_text(EVIDENCE_NOTE + " Die Zuordnungen dienen der Orientierung. "

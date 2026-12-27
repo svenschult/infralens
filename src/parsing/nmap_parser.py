@@ -1,11 +1,21 @@
+import re
 from io import StringIO
+
+from parsing.import_limits import ImportProblem, decode_import, read_import
+
+
+def _port_protocol(token, number):
+    port, _, protocol = token.partition("/")
+    if not re.fullmatch(r"[1-9][0-9]{0,4}", port) or int(port) > 65535:
+        raise ImportProblem(f"Zeile {number}: Ungültiger Port (1 bis 65535).")
+    return protocol
 
 
 def parse_nmap_file(file_path):
     findings = []
 
-    with open(file_path, "r", encoding="utf-8") as file:
-        for line in file:
+    with StringIO(decode_import(read_import(file_path)), newline=None) as file:
+        for number, line in enumerate(file, 1):
             line = line.strip()
 
             if not line or line.startswith("PORT"):
@@ -13,7 +23,7 @@ def parse_nmap_file(file_path):
 
             parts = line.split()
 
-            if len(parts) >= 3 and "/tcp" in parts[0]:
+            if len(parts) >= 3 and parts[0].endswith("/tcp") and _port_protocol(parts[0], number) == "tcp":
                 port = parts[0]
                 state = parts[1]
                 service = parts[2]
@@ -50,9 +60,9 @@ def parse_nmap_hosts(file_path, *, snapshot: str | None = None):
     current_host = None
     port_section_started = False
 
-    stream = StringIO(snapshot, newline=None) if snapshot is not None else open(file_path, encoding="utf-8")
-    with stream as file:
-        for line in file:
+    text = decode_import(read_import(file_path)) if snapshot is None else snapshot
+    with StringIO(text, newline=None) as file:
+        for number, line in enumerate(file, 1):
             line = line.strip()
 
             # Neuer Host im Nmap-Report
@@ -103,19 +113,27 @@ def parse_nmap_hosts(file_path, *, snapshot: str | None = None):
                     continue
 
                 parts = line.split()
-
-                if len(parts) >= 3 and "/tcp" in parts[0]:
-                    port = parts[0]
-                    state = parts[1]
-                    service = parts[2]
-                    version = " ".join(parts[3:]) if len(parts) > 3 else "unknown"
-
-                    current_host["services"].append({
-                        "port": port,
-                        "state": state,
-                        "service": service,
-                        "version": version
-                    })
+                token = parts[0]
+                if token.startswith(("|", "#")):
+                    continue
+                # Freitext wie „OS/Service Info“ gehört nicht zur Porttabelle.
+                has_state = len(parts) > 1 and parts[1] in ("open", "closed", "filtered")
+                if not (has_state or token.endswith(("/tcp", "/udp", "/sctp"))
+                        or re.match(r"[0-9]+/", token)):
+                    continue
+                protocol = _port_protocol(token, number)
+                if protocol != "tcp" or len(parts) < 3:
+                    current_host["limited"] = True
+                    continue
+                state, service = parts[1:3]
+                if state not in ("open", "closed", "filtered"):
+                    current_host["limited"] = True
+                current_host["services"].append({
+                    "port": token,
+                    "state": state,
+                    "service": service,
+                    "version": " ".join(parts[3:]) or "unknown",
+                })
 
         # letzten Host hinzufügen
         if current_host:

@@ -94,6 +94,12 @@ def run_analysis(input_path, scan_context, enable_nis2: bool = True, *, snapshot
         action_plan
     )
 
+    if any(host.get("limited") for host in hosts):
+        limit = ("Importgrenze: Nicht unterstützte Protokolle, unvollständige Portzeilen "
+                 "oder unklare Zustände wurden nicht bewertet.")
+        context["import_limit"] = limit
+        management_intelligence["summary"] += " " + limit
+
     topology_notes = generate_topology_notes(
         target_info,
         host_inventory

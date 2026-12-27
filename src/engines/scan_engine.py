@@ -2,6 +2,7 @@
 import os
 
 from pathlib import Path
+from parsing.import_limits import ImportProblem
 
 from automation.nmap_runner import (
     run_nmap_scan,
@@ -92,11 +93,12 @@ def select_scan_source(scan_dir, input_file) -> tuple[str, bool] | None:
 
             return import_scan_file(input_path), False
 
-        except (OSError, ValueError) as error:
-
-            print(f"[!] {error}")
-
-            return None
+        except FileNotFoundError:
+            raise ImportProblem("Importdatei nicht gefunden.") from None
+        except OSError:
+            raise ImportProblem("Importdatei nicht lesbar.") from None
+        except ValueError as error:
+            raise ImportProblem(str(error)) from None
 
     if scan_choice == "2":
 

@@ -92,9 +92,11 @@ Die Prüfung erfasst keine Änderungen vor dem ersten Lesen und garantiert keine
 
 ### 05 · Eingaben und lokale Speicherung absichern
 
-`engines/scan_engine.py:41–63` prüft Existenz, Endung und Leerdatei. `parsing/nmap_parser.py:45–120` akzeptierte im Test auch `wrong/tcp` und übergeht andere Protokolle. `customers/customer_manager.py:10–71` prüft nur die äußere Liste und ersetzt JSON über eine feste temporäre Datei. Paralleles Lesen und Schreiben kann Änderungen verlieren. `.gitignore` deckt beispielsweise `scans/*.nmap` nicht ab.
+**05b · Importgrenzen zur Prüfung.** Die manuellen Importwege prüfen UTF-8, Dateigröße, Zeilen und Portnummern. Die vorläufigen Grenzen von 4 MiB, 20.000 Zeilen und 8.192 Bytes je Zeile gelten auch beim erneuten Lesen bestätigter Quellen. Die Analyse benennt erkannte Einschränkungen in CLI, Dashboard, Markdown und beiden PDF-Arten. Offen bleiben die vollständige Host- und Formatprüfung sowie Lasttests für Laufzeit, Arbeitsspeicher und Berichtsgröße.
 
-**Berichtstexte zur Prüfung.** Beide PDF-Berichte und Markdown behandeln externe Werte über `reporting/output_text.py` als Text. Die NIS2-Zieltabelle bricht lange Namen um. Synthetische Tests prüfen Markup, Bild- und Linksyntax, Sonderzeichen, Zeilenumbrüche und einen Namen mit über 600 Zeichen. Die Prüfung der GUI-Textfelder und die Begrenzung übergroßer Eingaben bleiben offen.
+`customers/customer_manager.py:10–71` prüft nur die äußere Liste und ersetzt JSON über eine feste temporäre Datei. Paralleles Lesen und Schreiben kann Änderungen verlieren. `.gitignore` deckt beispielsweise `scans/*.nmap` nicht ab.
+
+**Berichtstexte abgenommen.** Beide PDF-Berichte und Markdown behandeln externe Werte über `reporting/output_text.py` als Text. Die NIS2-Zieltabelle bricht lange Namen um. Synthetische Tests prüfen Markup, Bild- und Linksyntax, Sonderzeichen, Zeilenumbrüche und einen Namen mit über 600 Zeichen. Die Prüfung der GUI-Textfelder bleibt offen.
 
 **Abnahme.** Ungültige Hosts, Portwerte, Kodierung und übergroße Dateien führen zu verständlichen Meldungen. Nicht unterstützte Inhalte erscheinen als Bewertungsgrenze. Sonderzeichen, Markup und lange Namen bleiben in GUI, PDF und Markdown reiner Text. Ungültige Kundensätze werden ohne Überschreiben gemeldet. Zwei Schreibende erzeugen einen erkennbaren Konflikt oder erhalten beide Änderungen. Schreibschutz und Abbruch lassen den letzten gültigen Stand lesbar. Datenverzeichnis, Zugriff, Aufbewahrung, Löschung und Sicherung dokumentieren. Mit synthetischen Pfaden und `git check-ignore` prüfen, dass lokale Daten aus der Versionsverwaltung bleiben.
 

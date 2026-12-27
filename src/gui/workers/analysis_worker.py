@@ -43,6 +43,9 @@ class AnalysisWorker(QThread):
 
             self.analysis_completed.emit(analysis)
 
+        except OSError:
+            self.analysis_failed.emit("Datei nicht lesbar.")
+
         except Exception as error:
 
             self.analysis_failed.emit(str(error))

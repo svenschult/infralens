@@ -441,6 +441,8 @@ class MainWindow(QMainWindow):
     def handle_analysis_failed(self, error):
 
         self.clear_analysis()
+        self.scanner_page.status.setText("Analyse fehlgeschlagen")
+        self.scanner_page.progress.setValue(0)
 
         self.scanner_page.write_log(
             f"[FEHLER] Analyse fehlgeschlagen: {error}"

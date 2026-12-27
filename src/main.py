@@ -1,4 +1,4 @@
-from pathlib import Path
+from parsing.import_limits import ImportProblem, decode_import, read_import
 
 from config.config import load_config
 from security.analyzer import EVIDENCE_NOTE
@@ -41,10 +41,11 @@ def main():
         return 1
 
     # Scan-Quelle auswählen
-    source = select_scan_source(
-        scan_dir,
-        input_file
-    )
+    try:
+        source = select_scan_source(scan_dir, input_file)
+    except ImportProblem as error:
+        print(f"[!] {error} Kein Export.")
+        return 1
 
     if source is None:
         return
@@ -53,9 +54,12 @@ def main():
     snapshot = None
     if customer is not None and not local_scan:
         try:
-            snapshot = Path(input_path).read_bytes()
+            snapshot = read_import(input_path)
             if not snapshot:
                 raise ValueError
+        except ImportProblem as error:
+            print(f"[!] {error} Kein Export.")
+            return 1
         except (OSError, ValueError):
             print("[!] Importdatei leer oder nicht lesbar. Kein Export.")
             return 1
@@ -78,28 +82,38 @@ def main():
     snapshot_text = None
     if snapshot is not None:
         try:
-            if Path(input_path).read_bytes() != snapshot:
+            if read_import(input_path) != snapshot:
                 print("[!] Importdatei geändert. Bitte erneut auswählen und bestätigen.")
                 return 1
-            snapshot_text = snapshot.decode("utf-8")
+            snapshot_text = decode_import(snapshot)
             del snapshot
-        except (OSError, UnicodeDecodeError):
+        except ImportProblem as error:
+            print(f"[!] {error} Kein Export.")
+            return 1
+        except OSError:
             print("[!] Importdatei nicht als UTF-8 lesbar. Kein Export.")
             return 1
 
     print(f"\n[+] Analysiere: {input_file}")
 
     # Analyse durchführen
-    analysis = run_analysis(
-        input_path=input_path,
-        scan_context=scan_context,
-        enable_nis2=enable_nis2,
-        snapshot=snapshot_text,
-    )
+    try:
+        analysis = run_analysis(
+            input_path=input_path,
+            scan_context=scan_context,
+            enable_nis2=enable_nis2,
+            snapshot=snapshot_text,
+        )
+    except ImportProblem as error:
+        print(f"[!] {error} Kein Export.")
+        return 1
+    except OSError:
+        print("[!] Datei nicht lesbar. Kein Export.")
+        return 1
 
     if analysis is None:
         print("[!] Keine verwertbaren Daten gefunden.")
-        return
+        return 1
 
     intelligence = analysis["management_intelligence"]
     score = intelligence["score"]

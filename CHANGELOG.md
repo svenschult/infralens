@@ -4,6 +4,8 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- GUI und CLI lehnen fehlerhaft kodierte und übergroße Importdateien sowie ungültige Portnummern ab. Erkannte Einschränkungen der Portauswertung erscheinen auch in den Berichten.
+
 - Sicherheits-PDF, NIS2-PDF und Markdown geben Markup in externen Angaben als Text aus. Lange Namen in der NIS2-Zieltabelle werden umbrochen.
 
 - Bei manuellen CLI-Importen mit Kunde verhindert ein Inhaltsvergleich, dass eine nach der Auswahl ausgetauschte Datei unter dem bestätigten Auftrag ausgewertet wird.
