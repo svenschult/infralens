@@ -1,3 +1,6 @@
+from io import StringIO
+
+
 def parse_nmap_file(file_path):
     findings = []
 
@@ -42,12 +45,13 @@ def parse_target_info(file_path):
     }
 
 
-def parse_nmap_hosts(file_path):
+def parse_nmap_hosts(file_path, *, snapshot: str | None = None):
     hosts = []
     current_host = None
     port_section_started = False
 
-    with open(file_path, "r", encoding="utf-8") as file:
+    stream = StringIO(snapshot, newline=None) if snapshot is not None else open(file_path, encoding="utf-8")
+    with stream as file:
         for line in file:
             line = line.strip()
 

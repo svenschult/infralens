@@ -51,6 +51,8 @@ In `config/settings.json` bestimmen `scan_directory` und `scan_file` die Eingabe
 
 Die CLI bricht bei ungültiger Auswahl, fehlender oder doppelter Kunden-ID sowie bei einer erkannten Änderung von Firma oder Projekt vor dem Export ab. Markdown und beide PDF-Arten nennen Kunden-ID, Auftragsreferenz und Laufkennung. Nur die ausdrückliche Wahl **3** führt in der CLI zu „Ohne Auftraggeber“. Auch diese Berichte können sensible Daten enthalten. Die Zuordnung der Datei zum Auftrag liegt in der Verantwortung der ausführenden Person.
 
+Beim manuellen CLI-Import mit ausgewähltem Kunden hält InfraLens den Dateiinhalt ab der ersten Lektüre nach der Auswahl im Arbeitsspeicher. Nach der Bestätigung vergleicht es die Datei byteweise mit dieser Kopie. Bei Abweichung oder Lesefehler endet der Vorgang ohne Export. Die Analyse verwendet ausschließlich die geprüfte Kopie. Spätere Änderungen am selben Pfad bleiben damit ohne Einfluss auf diesen Bericht. Große Dateien benötigen entsprechend mehr Arbeitsspeicher.
+
 Im konfigurierten `history_directory` unter `report_directory` erhält jeder CLI-Export einen eigenen Ordner mit dem Namen `run_<Zeitstempel>_<Kunden-ID oder ohne>_<Laufkennung>`. Je nach Auswahl enthält er `report.md` und `security_report.pdf`, nur `nis2_report.pdf` oder alle drei Dateien. Ältere Berichte bleiben an ihrem bisherigen Ort.
 
 Unter Windows erstellt InfraLens die Auswahl in einem temporären Unterordner und benennt ihn nach der Prüfung in einem Schritt um. Ein belegter Zielname bricht den Export ab. Das Laufwerk muss das Umbenennen von Verzeichnissen erlauben. Nach einem Stromausfall oder erzwungenen Prozessende können Arbeitsordner mit dem Präfix `.infralens-` zurückbleiben. Sie gelten als unvollständig und dürfen nicht weitergegeben werden.

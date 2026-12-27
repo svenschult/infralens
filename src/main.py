@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from config.config import load_config
 from security.analyzer import EVIDENCE_NOTE
 
@@ -48,6 +50,16 @@ def main():
         return
 
     input_path, local_scan = source
+    snapshot = None
+    if customer is not None and not local_scan:
+        try:
+            snapshot = Path(input_path).read_bytes()
+            if not snapshot:
+                raise ValueError
+        except (OSError, ValueError):
+            print("[!] Importdatei leer oder nicht lesbar. Kein Export.")
+            return 1
+
     scan_context = create_scan_context(local_scan=local_scan)
 
     # Report-Typen auswählen
@@ -63,13 +75,26 @@ def main():
         return 1
     scan_context["assignment"] = assignment
 
+    snapshot_text = None
+    if snapshot is not None:
+        try:
+            if Path(input_path).read_bytes() != snapshot:
+                print("[!] Importdatei geändert. Bitte erneut auswählen und bestätigen.")
+                return 1
+            snapshot_text = snapshot.decode("utf-8")
+            del snapshot
+        except (OSError, UnicodeDecodeError):
+            print("[!] Importdatei nicht als UTF-8 lesbar. Kein Export.")
+            return 1
+
     print(f"\n[+] Analysiere: {input_file}")
 
     # Analyse durchführen
     analysis = run_analysis(
         input_path=input_path,
         scan_context=scan_context,
-        enable_nis2=enable_nis2
+        enable_nis2=enable_nis2,
+        snapshot=snapshot_text,
     )
 
     if analysis is None:

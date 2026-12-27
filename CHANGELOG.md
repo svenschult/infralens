@@ -4,6 +4,8 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- Bei manuellen CLI-Importen mit Kunde verhindert ein Inhaltsvergleich, dass eine nach der Auswahl ausgetauschte Datei unter dem bestätigten Auftrag ausgewertet wird.
+
 - Die CLI bricht ungültige Kundenauswahlen ab. Für zugeordnete Exporte bestätigt die ausführende Person die Quelle und Auftragsreferenz. Alle drei Berichtsarten tragen die Zuordnung und Laufkennung. Bestehende Berichte bleiben unverändert.
 - Die GUI verwirft die bisherige Analyse auch bei geändertem Projekt oder Firmennamen unter derselben Kunden-ID.
 

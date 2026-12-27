@@ -96,6 +96,59 @@ class AssignmentTests(unittest.TestCase):
                     generate_reports(selection, paths, {"scan_context": context}, context)
                 self.assertFalse(list(self.history.iterdir()))
 
+    def test_source_changed_during_report_selection(self) -> None:
+        select = cli.select_report_types
+
+        def change(*args):
+            self.source.write_text(MULTI_HOST.replace("Synthetic HTTP", "Different HTTP"), encoding="utf-8")
+            return select(*args)
+
+        with patch.object(cli, "select_report_types", side_effect=change):
+            self.assertEqual(self.execute("1", "1", "1", "1", "REF-7", "ja"), 1)
+        self.assertFalse(self.history.exists())
+
+    def test_source_replaced_after_confirmation(self) -> None:
+        confirm = cli.confirm_assignment
+
+        def replace(*args):
+            assignment = confirm(*args)
+            other = self.root / "other.txt"
+            other.write_text(MULTI_HOST.replace("Synthetic HTTP", "Different HTTP"), encoding="utf-8")
+            other.replace(self.source)
+            return assignment
+
+        with patch.object(cli, "confirm_assignment", side_effect=replace):
+            self.assertEqual(self.execute("1", "1", "1", "1", "REF-7", "ja"), 1)
+        self.assertFalse(self.history.exists())
+
+    def test_missing_or_invalid_source_stops_export(self) -> None:
+        confirm = cli.confirm_assignment
+
+        def remove(*args):
+            assignment = confirm(*args)
+            self.source.unlink()
+            return assignment
+
+        with patch.object(cli, "confirm_assignment", side_effect=remove):
+            self.assertEqual(self.execute("1", "1", "1", "1", "REF-7", "ja"), 1)
+        self.source.write_bytes(bytes([255]))
+        self.assertEqual(self.execute("1", "1", "1", "1", "REF-7", "ja"), 1)
+        self.assertFalse(self.history.exists())
+
+    def test_late_write_cannot_change_parsed_content(self) -> None:
+        analyze = cli.run_analysis
+
+        def change(**kwargs):
+            self.source.write_text(MULTI_HOST.replace("Synthetic HTTP", "Different HTTP"), encoding="utf-8")
+            return analyze(**kwargs)
+
+        with patch.object(cli, "run_analysis", side_effect=change):
+            self.assertIsNone(self.execute("1", "1", "1", "1", "REF-7", "ja"))
+        path, = self.history.glob("run_*/report.md")
+        text = path.read_text(encoding="utf-8")
+        self.assertTrue("Synthetic HTTP" in text and "Different HTTP" not in text)
+        self.assertIn("Different HTTP", self.source.read_text(encoding="utf-8"))
+
     def test_gui_clears_analysis_on_project_change(self) -> None:
         with patch.dict(os.environ, {"QT_QPA_PLATFORM": "offscreen"}):
             app = QApplication.instance() or QApplication([])

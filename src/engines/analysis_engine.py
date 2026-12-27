@@ -21,8 +21,8 @@ from compliance.nis2_mapper import (
 )
 
 
-def run_analysis(input_path, scan_context, enable_nis2: bool = True):
-    parsed = parse_nmap_hosts(input_path)
+def run_analysis(input_path, scan_context, enable_nis2: bool = True, *, snapshot: str | None = None):
+    parsed = parse_nmap_hosts(input_path, snapshot=snapshot)
     hosts = filter_scanner_from_assets(parsed, scan_context)
     if not hosts:
         return None
