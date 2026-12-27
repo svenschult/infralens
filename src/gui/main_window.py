@@ -357,13 +357,19 @@ class MainWindow(QMainWindow):
                 return
             assignment = (ReportAssignment(customer["id"], options.reference.text().strip())
                           if customer is not None else None)
+            snapshot = deepcopy(selected)
             pdf = render_inventory_pdf(
-                selected, assignment=assignment, confirmed=assignment is not None,
+                snapshot, assignment=assignment, confirmed=assignment is not None,
                 without_customer=customer is None, filtered=filtered,
                 include_services=options.services.isChecked(),
             )
             validate_context()
-            preview = InventoryPreview(pdf, self)
+            def validate_output():
+                validate_context()
+                if self.inventory_dialog is not preview or selected != snapshot:
+                    raise ValueError
+
+            preview = InventoryPreview(pdf, self, validate=validate_output)
             options.deleteLater()
             self.inventory_dialog = preview
             self.inventory_dialog.exec()

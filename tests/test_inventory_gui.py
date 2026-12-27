@@ -150,6 +150,40 @@ class InventoryGuiTests(unittest.TestCase):
         self.warning.assert_called_once()
         self.preview.assert_not_called()
 
+    def test_output_rechecks_selection_and_customer(self):
+        def select(dialog):
+            dialog.all_rows.click()
+            dialog.reference.setText("REF-9")
+            dialog.confirm.click()
+            return 1
+
+        for change in ("customer", "row"):
+            with self.subTest(change=change):
+                self.store.return_value = [CUSTOMER]
+                self.load(CUSTOMER)
+
+                def choose(*args, **kwargs):
+                    if change == "customer":
+                        self.store.return_value = [CUSTOMER | {"project": "Neu"}]
+                    else:
+                        self.page.assets[0]["hostname"] = "Neu"
+                    return str(self.source.with_suffix(".pdf")), ""
+
+                def inspect(preview):
+                    preview.show()
+                    preview.save_pdf()
+
+                self.preview.side_effect = inspect
+                with (
+                    patch("gui.inventory_preview.QFileDialog.getSaveFileName", side_effect=choose) as dialog,
+                    patch("gui.inventory_preview.save_inventory") as save,
+                ):
+                    self.open_options(select)
+                    dialog.assert_called_once()
+                    save.assert_not_called()
+                    self.warning.assert_called_once()
+                    self.warning.reset_mock()
+
     def test_preview_closes_when_context_changes(self):
         def select(dialog):
             dialog.all_rows.click()

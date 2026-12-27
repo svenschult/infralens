@@ -4,6 +4,8 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- Die Inventarvorschau bietet das lokale Speichern als neue PDF und den Systemdruckdialog an. Vor der Ausgabe werden Analyse, Auswahl und Kundenzuordnung erneut geprüft.
+
 - Eigenständige A4-Inventarliste mit optionalen Diensten und lokaler PDF-Vorschau ergänzt. Die Geräteansicht bietet die Vorschau für alle Hostblöcke oder die Filtertreffer nach ausdrücklicher Bestätigung der Zuordnung an.
 
 - Die Kundenverwaltung meldet unlesbare oder mehrdeutige Datensätze und erkennt konkurrierende Änderungen vor dem Ersetzen der lokalen Datei. Das bloße Laden legt keine Datei mehr an.

@@ -45,7 +45,10 @@ Die Menüpunkte Security, Compliance, Berichte, Historie und Einstellungen sind 
 
 Die lokale A4-Vorschau enthält Gerät, IP beziehungsweise Hostblock, Betriebssystemhinweis und vermutete Rolle. Versionsbanner, Notizen und die Sicherheitsbewertung bleiben außen vor. Bei leerer Auswahl entsteht keine PDF. Ein Wechsel von Kunde, Projekt oder Analyse schließt die Vorschau.
 
-Die Vorschau nutzt die vorliegende Auswertung im Arbeitsspeicher. Die Anwendung prüft die Kundenzuordnung vor dem Öffnen, überwacht danach keine externen Änderungen und belegt weder Herkunft noch Berechtigung. Der Dialog speichert keine Datei und löst keinen Druckauftrag aus.
+Die Vorschau nutzt die vorliegende Auswertung im Arbeitsspeicher. Die Anwendung prüft die Kundenzuordnung vor dem Öffnen, überwacht danach keine externen Änderungen und belegt weder Herkunft noch Berechtigung. Vor einer Ausgabe prüft InfraLens die Auswahl und die Zuordnung erneut. Bei einer Abweichung schließt sich die Vorschau. Die Auftragsreferenz gilt für diese Vorschau und wird nicht mit einem externen Auftragsregister abgeglichen.
+
+- **PDF speichern …** speichert die angezeigte PDF unverändert. Einen neuen Dateinamen mit der Endung `.pdf` auf einem lokalen Windows-Laufwerk wählen. Vorhandene Dateien bleiben erhalten. InfraLens lehnt Netzwerkpfade, Netzlaufwerke und erkannte symbolische Links oder Junctions im Zielpfad ab. Nur vertrauenswürdige, zugriffsgeschützte Ordner verwenden. Lokale Synchronisationsdienste können Kopien übertragen. Die Pfadprüfung verhindert keinen gleichzeitigen Austausch eines Ordners. Bei einem Systemabbruch können vertrauliche temporäre Dateien im Zielordner zurückbleiben.
+- **Drucken …** öffnet den Systemdialog. Erst nach Bestätigung übergibt InfraLens alle oder die gewählten Seiten als gerasterte Vorschauseiten an das Drucksystem. Für eine unveränderte PDF die Speicherfunktion verwenden. Vor der Bestätigung Druckziel und Berechtigung prüfen. Windows, Druckwarteschlangen und ausgewählte Druckdienste können Daten speichern oder übertragen. Nach einem Fehler vor einer Wiederholung die Warteschlange prüfen, da bereits übergebene Seiten noch gedruckt werden können.
 
 ## Berichte über die Kommandozeile erstellen
 
