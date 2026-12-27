@@ -67,6 +67,14 @@ Alle 155 synthetischen Cloud-Tests bestanden ohne übersprungene Tests oder bloc
 
 Geprüft wurden der vollständige Rückvergleich im Speicher, ungültige Metadaten und Zuordnungen sowie simulierte abgeschnittene Archive und unvollständige Rückgaben. Die Negativfälle sind Vorsorgeprüfungen. Keine neue age-Prüfung, native Windows-Abnahme, Laborprüfung oder Wiederherstellung auf Datenträger. D04 bleibt teilweise erfüllt, D07, G1 und G2 bleiben offen.
 
+### D07 · Verschlüsselter Dienstrundlauf auf Basis 8967f1a
+
+160/160 synthetische Cloud-Tests bestanden ohne übersprungene Tests oder blockierte Zugriffe. Die zehn Diensttests liefen zusätzlich in einem leeren Arbeitsverzeichnis mit ausschließlich `src` als Projektquelle. Adapterattrappen prüften die Reihenfolge der Prüfungen und die Ablehnung von Klartext, unvollständigen und abweichenden Rückgaben. Die bisherigen Qt- und Windows-Simulationsgrenzen gelten weiter.
+
+Separat bestand der [Linux-Prozessversuch](SICHERUNGSKONZEPT.md) mit hashgeprüftem age v1.4.0. Die Dienste verschlüsselten und prüften einen synthetischen Import mit 81.000 Bytes und einen fiktiven NIS2-Bericht. Die Wiederherstellung lieferte beide Kopien vollständig im Speicher. Falsche Phrase, geändertes letztes Byte, abgeschnittener Datenstrom, abweichendes Manifest, anderer Auftrag, Übergröße und abweichender Arbeitsfaktor wurden abgelehnt.
+
+Keine produktiven Aufrufer, keine Sicherungsdatei, keine Rücksicherung auf Windows. Die [Laborcheckliste](LABOR_CHECKLISTE.md) ist noch abzuarbeiten. D07, G1 und G2 bleiben offen.
+
 ## Freigabeentscheidung
 
 Maßstab sind die [Roadmap](ENTWICKLUNGSROADMAP.md) und die [Nachweismatrix](SICHERHEIT_UND_DATENSCHUTZ.md). Teilnachweise schließen kein Gate.

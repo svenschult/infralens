@@ -71,12 +71,20 @@ Vor Freigabe scrypt-Arbeitsfaktor auf der kleinsten Zielplattform messen und Min
 
 ### Teilprüfung B · Isolierter Formatversuch unter Linux
 
-Der [Testprozess](../prototypes/age_trial.py) läuft separat und ohne GUI. Aus dem Projektstamm mit `python -B -m prototypes.age_trial /absoluter/Pfad/zu/age` starten. Nur die verifizierte Cloud-Binärdatei von age v1.4.0 mit SHA-256 `73341d900bdb0bc113411164b913d6b5344c91046a0c37ad8ba382518d167202` verwenden. Der Prozess prüft diesen Hash vor dem Versuch. Er setzt eine vertrauenswürdige, während des Tests unveränderte Binärdatei voraus. Kein automatischer Download.
+Der [Testprozess](../prototypes/age_trial.py) läuft separat und ohne GUI. Aus dem Projektstamm mit `PYTHONPATH=src python -B -m prototypes.age_trial /absoluter/Pfad/zu/age` starten. Nur die verifizierte Cloud-Binärdatei von age v1.4.0 mit SHA-256 `a8142bbc30d4fcd45d5eaa9f1f6fe9750979fa8677f2034a7ef32b463b142181` verwenden. Der Testadapter prüft diesen Hash vor jedem Prozessstart. Er setzt eine vertrauenswürdige, während des Tests unveränderte Binärdatei voraus. Kein automatischer Download.
 
 - Der eigenständige, einsträngige Versuch verwendet die offizielle CLI. Die zufällige Testphrase gelangt nur über ein eigenes Pseudoterminal mit Modus 0600 und deaktiviertem Eingabeecho zu age. Ein fehlender geschützter Dialog beendet den Versuch. Nutzdaten laufen über getrennte anonyme Pipes. Prozessargumente, Umgebung und Protokolle enthalten keine Phrase. Sichere Speicherlöschung, Schutz gegen privilegiertes Mitlesen und Windows-Eingabekanäle sind ungeprüft.
 - Das [Archivprofil](../src/infralens_backup/snapshot_archive.py) begrenzt USTAR auf 512 KiB, 32 Objekte, 128 KiB je Objekt und 16 KiB für das JSON-Manifest. Der binäre age-Eingang darf höchstens 513 KiB umfassen. Nur ein einzelner scrypt-Empfänger mit Arbeitsfaktor 18 im getesteten Headerformat wird akzeptiert. Das ist eine Versuchsgrenze ohne Empfehlung für Zielhardware.
 - Erst nach vollständig erfolgreichem Prozessende wird der entschlüsselte Speicherpuffer ausgewertet. Der Versuch kennt Sollregister, Sicherungs-ID und synthetische UTC-Zeit unabhängig vom Archiv. Er vergleicht Manifest, reguläre Header, Reihenfolge, Füllbytes und Abschluss bytegenau mit dem erwarteten Profil. Der Registerabgleich prüft die Inhalte. Erst dann erhält der Aufrufer einen neuen Satz von Kopien. Es gibt keine Extraktion ins Dateisystem.
 - Die Grenzen gelten für die synthetischen Puffer. Der Versuch hält mehrere Kopien im Arbeitsspeicher und bietet keine produktive Ressourcenisolation. Ein eigenständiger Wiederanlauf ohne externen Sollstand, Bibliotheksintegration, native Windows-Abnahme und echte Rücksicherung bleiben offen.
+
+### Verschlüsselter Dienstrundlauf mit Testadapter
+
+Der [Dienst](../src/infralens_backup/encrypted.py) hat keinen Standardadapter und nimmt keine Passphrase entgegen. Nur der separate Linux-Testprozess stellt den geprüften age-Adapter bereit. Die regulären Diensttests verwenden eine Strukturattrappe ohne Kryptografie.
+
+- `backup_v1` prüft zunächst alle Zuordnungen und das Archiv im Speicher. Der Adapter verschlüsselt es. Erst wenn Headerprofil und Größe zulässig sind und die vollständige Gegenentschlüsselung bytegenau mit dem geprüften Archiv übereinstimmt, gibt der Dienst die verschlüsselten Bytes zurück.
+- `restore_v1` verlangt ein unabhängig bestätigtes Sollregister, die Sicherungs-ID und den UTC-Zeitpunkt. Es prüft das Profil vor dem Entschlüsselungsaufruf. Erst nach vollständig erfolgreicher Authentifizierung durch den Adapter prüft es das gesamte Archiv und liefert neue Kopien in Sollreihenfolge. Fehler beenden den Aufruf ohne Teilresultat.
+- Die Vertrauensgrenze liegt beim bereitgestellten Adapter. Eine Headerprüfung allein belegt keine Verschlüsselung. Der Test setzt den geprüften Build, eine geschützte Prozessumgebung und einen korrekten externen Sollstand voraus. Es gibt keine produktive Schlüsselverwaltung oder Wiederherstellung ohne diesen Sollstand.
 
 ## 3. Ablauf und Fehlerverhalten
 

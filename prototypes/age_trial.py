@@ -2,7 +2,6 @@
 import fcntl
 import os
 import pty
-import re
 import secrets
 import select
 import subprocess
@@ -12,11 +11,14 @@ import time
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
-from prototypes.import_register import Copy, Register
-from prototypes.snapshot_archive import MAX_ARCHIVE, pack, unpack
-from tests.test_import_register import sample
 
-AGE_SHA256 = "73341d900bdb0bc113411164b913d6b5344c91046a0c37ad8ba382518d167202"
+from infralens_backup.encrypted import backup_v1, restore_v1
+from infralens_backup.import_register import Copy, Entry, Register
+from infralens_backup.register_adapter import Binding, Run
+from infralens_backup.snapshot_archive import MAX_ARCHIVE, pack
+from reporting.assignment import ReportAssignment, report_label
+
+AGE_SHA256 = "a8142bbc30d4fcd45d5eaa9f1f6fe9750979fa8677f2034a7ef32b463b142181"
 
 
 class DecryptionError(ValueError):
@@ -77,53 +79,61 @@ def invoke(binary, data, phrase, decrypt=False):
         os.close(slave)
 
 
-def seal(binary, plain, phrase):
-    if type(plain) is not bytes or not 0 < len(plain) <= MAX_ARCHIVE:
-        raise ValueError("Archivgröße ungültig.")
-    return invoke(binary, plain, phrase)
+class TrialAge:
+    def __init__(self, binary):
+        self.binary = binary
+        self._phrase = secrets.token_hex(32).encode()
 
+    def _call(self, data, decrypt):
+        if sha256(self.binary.read_bytes()).hexdigest() != AGE_SHA256:
+            raise RuntimeError("Ungeprüfte age-Binärdatei.")
+        return invoke(self.binary, data, self._phrase, decrypt=decrypt)
 
-def restore(binary, encrypted, phrase, plan, meta):
-    # Nur das konkret geprüfte binäre age-Profil mit exakt einem scrypt-Empfänger.
-    if (type(encrypted) is not bytes or len(encrypted) > MAX_ARCHIVE + 1024
-            or not re.match(rb"age-encryption\.org/v1\n-> scrypt [A-Za-z0-9+/]{22} 18\n"
-                            rb"[A-Za-z0-9+/]{43}\n--- [A-Za-z0-9+/]{43}\n", encrypted)):
-        raise ValueError("Ungültiges age-Testprofil.")
-    plain = invoke(binary, encrypted, phrase, decrypt=True)
-    return unpack(plain, plan, *meta)
+    def encrypt(self, archive):
+        return self._call(archive, False)
+
+    def decrypt(self, encrypted):
+        return self._call(encrypted, True)
 
 
 def trial(binary):
-    if sha256(binary.read_bytes()).hexdigest() != AGE_SHA256:
-        raise RuntimeError("Ungeprüfte age-Binärdatei.")
-    phrase = secrets.token_hex(32).encode()
-    source = sample("a", "import")
-    data = b"synthetic" * 9000
-    large = Copy(replace(source.entry, size=len(data), digest=sha256(data).hexdigest()), data)
-    items = (large, sample("a", "nis2"), sample("b", "import"))
+    age = TrialAge(binary)
+    owner, run_id = "a" * 32, "b" * 32
+    assignment = ReportAssignment(owner, "REF-7")
+    items = []
+    for kind, data in (("import", b"synthetic" * 9000), ("nis2", b"synthetic report")):
+        entry = Entry(owner, "p1", "o7", run_id, "v1", kind, kind,
+                      len(data), sha256(data).hexdigest())
+        items.append(Copy(entry, data))
     plan = Register(1, 7, tuple(x.entry for x in items))
-    meta = (secrets.token_hex(16), "2026-01-01T00:00:00Z")
-    plain = pack(plan, items, *meta)
-    encrypted = seal(binary, plain, phrase)
-    target = restore(binary, encrypted, phrase, plan, meta)
-    if target != items or target[0] is items[0]:
+    run = Run(7, run_id, assignment, "p1", "v1", report_label(assignment, run_id), tuple(items))
+    meta = dict(backup_id=secrets.token_hex(16), utc="2026-01-01T00:00:00Z")
+    encrypted = backup_v1(
+        age=age, expected=plan, runs=(run,), **meta,
+        customers=(dict(id=owner, company="Test", project="Testprojekt"),),
+        bindings=(Binding(assignment, "Test", "Testprojekt", "p1", "o7"),),
+    )
+    target = restore_v1(age=age, encrypted=encrypted, expected=plan, **meta)
+    if target != tuple(items) or any(a is b for a, b in zip(target, items)):
         raise AssertionError("Rundlauf fehlgeschlagen.")
     print("Rundlauf bestanden")
-    changed = plain.replace(b'"schema":1', b'"schema":2', 1)
-    for name, blob, key in (
-        ("Falsche Phrase", encrypted, secrets.token_hex(32).encode()),
-        ("Letztes Byte verändert", encrypted[:-1] + bytes([encrypted[-1] ^ 1]), phrase),
-        ("Abgeschnitten", encrypted[:-12], phrase),
-        ("Abweichendes Manifest", seal(binary, changed, phrase), phrase),
-        ("Größenlimit", bytes(MAX_ARCHIVE + 1025), phrase),
-        ("Arbeitsfaktor", encrypted.replace(b" 18\n", b" 19\n", 1), phrase),
+    changed = pack(plan, tuple(items), meta["backup_id"], meta["utc"]).replace(
+        b'"schema":1', b'"schema":2', 1)
+    other = replace(plan, entries=tuple(replace(e, order="o8") for e in plan.entries))
+    for name, blob, adapter, expected, error_type in (
+        ("Falsche Phrase", encrypted, TrialAge(binary), plan, DecryptionError),
+        ("Letztes Byte verändert", encrypted[:-1] + bytes([encrypted[-1] ^ 1]),
+         age, plan, DecryptionError),
+        ("Abgeschnitten", encrypted[:-12], age, plan, DecryptionError),
+        ("Abweichendes Manifest", age.encrypt(changed), age, plan, ValueError),
+        ("Anderer Auftrag", encrypted, age, other, ValueError),
+        ("Größenlimit", bytes(MAX_ARCHIVE + 1025), age, plan, ValueError),
+        ("Arbeitsfaktor", encrypted.replace(b" 18\n", b" 19\n", 1), age, plan, ValueError),
     ):
         try:
-            restore(binary, blob, key, plan, meta)
+            restore_v1(age=adapter, encrypted=blob, expected=expected, **meta)
         except ValueError as error:
-            if isinstance(error, DecryptionError) != (name in (
-                "Falsche Phrase", "Letztes Byte verändert", "Abgeschnitten"
-            )):
+            if type(error) is not error_type:
                 raise AssertionError("Unerwartete Prüfstufe.") from None
             print(name, "abgelehnt")
         else:
