@@ -1,6 +1,8 @@
 from parsing.import_limits import ImportProblem, decode_import, read_import
 
-from config.config import load_config
+import sys
+
+from config.config import ConfigError, load_config
 from security.analyzer import EVIDENCE_NOTE
 
 from infrastructure.scan_context import create_scan_context, import_scope
@@ -20,7 +22,11 @@ from engines.analysis_engine import run_analysis
 
 def main(*, choose_scope=False):
     # Konfiguration laden
-    config = load_config()
+    try:
+        config = load_config()
+    except ConfigError as error:
+        print(f"Start abgebrochen. {error}", file=sys.stderr)
+        return 2
 
     scan_dir = config["scan_directory"]
     input_file = config["scan_file"]

@@ -12,7 +12,15 @@ Die [lokale verschlüsselte Komplettsicherung](docs/SICHERUNGSKONZEPT.md) ist ge
 
 ## Einrichtung unter Windows
 
-Vorausgesetzt werden Python 3.13 und die Pakete PySide6, requests, matplotlib und reportlab aus [requirements.txt](requirements.txt). Alle Befehle in PowerShell im Projektstamm ausführen. Dort sucht InfraLens nach der Konfiguration.
+Vorausgesetzt werden Python 3.13 und die Pakete PySide6, requests, matplotlib und reportlab aus [requirements.txt](requirements.txt). Die PowerShell-Beispiele gehen vom Projektstamm aus. Aus einem anderen Arbeitsverzeichnis die vollständigen Pfade zum Python-Interpreter und zum Einstiegsskript verwenden.
+
+### Konfiguration beim Start
+
+GUI und CLI lesen ausschließlich `config/settings.json` im Projekt. Die CLI bezieht relative Angaben für `scan_directory` und `report_directory` auf den Projektstamm. Relative Angaben für `scan_file` und `history_directory` gelten innerhalb des jeweiligen Basisordners. Absolute Pfade bleiben maßgeblich. Wer bisher aus einem anderen Ordner gestartet hat, sollte die Zuordnung vor der ersten Verarbeitung prüfen. Dateien werden weder gesucht noch verschoben.
+
+Alle vier Pfade müssen als nicht leere Zeichenketten vorliegen. Für die optionalen Schalter `enable_ai` und `enable_nis2` sind nur `true` und `false` zulässig. Fehlt die Konfiguration oder schlägt die Prüfung fehl, zeigt die GUI einen Fehlerdialog, die CLI schreibt einen Hinweis auf die Standardfehlerausgabe. Beide beenden den Start mit Code 2. Die Datei manuell prüfen, gegebenenfalls aus einer vertrauenswürdigen Kopie wiederherstellen und erneut starten. Die Startprüfung prüft keine Zugriffsrechte der späteren Datenziele.
+
+### Python-Umgebung
 
 Für eine neue Umgebung zuerst prüfen, ob `python --version` Python 3.13 anzeigt. Anschließend einmalig ausführen.
 

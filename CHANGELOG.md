@@ -4,6 +4,7 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- GUI und CLI prüfen beim Start die Konfiguration im Projekt. Bei Fehlern brechen sie mit einem Hinweis und Code 2 ab. Relative CLI-Basisordner hängen nicht mehr vom Startverzeichnis ab.
 - Beim Offline-Import können GUI und CLI ein ausdrücklich bestätigtes Prüfgerät für diesen Lauf ausschließen. Ohne eindeutige Auswahl bleibt der Prüfumfang vollständig.
 - Die Inventarvorschau bietet das lokale Speichern als neue PDF und den Systemdruckdialog an. Vor der Ausgabe werden Analyse, Auswahl und Kundenzuordnung erneut geprüft.
 

@@ -2,14 +2,16 @@
 import sys
 
 from pathlib import Path
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from config.config import ConfigError
 
 from gui.main_window import MainWindow
 
 
 def main():
 
-    app = QApplication(sys.argv)
+    app = QApplication.instance() or QApplication(sys.argv)
 
     app.setApplicationName("InfraLens")
     app.setApplicationVersion("1.0.0-dev")
@@ -29,7 +31,11 @@ def main():
             stylesheet_path.read_text(encoding="utf-8-sig")
         )
 
-    window = MainWindow()
+    try:
+        window = MainWindow()
+    except ConfigError as error:
+        QMessageBox.critical(None, "InfraLens – Start abgebrochen", str(error))
+        return 2
     window.show()
 
     return app.exec()
