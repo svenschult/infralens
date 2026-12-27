@@ -1,0 +1,70 @@
+# InfraLens v1.0.0-rc.1 – Entwurf für die Vorabversion
+
+**Freigabe gesperrt.** Interne Vorbereitung mit synthetischen Daten. Kein realer Scan, kein Pilot mit Echtdaten und kein Produktivbetrieb. Auch eine spätere Vorabversion erteilt dafür keine Erlaubnis.
+
+## Vergleichsstand und Version
+
+- Kandidatenbasis auf GitHub geprüft: `feat/berichtsrueckmeldung`, Commit `d3907a8e18f374a802fbb7cb36ee9afaa4682534`, Git-Baum `0725b01a835a8cf4675e3b3f627d2987704c9c41`.
+- Beim Abgleich lieferten die GitHub-Tagreferenzen und die öffentliche Releases-API für [InfraLens](https://github.com/svenschult/infralens/releases) keine Einträge. Eine letzte veröffentlichte Version ist damit nicht belegbar. Vor einer Vergabe erneut prüfen.
+- [Changelog](../CHANGELOG.md) führt „Unreleased“ und historisch „Version 5.0“. README und `src/gui/main_window.py` zeigen v1.0.0-dev, `src/gui_main.py` setzt 1.0.0-dev. Die Projektleitung muss die Versionsfolge klären und später Anzeige, Paket, Changelog und Tag abgleichen. **v1.0.0-rc.1 bleibt ein Vorschlag.**
+
+### Änderungen seit dem ursprünglichen Prüfstand
+
+Vergleich mit dem Vorfahren `57d7b0dc7f676c788876d4a49dbe28d9cca8c2bb` über `git diff --stat 57d7b0d d3907a8`. Die [LearningJourney](../LEARNINGJOURNEY.md) ordnet Fehler und Regressionstests zu.
+
+- Dateiimporte funktionieren ohne automatische Modellinitialisierung. Startdiagnose und Importgrenzen helfen bei fehlenden Paketen, ungültiger Konfiguration oder fehlerhaften Eingaben.
+- Der vollständige Prüfumfang ist voreingestellt. Ein eindeutig ausgewähltes Prüfgerät lässt sich nach Bestätigung ausschließen. Die Oberfläche trennt Beobachtungen von Hypothesen. Indexregel 1.1 weist Abdeckung und Mehrdeutigkeit aus. NIS2-Anteile beschreiben Zuordnungen, keinen Erfüllungsgrad.
+- Das Inventar bietet A4-Vorschau, PDF und Druckdialog. Für GUI-Berichte nach Dateiimport werden Kunde, Auftrag, Quelle und Ziel geprüft. Jeder neue Versuch erfordert eine erneute Bestätigung. Getrennte Laufordner schützen ältere Ausgaben. Der synchrone Export kann die Oberfläche blockieren.
+- Die Kundenablage erkennt beschädigte Daten und Schreibkonflikte. Manuelle Zuordnung beweist keine Berechtigung. Gleichzeitiger Dateiaustausch bleibt ein Risiko.
+
+## Geplanter Windows-Test
+
+In einem leeren, zugriffsbeschränkten lokalen Ordner mit Python 3.13 aus dem Projektstamm starten. Nur eine geprüfte synthetische `config/settings.json` nach [README](../README.md) mit separaten Testpfaden und `enable_ai: false` verwenden. Die folgenden PowerShell-Befehle beschreiben den Entwicklungsstand. Die Installation kann Netzzugang erfordern.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe src\gui_main.py
+.\.venv\Scripts\python.exe src\main.py
+```
+
+GUI und CLI getrennt mit derselben synthetischen Textdatei testen, ausschließlich Dateiimport wählen. Nmap und Ollama werden dafür nicht benötigt. Für die Tests in einer eigenen Sitzung die Umgebungsvariablen und den unittest-Aufruf der README verwenden.
+
+**Vorliegender Nachweis:** 125/125 synthetische Tests für den geprüften Änderungsstand unabhängig bestätigt. Cloud-Linux, Qt offscreen, simulierte Worker-Startsequenz in GUI-Tests und begrenzte Attrappen für Windows-Laufwerke und Dateioperationen. Die Zugriffskontrolle meldete keine blockierten Zugriffe. Für diesen Entwurf kein neuer Testlauf. Weder native Windows-Ausgabe noch Linux-Exportfreigabe, Druckertreiber oder physischer Ausdruck sind damit geprüft.
+
+## Freigabeentscheidung
+
+Maßstab sind die [Roadmap](ENTWICKLUNGSROADMAP.md) und die [Nachweismatrix](SICHERHEIT_UND_DATENSCHUTZ.md). Teilnachweise schließen kein Gate.
+
+| Gate | Stand | Beleg und ausstehende Abnahme |
+|---|---|---|
+| G0 Korrekturbasis | Teilweise | Regressionen einschließlich Negativfällen bestanden. Testhistorie und geänderte Sollwerte gegen die Basis c08c7f5 prüfen. Für D01–D12 Anwendbarkeit, Verantwortliche und Testumgebung verbindlich festhalten. |
+| G1 Pilotentscheidung | Offen | P0 vollständig abnehmen. Zwei synthetische Kunden mit gleichen Adressen und parallelen Läufen über GUI und CLI offline prüfen. Berichte fachlich und visuell vergleichen. Datenverlust und Vermischung ausschließen, D01–D11 belegen, Grundschutz-Check und Wiederherstellung abschließen. |
+| G2 Desktop | Offen | 06–10 einschließlich Historie und Einstellungen abschließen. Frische Windows-Installation, Start aus fremdem Ordner, Dialoge, Druck, Exportfehler und Rückweg am Paket prüfen. Protokoll mit Commit, Paketversionen, Einschränkungen und erneuter D-Prüfung vorlegen. |
+
+### Einzelnachweise
+
+Testdateien liegen unter `tests/`. „Offen“ bezeichnet einen fehlenden Abnahmenachweis.
+
+| Punkt | Stand | Vorhandener Beleg oder nächster erforderlicher Nachweis |
+|---|---|---|
+| D01 | Offen | Betreiber dokumentiert Zwecke, Rollen, Rechtsgrundlagen, Empfänger und erforderliche Folgenabschätzung. |
+| D02 | Offen | Minimierung, getrennte Auskunft, Berichtigung und zulässige Löschung über alle Ablagen prüfen. |
+| D03 | Offen | Schriftliche Autorisierung mit Umfang, Zeitfenster und Abbruchregeln vor jedem realen Scan erforderlich. Hier keinen Scan durchführen. |
+| D04 | Teilweise | `test_assignment.py`, `test_report_protection.py` und `test_customer_storage.py` prüfen Zuordnung, Export und Konflikte. Durchgängiger Zwei-Kunden-Test aus G1 fehlt. |
+| D05 | Teilweise | `test_inventory_gui.py` prüft lokale Ziele mit Attrappen. Rechte mit zweitem Windows-Konto, Verschlüsselung und Schlüsselverwaltung nachweisen. |
+| D06 | Offen | Fristen, Sperren, Löschung und Sicherungsrotation mit Testuhr prüfen. |
+| D07 | Offen | [Sicherungskonzept](SICHERUNGSKONZEPT.md) ist eine Entscheidungsvorlage. Verfahren freigeben, Verlustgrenze und Wiederanlaufzeit festlegen. Verschlüsselte Komplettsicherung in leeres Ziel zurückspielen, Zuordnung, Vollständigkeit und Rechte prüfen. Falsches Passwort, Manipulation, fehlende Dateien und vollen Datenträger ohne Überschreiben testen. |
+| D08 | Teilweise | `test_offline.py` und Cloud-Prüflauf stützen den Offlinebetrieb. Datenflüsse einschließlich Druckdiensten im Zielsystem separat prüfen. |
+| D09 | Offen | Minimale Ereignisdaten, Zugriffsrechte, Manipulationserkennung, Testmarker und Vorfallverfahren prüfen. |
+| D10 | Offen | `requirements.txt` nennt vier Pakete ohne Versionsbindung. Transitive Pakete, Quellen, Prüfsummen, Risiken und Ablehnung manipulierter Pakete nachweisen. |
+| D11 | Teilweise | `test_evidence.py`, `test_index.py` und `test_host_scope.py` belegen Regeltests. Fachliche und visuelle Abnahme aller Ausgabewege fehlt. |
+| D12 | Teilweise | README und Quelltextsuche nach Laborschaltern ergeben keinen implementierten Labormodus. Abwesenheit am fertigen Paket bestätigen. Keine Umgehung von Schutzpflichten. |
+
+Vor Echtdatenbetrieb sind externe fachkundige Prüfungen zu Datenschutz und Informationssicherheit sowie die dokumentierte Entscheidung des Betreibers erforderlich. Die Orientierung an DSGVO und BSI IT-Grundschutz begründet weder eine Konformitätsaussage noch eine Zertifizierung.
+
+## Spätere Verpackung und Rückweg
+
+1. Nach Freigabe der Versionsfolge den endgültigen Commit festhalten. Aus sauberer Arbeitskopie nur geprüfte Programmdateien, Ressourcen, neutrale Konfigurationsvorlage und Dokumentation anhand einer Positivliste übernehmen. Auch versionierte Inhalte prüfen. Keine lokalen Einstellungen, Kundenbestände, Scans, Berichte, Schlüssel, Protokolle, Git-Metadaten oder virtuelle Umgebung einpacken.
+2. Paket mit festgelegten Abhängigkeiten reproduzieren, Inhaltsliste und SHA-256 protokollieren. Installation und Wiederherstellung auf sauberem Windows-System mit synthetischen Daten prüfen. Bei Änderungen die betroffenen Nachweise erneuern.
+3. Bei Fehlern Test beenden und Kandidaten isolieren. Vorherigen geprüften Teststand aus separat aufbewahrtem Paket oder dokumentiertem Commit in eigener Umgebung starten. Nur verifizierte synthetische Sicherung in getrenntes Ziel übernehmen. Fehlt ein geprüfter Rückweg, bleibt der Betrieb gestoppt.
