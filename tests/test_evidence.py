@@ -1,3 +1,4 @@
+from html import unescape
 import os
 import tempfile
 import unittest
@@ -89,6 +90,56 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn("Hypothese", details)
         self.assertIn("Hostblöcken", window.dashboard_page.summary.text())
 
+    def test_no_active_links_or_images(self) -> None:
+        from reportlab.lib.styles import getSampleStyleSheet
+        from reporting.output_text import md, pdf_text
+
+        value = '<img src="dummy.png"/> <a href="local">A</a> &amp;'
+        with patch("reportlab.platypus.paraparser.ImageReader") as reader:
+            paragraph = Paragraph(pdf_text(value), getSampleStyleSheet()["BodyText"])
+            reader.assert_not_called()
+        self.assertEqual(paragraph.getPlainText(), value)
+        self.assertFalse(any(frag.link for frag in paragraph.frags))
+        for text in (value, "https://example.invalid", "www.example.invalid", "![A](local)",
+                     "1. Liste", "x@y.invalid", "A | B", "~~Text~~", "a_b"):
+            with self.subTest(text=text):
+                self.assertNotEqual(md(text), text)
+                self.assertEqual(unescape(md(text)), text)
+
+    def test_literal_report_text(self) -> None:
+        from engines.report_engine import generate_reports, prepare_report_paths
+
+        result = self.analyze(MULTI_HOST)
+        name = "A&B <b>Text</b> &lt; " + "x" * 600 + " Ende"
+        result["target_info"]["hostname"] = name
+        result["nis2_mapping"] = {"<i>Test</i>": [name]}
+        banner = "![Bild](lokal) **Text** " + chr(96) + "Code" + chr(96) + "\n## Extra"
+        result["analyzed_findings"][0]["version"] = banner
+        paths = prepare_report_paths(self.root, "history")
+        paragraphs = []
+
+        def capture(value, style):
+            paragraph = Paragraph(value, style)
+            paragraphs.append(paragraph.getPlainText())
+            return paragraph
+
+        with (
+            patch("builtins.print"),
+            patch("reporting.security_pdf_report.Paragraph", side_effect=capture),
+            patch("compliance.nis2_pdf_report.Paragraph", side_effect=capture),
+        ):
+            generate_reports(dict(create_normal_report=True, create_nis2_report=True), paths, result, {})
+        md = Path(paths["markdown_output_path"]).read_text(encoding="utf-8")
+        with self.subTest(output="Markdown"):
+            self.assertNotRegex(md, r"<b>|!\[Bild\]|\n## Extra|\*\*Text\*\*")
+            self.assertIn(name, unescape(md))
+            self.assertIn(banner, unescape(md))
+            self.assertIn("## 1. Management Summary", md)
+        with self.subTest(output="PDF"):
+            self.assertGreaterEqual(paragraphs.count(name), 2)
+            self.assertIn("- " + name, paragraphs)
+            self.assertIn("<i>Test</i>", paragraphs)
+
     def test_cli_markdown_and_both_pdfs(self) -> None:
         self.analyze(MIXED)
         config = dict(scan_directory=self.root, scan_file=self.source.name,
@@ -111,5 +162,5 @@ class EvidenceTests(unittest.TestCase):
         for pdf in (security, nis2):
             self.assertIn("Widerspruch", str(pdf.call_args_list))
         self.assertIn("Widerspruch", markdown)
-        self.assertIn("192.0.2.50 [Block 1]", markdown)
+        self.assertIn("192.0.2.50 [Block 1]", unescape(markdown))
         self.assertNotIn("Verbesserungspotenzial", markdown)

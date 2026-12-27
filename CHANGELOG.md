@@ -4,6 +4,8 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- Sicherheits-PDF, NIS2-PDF und Markdown geben Markup in externen Angaben als Text aus. Lange Namen in der NIS2-Zieltabelle werden umbrochen.
+
 - Bei manuellen CLI-Importen mit Kunde verhindert ein Inhaltsvergleich, dass eine nach der Auswahl ausgetauschte Datei unter dem bestätigten Auftrag ausgewertet wird.
 
 - Die CLI bricht ungültige Kundenauswahlen ab. Für zugeordnete Exporte bestätigt die ausführende Person die Quelle und Auftragsreferenz. Alle drei Berichtsarten tragen die Zuordnung und Laufkennung. Bestehende Berichte bleiben unverändert.

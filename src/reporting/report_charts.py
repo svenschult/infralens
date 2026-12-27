@@ -85,7 +85,7 @@ def create_asset_role_chart(asset_inventory):
     axes = figure.subplots()
     axes.bar(labels, values)
     axes.set_title("Vermutete Rollen")
-    axes.set_xticks(axes.get_xticks(), labels, rotation=35, ha="right")
+    axes.set_xticks(axes.get_xticks(), labels, rotation=35, ha="right", parse_math=False, usetex=False)
     return render_chart(figure)
 
 
@@ -118,7 +118,7 @@ def create_os_distribution_chart(asset_inventory):
     axes = figure.subplots()
     axes.bar(labels, values)
     axes.set_title("Betriebssystemhinweise")
-    axes.set_xticks(axes.get_xticks(), labels, rotation=35, ha="right")
+    axes.set_xticks(axes.get_xticks(), labels, rotation=35, ha="right", parse_math=False, usetex=False)
     return render_chart(figure)
 
 

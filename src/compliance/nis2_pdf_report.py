@@ -1,3 +1,4 @@
+from reporting.output_text import pdf_text
 from security.analyzer import EVIDENCE_NOTE
 import os
 from matplotlib.figure import Figure
@@ -36,6 +37,7 @@ def create_risk_chart(nis2_statistics):
     axes.pie(
         sizes,
         labels=labels,
+        textprops={"parse_math": False, "usetex": False},
         autopct="%1.1f%%",
         startangle=90,
         wedgeprops={"width": 0.4}
@@ -70,11 +72,11 @@ def create_nis2_pdf_report(
     story.append(Spacer(1, 12))
 
     if report_label:
-        story.append(Paragraph(report_label, styles["BodyText"]))
+        story.append(Paragraph(pdf_text(report_label), styles["BodyText"]))
     story.append(Paragraph("Executive Summary", styles["Heading2"]))
     story.append(Paragraph(
-        EVIDENCE_NOTE + " Die Zuordnungen dienen der Orientierung. "
-        "Ihre Anteile sind kein Erfüllungsgrad und keine Zertifizierung.",
+        pdf_text(EVIDENCE_NOTE + " Die Zuordnungen dienen der Orientierung. "
+        "Ihre Anteile sind kein Erfüllungsgrad und keine Zertifizierung."),
         styles["BodyText"]
     ))
     story.append(Spacer(1, 16))
@@ -88,7 +90,8 @@ def create_nis2_pdf_report(
         ["MAC/Hersteller", target_info.get("mac", "Unbekannt")]
     ]
 
-    target_table = Table(target_data, colWidths=[120, 350])
+    target_data = [[key, Paragraph(pdf_text(value), styles["BodyText"])] for key, value in target_data]
+    target_table = Table(target_data, colWidths=[120, 350], splitInRow=1)
     target_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
         ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
@@ -109,12 +112,12 @@ def create_nis2_pdf_report(
 
     for category, data in nis2_statistics.items():
         stats_data.append([
-            category,
+            Paragraph(pdf_text(category), styles["BodyText"]),
             str(data["count"]),
             f"{data['percentage']} %"
         ])
 
-    stats_table = Table(stats_data, colWidths=[260, 80, 80])
+    stats_table = Table(stats_data, colWidths=[260, 80, 80], splitInRow=1)
     stats_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
         ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
@@ -127,11 +130,11 @@ def create_nis2_pdf_report(
     story.append(Paragraph("NIS2-orientiertes Mapping aller Hosts im Prüfumfang", styles["Heading2"]))
 
     for category, items in nis2_mapping.items():
-        story.append(Paragraph(category, styles["Heading3"]))
+        story.append(Paragraph(pdf_text(category), styles["Heading3"]))
 
         if items:
             for item in items:
-                story.append(Paragraph(f"- {item}", styles["BodyText"]))
+                story.append(Paragraph(pdf_text(f"- {item}"), styles["BodyText"]))
         else:
             story.append(Paragraph(
                 "- Keine Zuordnung aus den vorliegenden Daten. Die Erfüllung bleibt offen.",
@@ -155,7 +158,7 @@ def create_nis2_pdf_report(
     ]
 
     for recommendation in recommendations:
-        story.append(Paragraph(f"- {recommendation}", styles["BodyText"]))
+        story.append(Paragraph(pdf_text(f"- {recommendation}"), styles["BodyText"]))
 
     story.append(Spacer(1, 16))
 

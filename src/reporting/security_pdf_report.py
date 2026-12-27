@@ -1,3 +1,4 @@
+from reporting.output_text import pdf_text
 from security.analyzer import EVIDENCE_NOTE
 import os
 from datetime import datetime
@@ -83,7 +84,7 @@ def create_security_pdf_report(
     story.append(Paragraph("Infrastructure & Security Analysis Report", styles["Heading2"]))
     story.append(Spacer(1, 20))
     if "report_label" in scan_context:
-        story.append(Paragraph(scan_context["report_label"], normal))
+        story.append(Paragraph(pdf_text(scan_context["report_label"]), normal))
     story.append(Paragraph(f"Erstellt am: {now}", normal))
     story.append(Spacer(1, 10))
     story.append(Paragraph("Vertrauliches Dokument", normal))
@@ -101,13 +102,13 @@ def create_security_pdf_report(
 
     story.append(Paragraph("InfraLens Security Index", styles["Heading2"]))
     score_label = f"{score} / 100" if score is not None else "Nicht bewertbar"
-    story.append(Paragraph(score_label, score_style))
-    story.append(Paragraph(f"Indexklasse: {level}", styles["Heading3"]))
+    story.append(Paragraph(pdf_text(score_label), score_style))
+    story.append(Paragraph(pdf_text(f"Indexklasse: {level}"), styles["Heading3"]))
     story.append(Spacer(1, 12))
     if score is not None:
         story.append(Paragraph(create_score_bar(score), normal))
     story.append(Spacer(1, 16))
-    story.append(Paragraph(summary, normal))
+    story.append(Paragraph(pdf_text(summary), normal))
     story.append(Spacer(1, 20))
 
     story.append(Paragraph(EVIDENCE_NOTE, normal))
@@ -130,28 +131,28 @@ def create_security_pdf_report(
                 f"{action.get('title', 'Keine Maßnahme')}"
             )
 
-            action_block.append(Paragraph(title, styles["Heading3"]))
+            action_block.append(Paragraph(pdf_text(title), styles["Heading3"]))
 
             action_data = [
                 [
                     Paragraph("Gerät", small),
                     Paragraph(
-                        f"{action.get('device', 'Unbekannt')} "
-                        f"({action.get('host_id', action.get('ip', 'Unbekannt'))})",
+                        pdf_text(f"{action.get('device', 'Unbekannt')} "
+                        f"({action.get('host_id', action.get('ip', 'Unbekannt'))})"),
                         small
                     )
                 ],
                 [
                     Paragraph("Status", small),
-                    Paragraph(action.get("status", "Offen"), small)
+                    Paragraph(pdf_text(action.get("status", "Offen")), small)
                 ],
                 [
                     Paragraph("Grund", small),
-                    Paragraph(action.get("reason", "Keine Begründung"), small)
+                    Paragraph(pdf_text(action.get("reason", "Keine Begründung")), small)
                 ]
             ]
 
-            action_table = Table(action_data, colWidths=[140, 330])
+            action_table = Table(action_data, colWidths=[140, 330], splitInRow=1)
             action_table.setStyle(default_table_style())
 
             action_block.append(action_table)
@@ -208,12 +209,12 @@ def create_security_pdf_report(
 
         for deduction in deductions[:8]:
             deduction_data.append([
-                Paragraph(deduction.get("category", "Unbekannt"), small),
-                Paragraph(f"-{deduction.get('points', 0)}", small),
-                Paragraph(deduction.get("reason", "Keine Begründung"), small)
+                Paragraph(pdf_text(deduction.get("category", "Unbekannt")), small),
+                Paragraph(pdf_text(f"-{deduction.get('points', 0)}"), small),
+                Paragraph(pdf_text(deduction.get("reason", "Keine Begründung")), small)
             ])
 
-        deduction_table = Table(deduction_data, colWidths=[110, 60, 300], repeatRows=1)
+        deduction_table = Table(deduction_data, colWidths=[110, 60, 300], repeatRows=1, splitInRow=1)
         deduction_table.setStyle(header_table_style())
         story.append(deduction_table)
     elif score is None:
@@ -241,19 +242,19 @@ def create_security_pdf_report(
     scan_context_data = [
         [
             Paragraph("Prüfgerät / Scan-System", small),
-            Paragraph(scan_context.get("scanner_ip", "Unbekannt"), small)
+            Paragraph(pdf_text(scan_context.get("scanner_ip", "Unbekannt")), small)
         ],
         [
             Paragraph("Rolle", small),
-            Paragraph(scan_context.get("scanner_role", "Unbekannt"), small)
+            Paragraph(pdf_text(scan_context.get("scanner_role", "Unbekannt")), small)
         ],
         [
             Paragraph("Hinweis", small),
-            Paragraph(scan_context.get("note", "Keine Hinweise"), small)
+            Paragraph(pdf_text(scan_context.get("note", "Keine Hinweise")), small)
         ]
     ]
 
-    scan_context_table = Table(scan_context_data, colWidths=[150, 320])
+    scan_context_table = Table(scan_context_data, colWidths=[150, 320], splitInRow=1)
     scan_context_table.setStyle(default_table_style())
 
     story.append(scan_context_table)
@@ -263,13 +264,13 @@ def create_security_pdf_report(
     story.append(Paragraph("6. Einzelhostansicht – erster Host im Prüfumfang", styles["Heading2"]))
 
     target_data = [
-        [Paragraph("Primärer Host", small), Paragraph(target_info.get("host_id", target_info.get("ip", "Unbekannt")), small)],
-        [Paragraph("Hostname", small), Paragraph(target_info.get("hostname", "Unbekannt"), small)],
-        [Paragraph("OS-Hinweis", small), Paragraph(target_info.get("os", "Unbekannt"), small)],
-        [Paragraph("MAC / Hersteller", small), Paragraph(target_info.get("mac", "Unbekannt"), small)]
+        [Paragraph("Primärer Host", small), Paragraph(pdf_text(target_info.get("host_id", target_info.get("ip", "Unbekannt"))), small)],
+        [Paragraph("Hostname", small), Paragraph(pdf_text(target_info.get("hostname", "Unbekannt")), small)],
+        [Paragraph("OS-Hinweis", small), Paragraph(pdf_text(target_info.get("os", "Unbekannt")), small)],
+        [Paragraph("MAC / Hersteller", small), Paragraph(pdf_text(target_info.get("mac", "Unbekannt")), small)]
     ]
 
-    target_table = Table(target_data, colWidths=[130, 330])
+    target_table = Table(target_data, colWidths=[130, 330], splitInRow=1)
     target_table.setStyle(default_table_style())
 
     story.append(target_table)
@@ -289,7 +290,7 @@ def create_security_pdf_report(
         [Paragraph("Nicht bewertet", small), Paragraph(str(risk_count["Nicht bewertet"]), small)]
     ]
 
-    risk_table = Table(risk_data, colWidths=[220, 120])
+    risk_table = Table(risk_data, colWidths=[220, 120], splitInRow=1)
     risk_table.setStyle(header_table_style())
 
     story.append(risk_table)
@@ -315,13 +316,13 @@ def create_security_pdf_report(
             )
 
             action_data.append([
-                Paragraph(action.get("priority", "Unbekannt"), small),
-                Paragraph(device, small),
-                Paragraph(action.get("title", "Keine Maßnahme"), small),
-                Paragraph(action.get("status", "Offen"), small)
+                Paragraph(pdf_text(action.get("priority", "Unbekannt")), small),
+                Paragraph(pdf_text(device), small),
+                Paragraph(pdf_text(action.get("title", "Keine Maßnahme")), small),
+                Paragraph(pdf_text(action.get("status", "Offen")), small)
             ])
 
-        action_table = Table(action_data, colWidths=[60, 120, 260, 50], repeatRows=1)
+        action_table = Table(action_data, colWidths=[60, 120, 260, 50], repeatRows=1, splitInRow=1)
         action_table.setStyle(header_table_style())
         story.append(action_table)
     else:
@@ -342,36 +343,36 @@ def create_security_pdf_report(
                 f"- Heuristische Einstufung: {asset.get('risk', 'Unbekannt')}"
             )
 
-            asset_block.append(Paragraph(title, styles["Heading3"]))
+            asset_block.append(Paragraph(pdf_text(title), styles["Heading3"]))
 
             roles = ", ".join(asset.get("roles", []))
             if not roles:
                 roles = "Unbekannt"
 
             asset_data = [
-                [Paragraph("Hostname", small), Paragraph(asset.get("hostname", "Unbekannt"), small)],
-                [Paragraph("OS-Hinweis", small), Paragraph(asset.get("os", "Unbekannt"), small)],
-                [Paragraph("MAC / Hersteller", small), Paragraph(asset.get("mac", "Unbekannt"), small)],
-                [Paragraph("Vermutete Rollen", small), Paragraph(roles, small)]
+                [Paragraph("Hostname", small), Paragraph(pdf_text(asset.get("hostname", "Unbekannt")), small)],
+                [Paragraph("OS-Hinweis", small), Paragraph(pdf_text(asset.get("os", "Unbekannt")), small)],
+                [Paragraph("MAC / Hersteller", small), Paragraph(pdf_text(asset.get("mac", "Unbekannt")), small)],
+                [Paragraph("Vermutete Rollen", small), Paragraph(pdf_text(roles), small)]
             ]
 
-            asset_table = Table(asset_data, colWidths=[120, 350])
+            asset_table = Table(asset_data, colWidths=[120, 350], splitInRow=1)
             asset_table.setStyle(default_table_style())
 
             asset_block.append(asset_table)
             asset_block.append(Spacer(1, 8))
             for limit in dict.fromkeys(service["evidence_limit"] for service in asset["services"]):
-                asset_block.append(Paragraph(limit, small))
+                asset_block.append(Paragraph(pdf_text(limit), small))
             asset_block.append(Paragraph("Gründe für die Einstufung:", normal))
 
             for reason in asset.get("risk_reasons", []):
-                asset_block.append(Paragraph(f"- {reason}", small))
+                asset_block.append(Paragraph(pdf_text(f"- {reason}"), small))
 
             asset_block.append(Spacer(1, 6))
             asset_block.append(Paragraph("Empfohlene Maßnahmen:", normal))
 
             for recommendation in asset.get("recommendations", []):
-                asset_block.append(Paragraph(f"- {recommendation}", small))
+                asset_block.append(Paragraph(pdf_text(f"- {recommendation}"), small))
 
             asset_block.append(Spacer(1, 12))
 

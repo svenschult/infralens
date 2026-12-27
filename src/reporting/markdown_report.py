@@ -1,3 +1,4 @@
+from reporting.output_text import md
 from security.analyzer import EVIDENCE_NOTE
 from datetime import datetime
 from ai.ai_assistant import generate_ai_explanation
@@ -67,7 +68,7 @@ def create_markdown_report(
 
     content = "# InfraLens Security Assessment Report\n\n"
     if "report_label" in scan_context:
-        content += scan_context["report_label"] + "\n\n"
+        content += md(scan_context["report_label"]) + "\n\n"
     content += f"Erstellt am: {now}\n\n"
 
     content += "---\n\n"
@@ -76,11 +77,11 @@ def create_markdown_report(
     content += "## 1. Management Summary\n\n"
     content += "### InfraLens Security Index\n\n"
     score_label = f"{score} / 100" if score is not None else "Nicht bewertbar"
-    content += f"**{score_label}**\n\n"
-    content += f"**Indexklasse:** {level}\n\n"
+    content += f"**{md(score_label)}**\n\n"
+    content += f"**Indexklasse:** {md(level)}\n\n"
     if score is not None:
         content += f"`{create_score_bar(score)}`\n\n"
-    content += f"{summary}\n\n"
+    content += f"{md(summary)}\n\n"
 
     content += EVIDENCE_NOTE + "\n\n"
 
@@ -89,9 +90,9 @@ def create_markdown_report(
     if deductions:
         for deduction in deductions[:8]:
             content += (
-                f"- {deduction.get('category', 'Unbekannt')}: "
-                f"-{deduction.get('points', 0)} Punkte – "
-                f"{deduction.get('reason', 'Keine Begründung')}\n"
+                f"- {md(deduction.get('category', 'Unbekannt'))}: "
+                f"-{md(deduction.get('points', 0))} Punkte – "
+                f"{md(deduction.get('reason', 'Keine Begründung'))}\n"
             )
     elif score is None:
         content += "- Ohne Bewertung sind keine Abzüge bestimmbar.\n"
@@ -123,9 +124,9 @@ def create_markdown_report(
 
     # Scan-Kontext
     content += "## 3. Scan-Kontext\n\n"
-    content += f"- Prüfgerät / Scan-System: {scan_context.get('scanner_ip', 'Unbekannt')}\n"
-    content += f"- Rolle: {scan_context.get('scanner_role', 'Unbekannt')}\n"
-    content += f"- Hinweis: {scan_context.get('note', 'Keine Hinweise')}\n\n"
+    content += f"- Prüfgerät / Scan-System: {md(scan_context.get('scanner_ip', 'Unbekannt'))}\n"
+    content += f"- Rolle: {md(scan_context.get('scanner_role', 'Unbekannt'))}\n"
+    content += f"- Hinweis: {md(scan_context.get('note', 'Keine Hinweise'))}\n\n"
 
     content += "---\n\n"
 
@@ -138,17 +139,17 @@ def create_markdown_report(
         if asset.get("risk") in ["Critical", "High"]:
             top_items_found = True
 
-            content += f"### {asset['risk']} - {asset.get('host_id', asset['ip'])}\n\n"
-            content += f"- Hostname: {asset['hostname']}\n"
-            content += f"- OS-Hinweis: {asset['os']}\n"
+            content += f"### {md(asset['risk'])} - {md(asset.get('host_id', asset['ip']))}\n\n"
+            content += f"- Hostname: {md(asset['hostname'])}\n"
+            content += f"- OS-Hinweis: {md(asset['os'])}\n"
 
             content += "- Gründe:\n"
             for reason in asset["risk_reasons"]:
-                content += f"  - {reason}\n"
+                content += f"  - {md(reason)}\n"
 
             content += "- Empfohlene Maßnahmen:\n"
             for recommendation in asset["recommendations"]:
-                content += f"  - {recommendation}\n"
+                content += f"  - {md(recommendation)}\n"
 
             content += "\n"
 
@@ -164,10 +165,10 @@ def create_markdown_report(
 
     if action_plan:
         for index, action in enumerate(action_plan, start=1):
-            content += f"### {index}. {action['priority']} - {action['title']}\n\n"
-            content += f"- Gerät: {action['hostname']} ({action.get('host_id', action['ip'])})\n"
-            content += f"- Grund: {action['reason']}\n"
-            content += f"- Status: {action['status']}\n\n"
+            content += f"### {index}. {md(action['priority'])} - {md(action['title'])}\n\n"
+            content += f"- Gerät: {md(action['hostname'])} ({md(action.get('host_id', action['ip']))})\n"
+            content += f"- Grund: {md(action['reason'])}\n"
+            content += f"- Status: {md(action['status'])}\n\n"
     else:
         content += "Keine priorisierten Maßnahmen erkannt.\n\n"
 
@@ -178,36 +179,36 @@ def create_markdown_report(
 
     if asset_inventory:
         for asset in asset_inventory:
-            content += f"### {asset.get('host_id', asset['ip'])}\n\n"
-            content += f"- Hostname: {asset['hostname']}\n"
-            content += f"- OS-Hinweis: {asset['os']}\n"
-            content += f"- MAC/Hersteller: {asset['mac']}\n"
-            content += f"- Heuristische Einstufung: {asset['risk']}\n"
+            content += f"### {md(asset.get('host_id', asset['ip']))}\n\n"
+            content += f"- Hostname: {md(asset['hostname'])}\n"
+            content += f"- OS-Hinweis: {md(asset['os'])}\n"
+            content += f"- MAC/Hersteller: {md(asset['mac'])}\n"
+            content += f"- Heuristische Einstufung: {md(asset['risk'])}\n"
 
             content += "- Vermutete Rollen:\n"
             for role in asset["roles"]:
-                content += f"  - {role}\n"
+                content += f"  - {md(role)}\n"
 
             content += "- Risikogründe:\n"
             for reason in asset["risk_reasons"]:
-                content += f"  - {reason}\n"
+                content += f"  - {md(reason)}\n"
 
             content += "- Dienste:\n"
 
             if asset["services"]:
                 for service in asset["services"]:
                     content += (
-                        f"  - {service['port']} / "
-                        f"{service['service']} / "
-                        f"{service['state']} / "
-                        f"{service['version']}\n"
+                        f"  - {md(service['port'])} / "
+                        f"{md(service['service'])} / "
+                        f"{md(service['state'])} / "
+                        f"{md(service['version'])}\n"
                     )
             else:
                 content += "  - Keine offenen Dienste dokumentiert\n"
 
             content += "- Maßnahmen:\n"
             for recommendation in asset["recommendations"]:
-                content += f"  - {recommendation}\n"
+                content += f"  - {md(recommendation)}\n"
 
             content += "\n"
     else:
@@ -217,16 +218,16 @@ def create_markdown_report(
 
     # Infrastructure Overview
     content += "## 7. Einzelhostansicht – erster Host im Prüfumfang\n\n"
-    content += f"- Primäres Ziel / erster Host: {target_info.get('host_id', target_info['ip'])}\n"
-    content += f"- Hostname: {target_info['hostname']}\n"
-    content += f"- OS-Hinweis: {target_info['os']}\n"
-    content += f"- MAC/Hersteller: {target_info['mac']}\n\n"
+    content += f"- Primäres Ziel / erster Host: {md(target_info.get('host_id', target_info['ip']))}\n"
+    content += f"- Hostname: {md(target_info['hostname'])}\n"
+    content += f"- OS-Hinweis: {md(target_info['os'])}\n"
+    content += f"- MAC/Hersteller: {md(target_info['mac'])}\n\n"
 
     content += "### Möglicher Netzkontext\n\n"
 
     if network_analysis:
         for item in network_analysis:
-            content += f"- {item}\n"
+            content += f"- {md(item)}\n"
     else:
         content += "- Keine Netzwerk-Analyse verfügbar\n"
 
@@ -234,7 +235,7 @@ def create_markdown_report(
 
     if topology_notes:
         for note in topology_notes:
-            content += f"- {note}\n"
+            content += f"- {md(note)}\n"
     else:
         content += "- Keine Topologie-Hinweise verfügbar\n"
 
@@ -244,16 +245,16 @@ def create_markdown_report(
     content += "## 8. Dienstbeobachtungen und Hypothesen\n\n"
 
     for finding in findings:
-        content += f"### Beobachtung: Port {finding['port']} - {finding['service']}\n\n"
-        content += f"- Host: {finding.get('host_id', finding.get('host_ip', 'Unbekannt'))}\n"
-        content += f"- Status: {finding['state']}\n"
-        content += f"- Banner: {finding['version']}\n"
-        content += f"- Heuristische Einstufung: {finding['risk']}\n"
-        content += f"- Priorität: {finding['priority']}\n"
-        content += f"- Empfehlung: {finding['recommendation']}\n"
-        content += f"- Nachweisgrenze: {finding['evidence_limit']}\n"
+        content += f"### Beobachtung: Port {md(finding['port'])} - {md(finding['service'])}\n\n"
+        content += f"- Host: {md(finding.get('host_id', finding.get('host_ip', 'Unbekannt')))}\n"
+        content += f"- Status: {md(finding['state'])}\n"
+        content += f"- Banner: {md(finding['version'])}\n"
+        content += f"- Heuristische Einstufung: {md(finding['risk'])}\n"
+        content += f"- Priorität: {md(finding['priority'])}\n"
+        content += f"- Empfehlung: {md(finding['recommendation'])}\n"
+        content += f"- Nachweisgrenze: {md(finding['evidence_limit'])}\n"
         if enable_ai is True:
-            content += f"- KI-Erklärung (ungeprüfter Entwurf): {generate_ai_explanation(finding)}\n"
+            content += f"- KI-Erklärung (ungeprüfter Entwurf): {md(generate_ai_explanation(finding))}\n"
 
         content += "\n"
 
@@ -264,9 +265,9 @@ def create_markdown_report(
         content += "Keine dienstspezifische Empfehlung ableitbar.\n\n"
     for item in attack_paths:
         host = item.get("host_id", item.get("host_ip", "Unbekannt"))
-        content += f"### Host {host} – {item['service']}\n\n"
+        content += f"### Host {md(host)} – {md(item['service'])}\n\n"
         for defense in item["defense"]:
-            content += f"- {defense}\n"
+            content += f"- {md(defense)}\n"
         content += "\n"
 
     content += "Vor Änderungen den tatsächlichen Dienst und die Konfiguration prüfen.\n\n"

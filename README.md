@@ -55,6 +55,8 @@ Die CLI bricht bei ungültiger Auswahl, fehlender oder doppelter Kunden-ID sowie
 
 Beim manuellen CLI-Import mit ausgewähltem Kunden hält InfraLens den Dateiinhalt ab der ersten Lektüre nach der Auswahl im Arbeitsspeicher. Nach der Bestätigung vergleicht es die Datei byteweise mit dieser Kopie. Bei Abweichung oder Lesefehler endet der Vorgang ohne Export. Die Analyse verwendet ausschließlich die geprüfte Kopie. Spätere Änderungen am selben Pfad bleiben damit ohne Einfluss auf diesen Bericht. Große Dateien benötigen entsprechend mehr Arbeitsspeicher.
 
+Die Berichte behandeln externe Angaben wie Hostnamen und Banner als Text. Im Markdown-Quelltext erscheinen einzelne Sonderzeichen als numerische Zeichenreferenzen. PDF-Tabellen können lange Werte umbrechen. Die Darstellung von Leerraum und ungewöhnlichen Schriftzeichen hängt vom Anzeigeprogramm und der Schriftart ab. Manche Programme erkennen sichtbare Adressen selbstständig als Links.
+
 Im konfigurierten `history_directory` unter `report_directory` erhält jeder CLI-Export einen eigenen Ordner mit dem Namen `run_<Zeitstempel>_<Kunden-ID oder ohne>_<Laufkennung>`. Je nach Auswahl enthält er `report.md` und `security_report.pdf`, nur `nis2_report.pdf` oder alle drei Dateien. Ältere Berichte bleiben an ihrem bisherigen Ort.
 
 Unter Windows erstellt InfraLens die Auswahl in einem temporären Unterordner und benennt ihn nach der Prüfung in einem Schritt um. Ein belegter Zielname bricht den Export ab. Das Laufwerk muss das Umbenennen von Verzeichnissen erlauben. Nach einem Stromausfall oder erzwungenen Prozessende können Arbeitsordner mit dem Präfix `.infralens-` zurückbleiben. Sie gelten als unvollständig und dürfen nicht weitergegeben werden.
