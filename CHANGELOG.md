@@ -4,6 +4,8 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- Eigenständige A4-Inventarliste mit optionalen Diensten und lokaler PDF-Vorschau ergänzt. Die Anbindung an die Geräteansicht steht aus.
+
 - Die Kundenverwaltung meldet unlesbare oder mehrdeutige Datensätze und erkennt konkurrierende Änderungen vor dem Ersetzen der lokalen Datei. Das bloße Laden legt keine Datei mehr an.
 
 - GUI und CLI lehnen fehlerhaft kodierte und übergroße Importdateien sowie ungültige Portnummern ab. Erkannte Einschränkungen der Portauswertung erscheinen auch in den Berichten.

@@ -37,6 +37,12 @@ Das Ziel für einen neuen Scan bleibt beim Start leer. Nur für einen aktiven Sc
 
 Die Menüpunkte Security, Compliance, Berichte, Historie und Einstellungen sind Platzhalter. Die nächsten Schritte umfassen die Detailansicht für Befunde und den Export aus der Oberfläche.
 
+### Inventarliste im Entwicklungsstand
+
+Die separate Komponente `reporting.inventory_pdf.render_inventory_pdf` erzeugt aus einer übergebenen Auswahl eine A4-PDF im Arbeitsspeicher. Die Druckvorschau `gui.inventory_preview.InventoryPreview` zeigt genau diese PDF. Sie enthält Gerät, IP beziehungsweise Hostblock, Betriebssystemhinweis und vermutete Rolle. Port und Dienst sind optional. Versionsbanner, Notizen und die Sicherheitsbewertung gehören nicht zur Liste.
+
+Der Aufrufer muss den Auftrag für die gesamte Auswahl bestätigen oder ausdrücklich „Ohne Auftraggeber“ wählen. Die Komponente prüft keine Herkunft oder Berechtigung. Ohne Auswahl entsteht keine PDF. Die Anbindung an das Geräteinventar, ein Speicherdialog und ein Systemdruckdialog stehen noch aus.
+
 ## Berichte über die Kommandozeile erstellen
 
 In `config/settings.json` bestimmen `scan_directory` und `scan_file` die Eingabedatei. Vor dem Start prüfen, ob diese Datei zum gewünschten Auftrag gehört. Für den Offlinebetrieb `enable_ai` auf `false` setzen.
