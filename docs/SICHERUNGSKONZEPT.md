@@ -1,6 +1,6 @@
 # P0-05a – Lokale Komplettsicherung und Wiederherstellung
 
-**Entscheidungsvorlage auf Basis von b83a58c.** Die Funktion ist geplant. Sven hat age, das Zuordnungsregister und verwaltete Importkopien ausschließlich für isolierte Prototypen mit synthetischen Daten freigegeben. Die produktive Umsetzung und Bibliothekswahl bleiben offen. Eine Freigabe für Echtdaten steht aus. Ziel ist eine manuell erzeugte, lokal prüfbare Datei für alle Kunden. Eine Einzelkundenauswahl folgt frühestens nach erfolgreicher Gesamtrücksicherung.
+**Entscheidungsvorlage auf Basis von b83a58c.** Die Funktion ist geplant. Sven hat age, das Zuordnungsregister und verwaltete Importkopien ausschließlich für isolierte Prototypen mit synthetischen Daten freigegeben. Die Anbindung an bestehende Modelle im separaten Teststand ist mit fiktiven Daten freigegeben. Die produktive Umsetzung und Bibliothekswahl bleiben offen. Eine Freigabe für Echtdaten steht aus. Ziel ist eine manuell erzeugte, lokal prüfbare Datei für alle Kunden. Eine Einzelkundenauswahl folgt frühestens nach erfolgreicher Gesamtrücksicherung.
 
 ## 1. Welche Daten gehören zusammen?
 
@@ -27,6 +27,16 @@ Der [Prototyp](../prototypes/import_register.py) verarbeitet ausschließlich syn
 - Ein Auftrag gehört innerhalb eines Kunden genau einem Projekt. Jeder Lauf bindet genau eine Importrevision. Pro Lauf gibt es eine Importkopie und je nach Sollbestand Markdown mit Sicherheits-PDF, NIS2-PDF, beide Kombinationen oder keine Ausgabe. Objektkennungen sind im Bestand eindeutig.
 - Version, Generation, Beziehungen und Objektmenge müssen übereinstimmen. Länge und SHA-256 beziehen sich auf die unveränderlichen Bytes. Erst nach vollständigem Lesen erhält der Aufrufer alle Kopien in Sollreihenfolge. Ein Lesefehler liefert keinen Teilbestand.
 - Der Test setzt die Richtigkeit des Sollbestands voraus. Er authentifiziert ihn nicht und erkennt keine bereits darin fehlenden Daten. Kundenstamm, Notizen, echte Dateien, konkurrierende Änderungen, dauerhafte Speicherung, Verschlüsselung und Rücksicherung bleiben außerhalb des Versuchs.
+
+### Teststand · Zuordnung über die Anwendungsmodelle
+
+Der [Adapter](../prototypes/register_adapter.py) stellt den expliziten Aufruf `collect_v1(expected=..., customers=..., bindings=..., runs=...)` bereit. Im Projektstamm unter Linux mit `PYTHONPATH=src python -B -m unittest tests.test_register_adapter` prüfen.
+
+1. Der Aufrufer übergibt ein unabhängig bestätigtes Sollregister, genau die betroffenen synthetischen Kundensätze und die bestätigten Bindungen. Eine Bindung verbindet Firma und Projektbezeichnung mit logischer Projekt-ID, Auftrags-ID und der unveränderten `ReportAssignment`. Das aktuelle Kundenmodell bildet hier ein Projekt je Kunde ab. Mehrere Aufträge dieses Projekts sind möglich.
+2. Der Adapter prüft die Kunden über `verify_customer` mit explizit übergebener Liste. Je Lauf müssen Generation, Laufkennung, Projekt-ID, Auftrag, Quellrevision und die von `report_label` erwartete Kennzeichnung übereinstimmen. Die Testdaten liefern Import- und Berichtskopien als unveränderliche Bytes.
+3. Erst nach Ende der Lieferung und vollständigem Registerabgleich gibt die Schnittstelle alle Kopien in Sollreihenfolge zurück. Der Test prüft die Weitergabe an das unverschlüsselte Archivprofil im Speicher. Bei einem Lesefehler wird die Ausnahme weitergegeben und kein Teilergebnis geliefert.
+
+Die Bindungen sind eine Vertrauensvoraussetzung. Die Schnittstelle ermittelt weder die Herkunft der Bytes noch die Richtigkeit eines bereits falsch bestätigten Sollstands. Sie prüft die übergebene Kennzeichnung und die Byteintegrität, liest aber keine Beschriftung aus PDF-Inhalten aus. Es gibt keine automatische Datenquelle, Speicherung, Migration oder Einbindung in die normalen GUI- und CLI-Abläufe.
 
 ## 2. Formatentscheidung und Schlüssel
 

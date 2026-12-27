@@ -53,6 +53,14 @@ Separat lief der [Linux-Test mit age v1.4.0](SICHERUNGSKONZEPT.md) über den eig
 
 Kein produktiver Aufrufer und keine Wiederherstellung auf Datenträger. D07, G1 und G2 bleiben offen.
 
+### D04 und D07 · Registeranbindung im Teststand auf Basis 4719ee2
+
+Acht neue [Adaptertests](../tests/test_register_adapter.py) bestanden einzeln und im vollständigen Lauf mit 150/150 synthetischen Tests unter Cloud-Linux. Keine übersprungenen Tests oder blockierten Zugriffsversuche. Die bestehenden GUI-Tests liefen mit Qt offscreen, simuliertem Worker-Start und eng begrenzten Windows-Dateiattrappen.
+
+Geprüft wurden zwei gleichnamige Kunden mit identischen Projektbezeichnungen und Auftragsreferenzen, zwei Aufträge eines Kunden, vertauschte und fehlende Zuordnungen, doppelte Einträge, veränderte Importbytes sowie ein Lesefehler nach dem letzten Lauf. Der Einstieg war der explizite Adapteraufruf mit fiktiven Daten und anschließendem Archivvergleich im Speicher. Diese Negativtests dienen der Vorsorge. Ein Anwendungsfehler wurde nicht reproduziert.
+
+Kein neuer age-Prozesslauf, keine praktische Labor- oder Windows-Abnahme und keine Rücksicherung auf Datenträger. Die normale Anwendung ruft den Adapter nicht auf. D04 bleibt teilweise erfüllt, D07, G1 und G2 bleiben offen.
+
 ## Freigabeentscheidung
 
 Maßstab sind die [Roadmap](ENTWICKLUNGSROADMAP.md) und die [Nachweismatrix](SICHERHEIT_UND_DATENSCHUTZ.md). Teilnachweise schließen kein Gate.
