@@ -469,3 +469,56 @@ class InventoryGuiTests(unittest.TestCase):
         self.assertNotIn("SYNTHETIC", self.warning.call_args.args[2])
         self.info.assert_not_called()
         self.assertEqual(list(self.source.parent.iterdir()), [self.source])
+
+    def test_report_nested_start(self):
+        from gui.pages.reports import NORMAL
+
+        click = self.report_import()
+        self.kind.return_value = (NORMAL, True)
+        page = self.window.report_page
+
+        def nested(*args):
+            event = Mock()
+            self.window.closeEvent(event)
+            event.ignore.assert_called_once()
+            self.assertFalse(page.button.isEnabled())
+            self.confirm.side_effect = None
+            page.export()
+            return True
+
+        self.confirm.side_effect = nested
+        with patch("engines.report_engine.generate_reports") as export:
+            click()
+            self.assertEqual(export.call_count, 1)
+            self.confirm.assert_called_once()
+            self.assertIn("gespeichert", page.status.text())
+        self.window.clear_analysis()
+        self.assertFalse(page.status.text())
+
+    def test_report_retry_requires_fresh_confirmation(self):
+        from gui.pages.reports import NORMAL
+
+        click = self.report_import()
+        self.kind.return_value = (NORMAL, True)
+        page = self.window.report_page
+        with patch("engines.report_engine.generate_reports", side_effect=[OSError(), None]) as export:
+            click()
+            self.assertIn("fehlgeschlagen", page.status.text())
+            self.assertTrue(page.button.isEnabled())
+            self.confirm.return_value = False
+            click()
+            self.assertIn("abgebrochen", page.status.text())
+            export.assert_called_once()
+            self.confirm.return_value = True
+            self.reference.return_value = ("TEST-8", True)
+            click()
+            self.assertIn("TEST-8", self.confirm.call_args.args[1])
+            self.assertEqual(export.call_count, 2)
+            self.assertIn("gespeichert", page.status.text())
+            for dialog in (self.kind, self.reference, self.target, self.confirm):
+                self.assertEqual(dialog.call_count, 3)
+            self.source.write_bytes(b"changed")
+            click()
+            self.assertEqual(self.confirm.call_count, 4)
+            self.assertEqual(export.call_count, 2)
+            self.assertIn("fehlgeschlagen", page.status.text())

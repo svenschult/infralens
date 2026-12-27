@@ -57,15 +57,37 @@ class ReportPage(QWidget):
         self.button = QPushButton("Berichte lokal exportieren …")
         self.button.clicked.connect(self.export)
         layout.addWidget(self.button)
+        self.exporting = False
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
         layout.addStretch()
 
     def export(self):
+        if self.exporting:
+            return
+        self.exporting = True
+        self.button.setEnabled(False)
+        self.status.setText("Auswahl und Zuordnung prüfen …")
+        try:
+            self._export()
+        finally:
+            self.exporting = False
+            self.button.setEnabled(True)
+
+    def _failure(self, reason):
+        self.status.setText("Export fehlgeschlagen. Vor einem neuen Versuch Ziel prüfen "
+                            "und Berichte erneut auswählen.")
+        QMessageBox.warning(self, "Berichte", reason)
+
+    def _export(self):
         window = self.host
         analysis = window.current_analysis
         source = window.current_scan_path
         customer = deepcopy(window.analysis_customer)
         digest = window.import_digest
         if not (analysis and source and customer and digest) or window.is_busy():
+            self.status.setText("Export nicht gestartet. Kunde und abgeschlossener Dateiimport erforderlich.")
             QMessageBox.information(self, "Berichte", "Kunden auswählen und Datei importieren.")
             return
 
@@ -86,17 +108,20 @@ class ReportPage(QWidget):
             options = [NORMAL, NIS2, BOTH] if nis2_enabled() else [NORMAL]
             kind, ok = QInputDialog.getItem(self, "Berichte", "Ausgabe", options, 0, False)
             if not ok or kind not in options:
+                self.status.setText("Export abgebrochen.")
                 return
             reference, ok = QInputDialog.getText(
                 self, "Auftrag", "Auftragsreferenz (1–32 Zeichen, A–Z, a–z, 0–9, Bindestrich)"
             )
             if not ok:
+                self.status.setText("Export abgebrochen.")
                 return
             assignment = ReportAssignment(customer["id"], reference.strip())
             target = QFileDialog.getExistingDirectory(
                 self, "Lokalen Zielordner wählen", "", QFileDialog.ShowDirsOnly | QFileDialog.DontResolveSymlinks
             )
             if not target:
+                self.status.setText("Export abgebrochen.")
                 return
             folder = Path(target)
             local_folder(folder)
@@ -108,6 +133,7 @@ class ReportPage(QWidget):
                 f"Ziel: neuer Laufordner in {folder}\n\n"
                 "Zuordnung und Ziel geprüft? Jetzt ohne Modellerklärungen exportieren?"
             )):
+                self.status.setText("Export abgebrochen.")
                 return
 
             from engines.report_engine import generate_reports, prepare_report_paths
@@ -126,13 +152,16 @@ class ReportPage(QWidget):
             validate()
             if selection["create_nis2_report"] and not nis2_enabled():
                 raise ValueError
+            self.status.setText("Berichte werden erstellt. Bitte warten …")
+            self.status.repaint()
             generate_reports(selection, paths, dict(analysis, scan_context=context), context,
                              enable_ai=False, print_paths=False)
         except ImportError:
-            QMessageBox.warning(self, "Berichte", "Exportkomponenten fehlen. Bitte requirements.txt prüfen.")
+            self._failure("Exportkomponenten fehlen. Bitte requirements.txt prüfen.")
         except ValueError:
-            QMessageBox.warning(self, "Berichte", "Quelle, Auftrag oder lokales Windows-Ziel ungültig oder geändert.")
+            self._failure("Quelle, Auftrag oder lokales Windows-Ziel ungültig oder geändert.")
         except Exception:
-            QMessageBox.warning(self, "Berichte", "Export nicht bestätigt. Ziel und freien Speicher prüfen.")
+            self._failure("Speicherung nicht bestätigt. Ziel und freien Speicher prüfen.")
         else:
+            self.status.setText("Berichte gespeichert.")
             QMessageBox.information(self, "Berichte", "Berichte gespeichert im Lauf " + paths["run_id"])

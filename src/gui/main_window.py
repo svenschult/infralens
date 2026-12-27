@@ -400,6 +400,7 @@ class MainWindow(QMainWindow):
         self.current_analysis = None
         self.analysis_customer = None
 
+        self.report_page.status.clear()
         self.dashboard_page.clear_analysis()
         self.asset_page.set_analysis(None)
         self.security_page.set_analysis(None)
@@ -611,6 +612,9 @@ class MainWindow(QMainWindow):
     # ==========================================
 
     def closeEvent(self, event):
+        if self.report_page.exporting:
+            event.ignore()
+            return
 
         if self.is_busy():
 

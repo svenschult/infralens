@@ -69,6 +69,8 @@ Historie und Einstellungen sind Platzhalter.
 
 Vor der Ausgabe prüft InfraLens die Kundenzuordnung, die Analyse, den Quellinhalt und das Ziel erneut. Bei Änderungen die Zuordnung prüfen und die Datei erneut importieren. Die Prüfung belegt weder Herkunft noch Berechtigung und verhindert keinen gleichzeitigen Austausch beim Lesen oder Schreiben. Nur geschützte, nicht synchronisierte Ordner verwenden. Ohne Kunden oder nach aktivem Scan steht dieser GUI-Export nicht zur Verfügung.
 
+Die Seite **Berichte** zeigt an, ob die Auswahl abgebrochen wurde, der Export fehlgeschlagen ist oder die Berichte gespeichert wurden. Bei einem Fehler zuerst den Zielordner prüfen. Für einen neuen Versuch **Berichte lokal exportieren …** erneut anklicken, Berichtsart, Auftrag und Ziel neu wählen und bestätigen. Es gibt keine automatische Wiederholung. Während der Erstellung kann die Oberfläche vorübergehend nicht reagieren. Ein Abbruch ist nur vor der Erstellung möglich.
+
 ### Inventarliste ansehen
 
 1. Unter **Asset Inventory** bei Bedarf die Suche eingrenzen und **Inventarliste – Vorschau** öffnen.

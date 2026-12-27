@@ -4,6 +4,8 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- Die Berichtsseite zeigt das Ergebnis des letzten Versuchs an und verhindert einen zweiten Exportaufruf während der Auswahl und Erstellung.
+
 - Bei ausdrücklich aktivierter NIS2-Option zeigt Compliance die Verteilung der Zuordnungen und die zugehörigen Hinweise aus dem Dateiimport.
 - Unter Security lassen sich Prüfhinweise und Empfehlungen zu offenen Diensten aus dem aktuellen Dateiimport lesen.
 - Nach einem Dateiimport mit Auftraggeber lassen sich Sicherheitsbericht und optionale NIS2-Orientierung in der Oberfläche manuell für einen bestätigten Auftrag speichern.

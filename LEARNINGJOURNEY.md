@@ -715,3 +715,11 @@ Die folgenden Fälle dokumentieren neue Funktionen und bewusst ausgelöste Fehle
 - **Plattformgrenzen nennen.** Die [Roadmap](docs/ENTWICKLUNGSROADMAP.md) dokumentiert für diesen DEV-Stand 123 bestandene synthetische Cloud-Tests mit simulierten Windows-Dateioperationen. Die Ansichtstests liefen mit Qt ohne Anzeige und simuliertem Worker-Start. Die Zahl ist ein übernommener Prüfnachweis. Dieses Dokumentationsaudit hat die Suite nicht erneut ausgeführt. Native Windows-Abnahme, Linux-Exportfreigabe und physischer Druck sind damit nicht belegt.
 
 **Für jede weitere reproduzierte Fehlerbehebung** halten wir hier Fehlerbild, minimale synthetische Reproduktion, belegte oder unbekannte Ursache, Korrektur, Testergebnis und offene Grenzen fest. Bei Änderungen am Nutzerverhalten ergänzen wir auch das Changelog. Einen bereits erfassten Fall aktualisieren wir am bestehenden Eintrag.
+
+### DEV · Verschachtelter Aufruf beim Berichtsexport
+
+In `tests/test_inventory_gui.py` ruft `test_report_nested_start` während der simulierten Bestätigung einmal gezielt die Exportmethode erneut auf. Die Engine-Attrappe wurde vor der Korrektur zweimal aufgerufen. Ein gewöhnlicher Doppelklick unter Windows wurde damit nicht nachgewiesen.
+
+Die Prüfung auf laufende Analysen erfasste den eigenen Exportdialog nicht. Die Berichtsseite sperrt jetzt den Einstieg bis zum Ende des Versuchs und gibt ihn auch bei Fehlern wieder frei. Im Test erreicht nur ein Aufruf die Engine.
+
+Als Vorsorge prüft `test_report_retry_requires_fresh_confirmation` die manuelle Neuauswahl nach einem simulierten Schreibfehler, Abbruch, erneute Bestätigung und die Ablehnung geänderter Quellbytes. Eine automatische Wiederholung war kein beobachteter Fehler.
