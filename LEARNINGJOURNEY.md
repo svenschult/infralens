@@ -723,3 +723,7 @@ In `tests/test_inventory_gui.py` ruft `test_report_nested_start` während der si
 Die Prüfung auf laufende Analysen erfasste den eigenen Exportdialog nicht. Die Berichtsseite sperrt jetzt den Einstieg bis zum Ende des Versuchs und gibt ihn auch bei Fehlern wieder frei. Im Test erreicht nur ein Aufruf die Engine.
 
 Als Vorsorge prüft `test_report_retry_requires_fresh_confirmation` die manuelle Neuauswahl nach einem simulierten Schreibfehler, Abbruch, erneute Bestätigung und die Ablehnung geänderter Quellbytes. Eine automatische Wiederholung war kein beobachteter Fehler.
+
+### DEV · Cloud-Testumgebung vor der Abnahme prüfen
+
+Beim ersten Prüflauf zur Kundenzuordnung fehlten PySide6 und requests. Die 15 Qt-Importfehler waren umgebungsbedingt. Da auch `ensurepip` fehlte, richtete die Projektleitung mit `uv` eine isolierte Python-3.13-Umgebung mit den vier bestehenden Anforderungen aus `requirements.txt` ein. Anschließend bestanden alle 127 Tests ohne Änderung am Produkt. Vor dem nächsten Lauf zuerst Interpreter und Paketimporte prüfen.

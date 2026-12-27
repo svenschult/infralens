@@ -522,3 +522,33 @@ class InventoryGuiTests(unittest.TestCase):
             self.assertEqual(self.confirm.call_count, 4)
             self.assertEqual(export.call_count, 2)
             self.assertIn("fehlgeschlagen", page.status.text())
+
+    def test_same_address_alternating_gui(self):
+        from gui.pages.reports import NORMAL, NIS2, BOTH
+        from tests.test_customer_runs import CASES, check_run, write_source
+
+        click = self.report_import()
+        self.store.return_value = [case[0] for case in CASES]
+        self.window.config["enable_ai"] = False
+        seen = {}
+        for kind, option in (("1", NORMAL), ("2", NIS2), ("3", BOTH)):
+            for i, case in enumerate(CASES):
+                customer, ref, marker, _, score = case
+                self.window.set_active_customer(customer)
+                self.assertFalse(self.page.assets)
+                write_source(self.source, case)
+                self.window.scanner_page.import_button.click()
+                asset, = self.page.assets
+                self.assertEqual((asset["ip"], asset["hostname"]), ("192.0.2.10", marker))
+                result = self.window.current_analysis
+                self.assertEqual(result["management_intelligence"]["score"], score)
+                self.assertEqual(self.window.analysis_customer, customer)
+                self.kind.return_value = (option, True)
+                self.reference.return_value = (ref, True)
+                click()
+                prompt = self.confirm.call_args.args[1]
+                for value in (customer["id"], customer["project"], ref, str(self.source)):
+                    self.assertIn(value, prompt)
+                check_run(self, self.source.parent, seen, case, CASES[1-i], kind)
+        self.assertEqual(len(seen), 6)
+        self.warning.assert_not_called()

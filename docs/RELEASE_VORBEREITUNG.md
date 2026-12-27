@@ -30,7 +30,14 @@ python -m venv .venv
 
 GUI und CLI getrennt mit derselben synthetischen Textdatei testen, ausschließlich Dateiimport wählen. Nmap und Ollama werden dafür nicht benötigt. Für die Tests in einer eigenen Sitzung die Umgebungsvariablen und den unittest-Aufruf der README verwenden.
 
-**Vorliegender Nachweis:** 125/125 synthetische Tests für den geprüften Änderungsstand unabhängig bestätigt. Cloud-Linux, Qt offscreen, simulierte Worker-Startsequenz in GUI-Tests und begrenzte Attrappen für Windows-Laufwerke und Dateioperationen. Die Zugriffskontrolle meldete keine blockierten Zugriffe. Für diesen Entwurf kein neuer Testlauf. Weder native Windows-Ausgabe noch Linux-Exportfreigabe, Druckertreiber oder physischer Ausdruck sind damit geprüft.
+**Vorliegender Nachweis:** 125/125 synthetische Tests für den geprüften Änderungsstand unabhängig bestätigt. Cloud-Linux, Qt offscreen, simulierte Worker-Startsequenz in GUI-Tests und begrenzte Attrappen für Windows-Laufwerke und Dateioperationen. Die Zugriffskontrolle meldete keine blockierten Zugriffe. Dieser frühere Lauf umfasst die beiden nachfolgenden Abnahmetests noch nicht. Weder native Windows-Ausgabe noch Linux-Exportfreigabe, Druckertreiber oder physischer Ausdruck sind damit geprüft.
+
+### Ergänzende Teilprüfung G1, D04 und D11 auf Basis a7e9a60
+
+- **CLI bestanden.** `tests/test_customer_runs.py` ruft `main()` unter Cloud-Linux mit Python 3.12.16 auf. Konfiguration, Kundenspeicher und Tastatureingaben sind synthetisch. Die Windows-Veröffentlichung wird durch Umbenennen mit Kollisionsprüfung nachgebildet. Import, Analyse und Berichtserstellung laufen tatsächlich. Zwei Kunden und Projekte wechseln sich bei gleicher IP und gleichem Quelldateipfad ab. Unterschiedliche Inhalte und Aufträge ergeben je einen normalen, einen NIS2- und einen kombinierten Export pro Kunde. Sechs getrennte Laufordner, unveränderte frühere Dateien, Projektbestätigung, Inventar und Indexwerte 95 bzw. 90 wurden geprüft.
+- **PDF-Stichprobe.** Ein separater Prüflauf mit vorhandenem PyMuPDF fand in allen acht PDFs die erwartete Kunden-ID, Auftragsreferenz und Quellmarkierung ohne entsprechende Fremdmarker. Alle vier Sicherheits-PDFs enthielten den erwarteten Index. Visuell geprüft wurden nur die ersten Seiten beider Berichtsarten des kombinierten Laufs für REF-A. Die Projektangabe wurde im Bestätigungsablauf geprüft. Die PDF-Prüfung ist kein automatischer Bestandteil des Tests.
+- **Erster Cloud-Versuch.** Ohne PySide6 und requests bestanden 13 Tests. Der fehlende Qt-Import verursachte 15 Fehler (13 Module und zwei Einzeltests). Der GUI-Test konnte in dieser Umgebung nicht starten.
+- **Unabhängige Wiederholung bestanden.** Alle 127 synthetischen Tests am unveränderten Prüfstand bestanden in 73,905 Sekunden ohne blockierte Zugriffe. Die isolierte uv-Umgebung verwendete Python 3.13.5, requests 2.34.2, reportlab 5.2.0, matplotlib 3.11.2 und PySide6 6.12.1. In `tests/test_inventory_gui.py` prüfte `test_same_address_alternating_gui` sechs aufeinanderfolgende Exporte mit Kundenwechsel über Qt-Schaltflächen im Offscreen-Betrieb. Dialogantworten und Worker-Start waren simuliert, Windows-Dateioperationen eng begrenzt nachgebildet. Native Windows-Abnahme, parallele Kundenläufe über beide Einstiege und vollständige Sichtprüfung bleiben offen.
 
 ## Freigabeentscheidung
 
@@ -51,7 +58,7 @@ Testdateien liegen unter `tests/`. „Offen“ bezeichnet einen fehlenden Abnahm
 | D01 | Offen | Betreiber dokumentiert Zwecke, Rollen, Rechtsgrundlagen, Empfänger und erforderliche Folgenabschätzung. |
 | D02 | Offen | Minimierung, getrennte Auskunft, Berichtigung und zulässige Löschung über alle Ablagen prüfen. |
 | D03 | Offen | Schriftliche Autorisierung mit Umfang, Zeitfenster und Abbruchregeln vor jedem realen Scan erforderlich. Hier keinen Scan durchführen. |
-| D04 | Teilweise | `test_assignment.py`, `test_report_protection.py` und `test_customer_storage.py` prüfen Zuordnung, Export und Konflikte. Durchgängiger Zwei-Kunden-Test aus G1 fehlt. |
+| D04 | Teilweise | `test_assignment.py`, `test_report_protection.py` und `test_customer_storage.py` prüfen Zuordnung, Export und Konflikte. Serielle CLI- und GUI-Tests bestanden. Parallele Kundenläufe bleiben offen. |
 | D05 | Teilweise | `test_inventory_gui.py` prüft lokale Ziele mit Attrappen. Rechte mit zweitem Windows-Konto, Verschlüsselung und Schlüsselverwaltung nachweisen. |
 | D06 | Offen | Fristen, Sperren, Löschung und Sicherungsrotation mit Testuhr prüfen. |
 | D07 | Offen | [Sicherungskonzept](SICHERUNGSKONZEPT.md) ist eine Entscheidungsvorlage. Verfahren freigeben, Verlustgrenze und Wiederanlaufzeit festlegen. Verschlüsselte Komplettsicherung in leeres Ziel zurückspielen, Zuordnung, Vollständigkeit und Rechte prüfen. Falsches Passwort, Manipulation, fehlende Dateien und vollen Datenträger ohne Überschreiben testen. |
