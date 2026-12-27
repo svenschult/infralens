@@ -8,6 +8,8 @@ InfraLens wertet Nmap-Textdateien lokal unter Windows aus. IT-Verantwortliche in
 
 Das [Sicherheits- und Datenschutzkonzept](docs/SICHERHEIT_UND_DATENSCHUTZ.md) beschreibt die geplanten Schutzmaßnahmen und die vor einem Einsatz erforderlichen Nachweise. Der Labormodus ist noch nicht implementiert.
 
+Die [lokale verschlüsselte Komplettsicherung](docs/SICHERUNGSKONZEPT.md) ist geplant. Eine Sicherungs- oder Wiederherstellungsfunktion steht noch nicht zur Verfügung.
+
 ## Einrichtung unter Windows
 
 Vorausgesetzt werden Python 3.13 und die Pakete PySide6, requests, matplotlib und reportlab aus [requirements.txt](requirements.txt). Alle Befehle in PowerShell im Projektstamm ausführen. Dort sucht InfraLens nach der Konfiguration.

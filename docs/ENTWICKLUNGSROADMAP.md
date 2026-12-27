@@ -82,7 +82,7 @@ Die Tests in `tests/test_index.py` vergleichen Dashboard, CLI, Markdown und Sich
 
 **04b · Berichtsexport abgenommen.** Die CLI verlangt eine eindeutige Kunden-ID und eine bestätigte Auftragsreferenz oder die ausdrückliche Wahl ohne Auftraggeber. Analyse und Exportziel müssen dieselbe Zuordnung tragen. Synthetische Tests prüfen gleichnamige Kunden, geänderte Projekte, widersprüchliche Ziele und die Kennzeichnung aller drei Berichtsarten. Die GUI verwirft die Analyse beim Projektwechsel.
 
-**04c · Manueller CLI-Import mit Kunde zur Prüfung.** Der frühere Parser öffnete den bestätigten Pfad erst zur Analyse. Jetzt vergleicht die CLI die bei der Auswahl gelesenen Bytes nach der Bestätigung erneut mit der Datei. Bei Übereinstimmung verarbeitet der Parser die Kopie im Arbeitsspeicher. Tests decken Änderungen während der Berichtsauswahl, Austausch und Löschung nach Bestätigung, ungültiges UTF-8 und spätere Schreibzugriffe ab.
+**04c · Manueller CLI-Import mit Kunde abgenommen.** Der frühere Parser öffnete den bestätigten Pfad erst zur Analyse. Jetzt vergleicht die CLI die bei der Auswahl gelesenen Bytes nach der Bestätigung erneut mit der Datei. Bei Übereinstimmung verarbeitet der Parser die Kopie im Arbeitsspeicher. Tests decken Änderungen während der Berichtsauswahl, Austausch und Löschung nach Bestätigung, ungültiges UTF-8 und spätere Schreibzugriffe ab.
 
 Die Prüfung erfasst keine Änderungen vor dem ersten Lesen und garantiert keine konsistente Dateiversion bei gleichzeitigem Schreiben während des Lesens. Gleichlautende Inhalte bleiben zulässig. GUI-Import, Import ohne Auftraggeber und aktive Scans bleiben unverändert. Offen bleiben der Schreibschutz gemeinsam genutzter Quellen und die Zuordnung beim geplanten GUI-Export. Die manuelle Bestätigung prüft weder die Herkunft der Datei noch die Berechtigung für den Auftrag. Die folgenden Fundstellen beschreiben den Ausgangsstand.
 
@@ -97,6 +97,8 @@ Die Prüfung erfasst keine Änderungen vor dem ersten Lesen und garantiert keine
 **Abnahme.** Ungültige Hosts, Portwerte, Kodierung und übergroße Dateien führen zu verständlichen Meldungen. Nicht unterstützte Inhalte erscheinen als Bewertungsgrenze. Sonderzeichen, Markup und lange Namen bleiben in GUI, PDF und Markdown reiner Text. Ungültige Kundensätze werden ohne Überschreiben gemeldet. Zwei Schreibende erzeugen einen erkennbaren Konflikt oder erhalten beide Änderungen. Schreibschutz und Abbruch lassen den letzten gültigen Stand lesbar. Datenverzeichnis, Zugriff, Aufbewahrung, Löschung und Sicherung dokumentieren. Mit synthetischen Pfaden und `git check-ignore` prüfen, dass lokale Daten aus der Versionsverwaltung bleiben.
 
 ### 05a · Verschlüsselte Komplettsicherung vor dem Produktivbetrieb
+
+**Als Entscheidungsvorlage abgenommen.** Das [Sicherungskonzept](SICHERUNGSKONZEPT.md) beschreibt die Schritte A bis E. Zuerst die offenen Zuordnungen und die dauerhafte Verfügbarkeit der verwendeten Importversionen klären. Register und Bibliothekswahl vor der Umsetzung freigeben. Die Funktion ist noch nicht implementiert.
 
 **P0, nach 04 und 05.** Berechtigte Personen wählen „Alle Kundendaten sichern“ und bestätigen Umfang und lokalen Zielpfad. Eine verschlüsselte Datei enthält sämtliche Kundenstammdaten, Projekte, Aufträge, Notizen, zugehörigen Scans und Berichte samt Zuordnungen. Keine automatische Cloud-Übertragung. Die Auswahl einzelner Kunden ist eine spätere Erweiterung.
 
