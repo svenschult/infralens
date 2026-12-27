@@ -61,6 +61,12 @@ Geprüft wurden zwei gleichnamige Kunden mit identischen Projektbezeichnungen un
 
 Kein neuer age-Prozesslauf, keine praktische Labor- oder Windows-Abnahme und keine Rücksicherung auf Datenträger. Die normale Anwendung ruft den Adapter nicht auf. D04 bleibt teilweise erfüllt, D07, G1 und G2 bleiben offen.
 
+### D04 und D07 · Sicherungsdienst auf Basis eb92805
+
+Alle 155 synthetischen Cloud-Tests bestanden ohne übersprungene Tests oder blockierte Zugriffe. Qt lief offscreen mit simulierter Worker-Startsequenz und eng begrenzten Windows-Dateiattrappen. Die fünf neuen [Servicetests](../tests/test_backup_service.py) bestanden zusätzlich aus einem leeren temporären Arbeitsverzeichnis mit isoliertem Python, alleiniger Projektquelle `src` und gesperrten Importen aus `tests` und `prototypes`. Die 23 bisherigen Register-, Adapter- und Archivtests bestanden auch separat.
+
+Geprüft wurden der vollständige Rückvergleich im Speicher, ungültige Metadaten und Zuordnungen sowie simulierte abgeschnittene Archive und unvollständige Rückgaben. Die Negativfälle sind Vorsorgeprüfungen. Keine neue age-Prüfung, native Windows-Abnahme, Laborprüfung oder Wiederherstellung auf Datenträger. D04 bleibt teilweise erfüllt, D07, G1 und G2 bleiben offen.
+
 ## Freigabeentscheidung
 
 Maßstab sind die [Roadmap](ENTWICKLUNGSROADMAP.md) und die [Nachweismatrix](SICHERHEIT_UND_DATENSCHUTZ.md). Teilnachweise schließen kein Gate.

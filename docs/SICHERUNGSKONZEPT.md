@@ -21,7 +21,7 @@
 
 ### Teilprüfung A · Register im Speicher
 
-Der [Prototyp](../prototypes/import_register.py) verarbeitet ausschließlich synthetische Bytes. Aufruf im Projektstamm mit `python -B -m unittest tests.test_import_register`. Es gibt keinen Einstieg über GUI oder CLI der Anwendung.
+Der [Prototyp](../src/infralens_backup/import_register.py) verarbeitet ausschließlich synthetische Bytes. Aufruf im Projektstamm mit `python -B -m unittest tests.test_import_register`. Es gibt keinen Einstieg über GUI oder CLI der Anwendung.
 
 - `snapshot(expected, candidate, copies)` erwartet einen unabhängig bestätigten Sollbestand. Schema 1 verwendet eine positive ganzzahlige Generation und logische Kennungen aus 1 bis 32 ASCII-Kleinbuchstaben oder Ziffern. Diese Testkonvention legt kein Produktformat fest.
 - Ein Auftrag gehört innerhalb eines Kunden genau einem Projekt. Jeder Lauf bindet genau eine Importrevision. Pro Lauf gibt es eine Importkopie und je nach Sollbestand Markdown mit Sicherheits-PDF, NIS2-PDF, beide Kombinationen oder keine Ausgabe. Objektkennungen sind im Bestand eindeutig.
@@ -30,13 +30,27 @@ Der [Prototyp](../prototypes/import_register.py) verarbeitet ausschließlich syn
 
 ### Teststand · Zuordnung über die Anwendungsmodelle
 
-Der [Adapter](../prototypes/register_adapter.py) stellt den expliziten Aufruf `collect_v1(expected=..., customers=..., bindings=..., runs=...)` bereit. Im Projektstamm unter Linux mit `PYTHONPATH=src python -B -m unittest tests.test_register_adapter` prüfen.
+Der [Adapter](../src/infralens_backup/register_adapter.py) stellt den expliziten Aufruf `collect_v1(expected=..., customers=..., bindings=..., runs=...)` bereit. Im Projektstamm unter Linux mit `PYTHONPATH=src python -B -m unittest tests.test_register_adapter` prüfen.
 
 1. Der Aufrufer übergibt ein unabhängig bestätigtes Sollregister, genau die betroffenen synthetischen Kundensätze und die bestätigten Bindungen. Eine Bindung verbindet Firma und Projektbezeichnung mit logischer Projekt-ID, Auftrags-ID und der unveränderten `ReportAssignment`. Das aktuelle Kundenmodell bildet hier ein Projekt je Kunde ab. Mehrere Aufträge dieses Projekts sind möglich.
 2. Der Adapter prüft die Kunden über `verify_customer` mit explizit übergebener Liste. Je Lauf müssen Generation, Laufkennung, Projekt-ID, Auftrag, Quellrevision und die von `report_label` erwartete Kennzeichnung übereinstimmen. Die Testdaten liefern Import- und Berichtskopien als unveränderliche Bytes.
 3. Erst nach Ende der Lieferung und vollständigem Registerabgleich gibt die Schnittstelle alle Kopien in Sollreihenfolge zurück. Der Test prüft die Weitergabe an das unverschlüsselte Archivprofil im Speicher. Bei einem Lesefehler wird die Ausnahme weitergegeben und kein Teilergebnis geliefert.
 
 Die Bindungen sind eine Vertrauensvoraussetzung. Die Schnittstelle ermittelt weder die Herkunft der Bytes noch die Richtigkeit eines bereits falsch bestätigten Sollstands. Sie prüft die übergebene Kennzeichnung und die Byteintegrität, liest aber keine Beschriftung aus PDF-Inhalten aus. Es gibt keine automatische Datenquelle, Speicherung, Migration oder Einbindung in die normalen GUI- und CLI-Abläufe.
+
+### Sicherungsdienst im Teststand
+
+Der [Diensteinstieg](../src/infralens_backup/service.py) ist als `infralens_backup.service.verified_archive_v1` mit dem absoluten Verzeichnis `src` im Python-Suchpfad erreichbar. Die drei bisherigen Prototypmodule reichen die geprüften Verträge weiter. Das Anwendungspaket importiert weder Tests noch Prototypen.
+
+Der Aufrufer übergibt Sollregister, Kunden, Bindungen, Läufe, Sicherungs-ID und UTC-Zeit ausdrücklich. Der Dienst prüft die Metadaten vor dem Lesen der Laufquelle, ordnet die Kopien zu und erstellt das begrenzte USTAR-Archiv. Erst nach erneutem Einlesen und vollständigem Vergleich aller Kopien gibt er **unverschlüsselte Bytes im Speicher** zurück. Der Sollbestand bleibt eine externe Vertrauensvoraussetzung. Der Rückvergleich mit demselben Archivprofil prüft die interne Konsistenz.
+
+Für einen isolierten Aufruf unter Linux aus einem beliebigen Verzeichnis die Variable `ROOT` auf den absoluten Projektstamm setzen.
+
+```sh
+PYTHONPATH="$ROOT/src" python3.13 -B "$ROOT/tests/test_backup_service.py"
+```
+
+Dieser Aufruf verwendet fiktive Daten. Keine automatische Ablage, kein age-Aufruf und keine Einbindung in GUI oder CLI. Die Schnittstelle ist noch kein Verfahren zur produktiven Komplettsicherung.
 
 ## 2. Formatentscheidung und Schlüssel
 
@@ -60,7 +74,7 @@ Vor Freigabe scrypt-Arbeitsfaktor auf der kleinsten Zielplattform messen und Min
 Der [Testprozess](../prototypes/age_trial.py) läuft separat und ohne GUI. Aus dem Projektstamm mit `python -B -m prototypes.age_trial /absoluter/Pfad/zu/age` starten. Nur die verifizierte Cloud-Binärdatei von age v1.4.0 mit SHA-256 `73341d900bdb0bc113411164b913d6b5344c91046a0c37ad8ba382518d167202` verwenden. Der Prozess prüft diesen Hash vor dem Versuch. Er setzt eine vertrauenswürdige, während des Tests unveränderte Binärdatei voraus. Kein automatischer Download.
 
 - Der eigenständige, einsträngige Versuch verwendet die offizielle CLI. Die zufällige Testphrase gelangt nur über ein eigenes Pseudoterminal mit Modus 0600 und deaktiviertem Eingabeecho zu age. Ein fehlender geschützter Dialog beendet den Versuch. Nutzdaten laufen über getrennte anonyme Pipes. Prozessargumente, Umgebung und Protokolle enthalten keine Phrase. Sichere Speicherlöschung, Schutz gegen privilegiertes Mitlesen und Windows-Eingabekanäle sind ungeprüft.
-- Das [Archivprofil](../prototypes/snapshot_archive.py) begrenzt USTAR auf 512 KiB, 32 Objekte, 128 KiB je Objekt und 16 KiB für das JSON-Manifest. Der binäre age-Eingang darf höchstens 513 KiB umfassen. Nur ein einzelner scrypt-Empfänger mit Arbeitsfaktor 18 im getesteten Headerformat wird akzeptiert. Das ist eine Versuchsgrenze ohne Empfehlung für Zielhardware.
+- Das [Archivprofil](../src/infralens_backup/snapshot_archive.py) begrenzt USTAR auf 512 KiB, 32 Objekte, 128 KiB je Objekt und 16 KiB für das JSON-Manifest. Der binäre age-Eingang darf höchstens 513 KiB umfassen. Nur ein einzelner scrypt-Empfänger mit Arbeitsfaktor 18 im getesteten Headerformat wird akzeptiert. Das ist eine Versuchsgrenze ohne Empfehlung für Zielhardware.
 - Erst nach vollständig erfolgreichem Prozessende wird der entschlüsselte Speicherpuffer ausgewertet. Der Versuch kennt Sollregister, Sicherungs-ID und synthetische UTC-Zeit unabhängig vom Archiv. Er vergleicht Manifest, reguläre Header, Reihenfolge, Füllbytes und Abschluss bytegenau mit dem erwarteten Profil. Der Registerabgleich prüft die Inhalte. Erst dann erhält der Aufrufer einen neuen Satz von Kopien. Es gibt keine Extraktion ins Dateisystem.
 - Die Grenzen gelten für die synthetischen Puffer. Der Versuch hält mehrere Kopien im Arbeitsspeicher und bietet keine produktive Ressourcenisolation. Ein eigenständiger Wiederanlauf ohne externen Sollstand, Bibliotheksintegration, native Windows-Abnahme und echte Rücksicherung bleiben offen.
 
