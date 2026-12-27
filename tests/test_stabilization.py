@@ -189,7 +189,7 @@ class StabilizationTests(unittest.TestCase):
                 with (
                     patch.object(cli, "load_config", return_value=config),
                     patch.object(cli, "create_scan_context", return_value=self.context),
-                    patch.object(cli, "select_customer"),
+                    patch.object(cli, "select_customer", return_value=None),
                     patch.object(cli, "select_scan_source", return_value=(self.scan_path, False)),
                     patch.object(cli, "select_report_types", return_value={
                         "create_normal_report": True, "create_nis2_report": True,

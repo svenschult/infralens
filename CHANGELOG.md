@@ -4,6 +4,9 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
+- Die CLI bricht ungültige Kundenauswahlen ab. Für zugeordnete Exporte bestätigt die ausführende Person die Quelle und Auftragsreferenz. Alle drei Berichtsarten tragen die Zuordnung und Laufkennung. Bestehende Berichte bleiben unverändert.
+- Die GUI verwirft die bisherige Analyse auch bei geändertem Projekt oder Firmennamen unter derselben Kunden-ID.
+
 ### Security Index – Regelversion 1.1
 
 - Hostblöcke übernehmen mindestens die höchste Stufe ihrer bewertbaren Dienste. Die Abzüge von 20, 10 und 5 Punkten bleiben erhalten.

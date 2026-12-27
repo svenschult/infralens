@@ -48,7 +48,9 @@ def create_nis2_pdf_report(
     nis2_mapping,
     nis2_statistics,
     target_info,
-    output_path
+    output_path,
+    *,
+    report_label: str = "",
 ):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
@@ -67,6 +69,8 @@ def create_nis2_pdf_report(
     story.append(Paragraph("InfraLens NIS2 Security Overview Report", styles["Title"]))
     story.append(Spacer(1, 12))
 
+    if report_label:
+        story.append(Paragraph(report_label, styles["BodyText"]))
     story.append(Paragraph("Executive Summary", styles["Heading2"]))
     story.append(Paragraph(
         EVIDENCE_NOTE + " Die Zuordnungen dienen der Orientierung. "

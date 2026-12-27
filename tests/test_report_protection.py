@@ -94,12 +94,12 @@ class ReportProtectionTests(unittest.TestCase):
         self.assertEqual(set(self.history.iterdir()), {previous, Path(paths["run_dir"])})
 
     def test_reject_unexpected_files_and_empty_output(self) -> None:
-        def extra_file(*args):
+        def extra_file(*args, **kwargs):
             output = Path(args[-1])
             output.write_bytes(b"synthetic")
             (output.parent / "rest.tmp").touch()
 
-        for writer in (extra_file, lambda *args: Path(args[-1]).touch()):
+        for writer in (extra_file, lambda *args, **kwargs: Path(args[-1]).touch()):
             with self.subTest(writer=writer), patch(
                 "engines.report_engine.create_nis2_pdf_report", side_effect=writer
             ):

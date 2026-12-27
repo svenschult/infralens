@@ -134,7 +134,7 @@ class ScopeTests(unittest.TestCase):
             patch("engines.report_engine.create_security_pdf_report",
                   side_effect=lambda path, *_: Path(path).write_bytes(b"synthetic")) as pdf,
             patch("engines.report_engine.create_nis2_pdf_report",
-                  side_effect=lambda *args: Path(args[-1]).write_bytes(b"synthetic")) as nis2,
+                  side_effect=lambda *args, **kwargs: Path(args[-1]).write_bytes(b"synthetic")) as nis2,
         ):
             cli.main()
         self.assertIn("90/100", str(output.call_args_list))

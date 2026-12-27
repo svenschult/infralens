@@ -1,6 +1,9 @@
 
+from reporting.assignment import ReportAssignment
+
 from customers.customer_manager import (
     customer_menu,
+    verify_customer,
     load_customers,
     create_customer,
     get_customer_by_id,
@@ -12,6 +15,16 @@ from customers.customer_manager import (
 # ==========================================
 # CLI INTERFACE
 # ==========================================
+
+def confirm_assignment(customer: dict, source: str) -> ReportAssignment:
+    reference = input("Auftragsreferenz (1–32 Buchstaben A–Z, Ziffern oder Bindestrich): ").strip()
+    assignment = ReportAssignment(customer["id"], reference)
+    print(f"Firma: {customer['company']!r} | Projekt: {customer.get('project', '')!r}")
+    print(f"Kunden-ID: {assignment.customer_id} | Auftrag: {reference} | Quelle: {str(source)!r}")
+    if input("Gehört diese Quelle zum Auftrag? Mit ja bestätigen: ").strip().lower() != "ja":
+        raise ValueError("Zuordnung nicht bestätigt.")
+    return assignment
+
 
 def select_customer():
 

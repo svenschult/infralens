@@ -268,22 +268,11 @@ class MainWindow(QMainWindow):
 
             return
 
-        previous_id = (
-            self.active_customer.get("id")
-            if self.active_customer
-            else None
-        )
-
-        new_id = (
-            customer.get("id")
-            if customer
-            else None
-        )
-
+        previous = self.active_customer or {}
+        current = customer or {}
         self.active_customer = deepcopy(customer)
 
-        if previous_id != new_id:
-
+        if any(previous.get(key) != current.get(key) for key in ("id", "company", "project")):
             self.clear_analysis()
 
         self.scanner_page.set_customer(

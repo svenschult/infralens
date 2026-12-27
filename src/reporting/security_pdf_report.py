@@ -82,6 +82,8 @@ def create_security_pdf_report(
     story.append(Spacer(1, 20))
     story.append(Paragraph("Infrastructure & Security Analysis Report", styles["Heading2"]))
     story.append(Spacer(1, 20))
+    if "report_label" in scan_context:
+        story.append(Paragraph(scan_context["report_label"], normal))
     story.append(Paragraph(f"Erstellt am: {now}", normal))
     story.append(Spacer(1, 10))
     story.append(Paragraph("Vertrauliches Dokument", normal))

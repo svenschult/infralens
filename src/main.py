@@ -4,7 +4,7 @@ from security.analyzer import EVIDENCE_NOTE
 from infrastructure.scan_context import create_scan_context
 
 from engines.runtime_engine import initialize_runtime
-from engines.customer_engine import select_customer
+from engines.customer_engine import confirm_assignment, select_customer, verify_customer
 from engines.scan_engine import select_scan_source
 from engines.report_engine import (
     select_report_types,
@@ -32,7 +32,11 @@ def main():
     print("\n[+] InfraLens startet...")
 
     # Auftraggeber auswählen
-    customer = select_customer()
+    try:
+        customer = select_customer()
+    except (ValueError, OSError, EOFError):
+        print("[!] Keine eindeutige Kundenauswahl. Vorgang abgebrochen.")
+        return 1
 
     # Scan-Quelle auswählen
     source = select_scan_source(
@@ -51,6 +55,13 @@ def main():
 
     if report_selection is None:
         return
+
+    try:
+        assignment = confirm_assignment(customer, input_path) if customer is not None else None
+    except (ValueError, EOFError):
+        print("[!] Auftrag fehlt, ist ungültig oder wurde nicht bestätigt. Kein Export.")
+        return 1
+    scan_context["assignment"] = assignment
 
     print(f"\n[+] Analysiere: {input_file}")
 
@@ -72,8 +83,15 @@ def main():
     print(intelligence["summary"])
     print(f"\n[+] InfraLens Security Index: {index_label}")
 
+    if assignment is not None:
+        try:
+            verify_customer(customer)
+        except (ValueError, OSError):
+            print("[!] Kundenzuordnung nicht mehr eindeutig. Kein Export.")
+            return 1
+
     try:
-        report_paths = prepare_report_paths(report_dir, history_folder)
+        report_paths = prepare_report_paths(report_dir, history_folder, assignment=assignment)
         generate_reports(report_selection, report_paths, analysis, scan_context, enable_ai=enable_ai)
     except FileExistsError:
         print("[!] Export fehlgeschlagen. Ein Ziel ist bereits belegt.")

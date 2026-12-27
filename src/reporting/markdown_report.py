@@ -66,6 +66,8 @@ def create_markdown_report(
     deductions = management_intelligence.get("deductions", [])
 
     content = "# InfraLens Security Assessment Report\n\n"
+    if "report_label" in scan_context:
+        content += scan_context["report_label"] + "\n\n"
     content += f"Erstellt am: {now}\n\n"
 
     content += "---\n\n"

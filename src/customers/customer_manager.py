@@ -6,6 +6,8 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
+from reporting.assignment import valid_customer_id
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CUSTOMER_FILE = PROJECT_ROOT / "data" / "customers.json"
@@ -279,6 +281,23 @@ def create_new_customer():
     return customer
 
 
+def verify_customer(customer: dict, customers: list[dict] | None = None) -> None:
+    """Nur eindeutige, unveränderte Kunden- und Projektdaten akzeptieren."""
+    if customers is None:
+        customers = load_customers()
+    if not isinstance(customer, dict) or not valid_customer_id(customer.get("id")):
+        raise ValueError("Ungültige Kundenkennung.")
+    matches = [row for row in customers if isinstance(row, dict) and row.get("id") == customer["id"]]
+    if len(matches) != 1:
+        raise ValueError("Kundenkennung fehlt oder ist mehrfach vorhanden.")
+    for key in ("company", "project"):
+        value = customer.get(key, "")
+        if not isinstance(value, str) or not value.isprintable() or matches[0].get(key, "") != value:
+            raise ValueError("Kundenzuordnung ungültig oder geändert.")
+    if not customer.get("company", "").strip():
+        raise ValueError("Firmenname fehlt.")
+
+
 def select_existing_customer():
 
     customers = load_customers()
@@ -296,9 +315,11 @@ def select_existing_customer():
         start=1
     ):
 
+        if not isinstance(customer, dict):
+            raise ValueError("Ungültiger Kundeneintrag.")
         print(
-            f"{index} - {customer['company']} "
-            f"({customer.get('project', 'Kein Projekt')})"
+            f"{index} - {customer.get('company', '')!r} "
+            f"({customer.get('project', '')!r}) ID: {customer.get('id', '')!r}"
         )
 
     choice = input(
@@ -311,7 +332,9 @@ def select_existing_customer():
 
         if 0 <= selected_index < len(customers):
 
-            return customers[selected_index]
+            selected = customers[selected_index]
+            verify_customer(selected, customers)
+            return selected
 
     except ValueError:
 
@@ -333,13 +356,11 @@ def customer_menu():
 
     choice = input("\n[?] Auswahl: ")
 
-    if choice == "1":
-
-        return select_existing_customer()
-
-    if choice == "2":
-
-        return create_new_customer()
+    if choice in ("1", "2"):
+        selected = select_existing_customer() if choice == "1" else create_new_customer()
+        if selected is None:
+            raise ValueError("Keine gültige Kundenauswahl.")
+        return selected
 
     if choice == "3":
 
@@ -355,6 +376,4 @@ def customer_menu():
 
         raise SystemExit(0)
 
-    print("[!] Ungültige Eingabe.")
-
-    return None
+    raise ValueError("Ungültige Auswahl.")

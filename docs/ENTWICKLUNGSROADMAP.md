@@ -80,7 +80,9 @@ Die Tests in `tests/test_index.py` vergleichen Dashboard, CLI, Markdown und Sich
 
 **Grenzen.** Der gemeinsame Export über `generate_reports` ist für Windows ausgelegt. Andere Plattformen werden vor dem Schreiben der Berichte abgewiesen. Die Prüfung umfasst weder den fachlichen Inhalt noch die dauerhafte Speicherung bei Stromausfall. Ein erzwungener Prozessabbruch oder gesperrte Dateien können temporäre Ordner hinterlassen. Vor der Produktivfreigabe Wiederanlauf und das Verhalten auf den vorgesehenen Wechselmedien einschließlich exFAT prüfen. Einzelne Renderer sind interne Schreibfunktionen.
 
-**04b · Offen.** Kunden- und Auftragskennung durchgängig zuordnen, Scanquellen schützen und den Kundenwechsel prüfen. Die folgenden Fundstellen beschreiben den Ausgangsstand.
+**04b · Berichtsexport zur Prüfung.** Die CLI verlangt eine eindeutige Kunden-ID und eine bestätigte Auftragsreferenz oder die ausdrückliche Wahl ohne Auftraggeber. Analyse und Exportziel müssen dieselbe Zuordnung tragen. Synthetische Tests prüfen gleichnamige Kunden, geänderte Projekte, widersprüchliche Ziele und die Kennzeichnung aller drei Berichtsarten. Die GUI verwirft die Analyse beim Projektwechsel.
+
+Offen bleiben der Schutz gemeinsam genutzter Scanquellen und die Zuordnung beim geplanten GUI-Export. Die manuelle Bestätigung prüft weder die Herkunft der Datei noch die Berechtigung für den Auftrag. Die folgenden Fundstellen beschreiben den Ausgangsstand.
 
 `main.py:46,64–94` reicht den Kunden nicht zum Export weiter. `engines/report_engine.py:53–79` erzeugte bei zwei Aufrufen in derselben Minute identische Pfade. `engines/scan_engine.py:82–108` nutzt denselben konfigurierten Pfad für Bestand und neuen Lauf. Die GUI verwendet bereits eine Zufallskomponente (`gui/pages/scanner.py:328–338`). `reporting/report_charts.py:11–17` verwendet gemeinsame temporäre Namen. Bereinigung erfolgt im regulären Ablauf (`reporting/security_pdf_report.py:419–425,470–476`, `compliance/nis2_pdf_report.py:166–176`).
 

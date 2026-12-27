@@ -4,6 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
+from reporting.assignment import ReportAssignment, report_label, run_name
+
 from reporting.markdown_report import create_markdown_report
 from reporting.security_pdf_report import create_security_pdf_report
 
@@ -53,13 +55,14 @@ def select_report_types(enable_nis2=True):
     }
 
 
-def prepare_report_paths(report_dir, history_folder):
+def prepare_report_paths(report_dir, history_folder, *, assignment: ReportAssignment | None = None):
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
     run_id = uuid4().hex
     history = Path(report_dir, history_folder).absolute()
     history.mkdir(parents=True, exist_ok=True)
-    run = history / f"run_{timestamp}_{run_id}"
+    run = history / run_name(timestamp, run_id, assignment)
     return {
+        "assignment": assignment,
         "timestamp": timestamp,
         "run_id": run_id,
         "history_dir": str(history),
@@ -72,7 +75,7 @@ def prepare_report_paths(report_dir, history_folder):
 
 def _render_reports(report_selection, report_paths, analysis, scan_context, *, enable_ai: bool = False) -> None:
     # Reports erzeugen
-    scan_context = analysis.get("scan_context", scan_context)
+    scan_context = {**analysis.get("scan_context", scan_context), "report_label": report_paths["label"]}
     if report_selection["create_normal_report"]:
         create_markdown_report(
             analysis["analyzed_findings"],
@@ -105,7 +108,8 @@ def _render_reports(report_selection, report_paths, analysis, scan_context, *, e
             analysis["nis2_mapping"],
             analysis["nis2_statistics"],
             analysis["target_info"],
-            report_paths["nis2_pdf_path"]
+            report_paths["nis2_pdf_path"],
+            report_label=report_paths["label"],
         )
 
 
@@ -123,10 +127,15 @@ def generate_reports(report_selection, report_paths, analysis, scan_context, *, 
     if os.name != "nt":
         raise OSError("Die sichere Veröffentlichung ist nur für Windows freigegeben.")
 
+    assignment = report_paths["assignment"]
+    if (assignment != scan_context.get("assignment")
+            or assignment != analysis["scan_context"].get("assignment")):
+        raise ValueError("Zuordnung von Analyse und Export stimmt nicht überein.")
+    expected_name = run_name(report_paths["timestamp"], report_paths["run_id"], assignment)
     history = Path(report_paths["history_dir"])
     run = Path(report_paths["run_dir"])
     targets = {key: Path(report_paths[key]) for key in keys}
-    if run.parent != history or not run.name.startswith("run_") or any(
+    if run.parent != history or run.name != expected_name or any(
         target.parent != run for target in targets.values()
     ):
         raise ValueError("Ungültige Laufpfade.")
@@ -134,7 +143,8 @@ def generate_reports(report_selection, report_paths, analysis, scan_context, *, 
     with TemporaryDirectory(dir=history, prefix=".infralens-") as folder:
         work = Path(folder)
         staged = {key: str(work / target.name) for key, target in targets.items()}
-        _render_reports(report_selection, staged, analysis, scan_context, enable_ai=enable_ai)
+        label = report_label(assignment, report_paths["run_id"])
+        _render_reports(report_selection, {**staged, "label": label}, analysis, scan_context, enable_ai=enable_ai)
 
         expected = {Path(path) for path in staged.values()}
         if len(expected) != len(keys) or set(work.iterdir()) != expected:

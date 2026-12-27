@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from engines.customer_engine import (
     get_customers,
+    verify_customer,
     register_customer,
     get_customer,
     edit_customer,
@@ -383,14 +384,14 @@ class CustomerPage(QWidget):
             Qt.ItemDataRole.UserRole
         )
 
-        return next(
-            (
-                customer
-                for customer in self.customers
-                if customer["id"] == customer_id
-            ),
-            None
-        )
+        for customer in self.customers:
+            if customer.get("id") == customer_id:
+                try:
+                    verify_customer(customer, self.customers)
+                except ValueError:
+                    return None
+                return customer
+        return None
 
     def require_customer(self):
 
