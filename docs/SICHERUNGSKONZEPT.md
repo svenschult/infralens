@@ -1,6 +1,6 @@
 # P0-05a – Lokale Komplettsicherung und Wiederherstellung
 
-**Entscheidungsvorlage auf Basis von b83a58c.** Die Funktion ist geplant. Die Empfehlung für age ist in InfraLens weder praktisch geprüft noch freigegeben. Register, verwaltete Importkopien und Bibliothekswahl erfordern Svens Freigabe. Eine Freigabe für Echtdaten steht aus. Ziel ist eine manuell erzeugte, lokal prüfbare Datei für alle Kunden. Eine Einzelkundenauswahl folgt frühestens nach erfolgreicher Gesamtrücksicherung.
+**Entscheidungsvorlage auf Basis von b83a58c.** Die Funktion ist geplant. Sven hat age, das Zuordnungsregister und verwaltete Importkopien ausschließlich für isolierte Prototypen mit synthetischen Daten freigegeben. Die produktive Umsetzung und Bibliothekswahl bleiben offen. Eine Freigabe für Echtdaten steht aus. Ziel ist eine manuell erzeugte, lokal prüfbare Datei für alle Kunden. Eine Einzelkundenauswahl folgt frühestens nach erfolgreicher Gesamtrücksicherung.
 
 ## 1. Welche Daten gehören zusammen?
 
@@ -18,6 +18,15 @@
 - Ein versioniertes Register verknüpft Kunden-ID, Projekt-ID, Auftrag innerhalb des Kunden, Lauf-ID, Quellversion und erwartete Ausgabearten. Projekte ohne eigenen Schlüssel benötigen vorab eine bestätigte Zuordnung. Für jedes Objekt Typ, interne ID, relative Lage unter einer erlaubten Wurzel, Bytezahl und SHA-256 des freigegebenen Inhalts festhalten. Die Prüfsumme dient dem Inhaltsvergleich. Die Authentizität liefert das verschlüsselte Format.
 - Externe Importe erst nach ausdrücklicher Zustimmung als unveränderliche Version in den verwalteten Bestand übernehmen. Keine Suche in fremden Ordnern. Für Altberichte, fehlende Originale, unregistrierte Dateien und Läufe ohne Auftraggeber vorab eine dokumentierte Entscheidung einfordern. Nachweislich kundenfremde Objekte begründet ausschließen. Ungeklärte Fälle, verwaiste Verweise, doppelte IDs und fehlende Pflichtdateien sperren den Abschluss. Keine automatische Migration.
 - Alle schreibenden Instanzen müssen eine gemeinsame Wartungssperre beachten. Laufende Änderungen abschließen, neue Schreibvorgänge sperren und eine konsistente Registergeneration erfassen. Unter Windows Quellen über geprüfte Handles gegen Schreiben und Austausch sichern. Bestand vor und nach dem Lesen mit Register, Dateiidentitäten, Größen und Prüfsummen abgleichen. Bei Konflikt, fehlender Sperre oder Änderung abbrechen. Ein atomarer Austausch der JSON-Datei allein genügt nicht.
+
+### Teilprüfung A · Register im Speicher
+
+Der [Prototyp](../prototypes/import_register.py) verarbeitet ausschließlich synthetische Bytes. Aufruf im Projektstamm mit `python -B -m unittest tests.test_import_register`. Es gibt keinen Einstieg über GUI oder CLI der Anwendung.
+
+- `snapshot(expected, candidate, copies)` erwartet einen unabhängig bestätigten Sollbestand. Schema 1 verwendet eine positive ganzzahlige Generation und logische Kennungen aus 1 bis 32 ASCII-Kleinbuchstaben oder Ziffern. Diese Testkonvention legt kein Produktformat fest.
+- Ein Auftrag gehört innerhalb eines Kunden genau einem Projekt. Jeder Lauf bindet genau eine Importrevision. Pro Lauf gibt es eine Importkopie und je nach Sollbestand Markdown mit Sicherheits-PDF, NIS2-PDF, beide Kombinationen oder keine Ausgabe. Objektkennungen sind im Bestand eindeutig.
+- Version, Generation, Beziehungen und Objektmenge müssen übereinstimmen. Länge und SHA-256 beziehen sich auf die unveränderlichen Bytes. Erst nach vollständigem Lesen erhält der Aufrufer alle Kopien in Sollreihenfolge. Ein Lesefehler liefert keinen Teilbestand.
+- Der Test setzt die Richtigkeit des Sollbestands voraus. Er authentifiziert ihn nicht und erkennt keine bereits darin fehlenden Daten. Kundenstamm, Notizen, echte Dateien, konkurrierende Änderungen, dauerhafte Speicherung, Verschlüsselung und Rücksicherung bleiben außerhalb des Versuchs.
 
 ## 2. Formatentscheidung und Schlüssel
 

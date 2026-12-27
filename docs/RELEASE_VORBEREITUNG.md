@@ -39,6 +39,12 @@ GUI und CLI getrennt mit derselben synthetischen Textdatei testen, ausschließli
 - **Erster Cloud-Versuch.** Ohne PySide6 und requests bestanden 13 Tests. Der fehlende Qt-Import verursachte 15 Fehler (13 Module und zwei Einzeltests). Der GUI-Test konnte in dieser Umgebung nicht starten.
 - **Unabhängige Wiederholung bestanden.** Alle 127 synthetischen Tests am unveränderten Prüfstand bestanden in 73,905 Sekunden ohne blockierte Zugriffe. Die isolierte uv-Umgebung verwendete Python 3.13.5, requests 2.34.2, reportlab 5.2.0, matplotlib 3.11.2 und PySide6 6.12.1. In `tests/test_inventory_gui.py` prüfte `test_same_address_alternating_gui` sechs aufeinanderfolgende Exporte mit Kundenwechsel über Qt-Schaltflächen im Offscreen-Betrieb. Dialogantworten und Worker-Start waren simuliert, Windows-Dateioperationen eng begrenzt nachgebildet. Native Windows-Abnahme, parallele Kundenläufe über beide Einstiege und vollständige Sichtprüfung bleiben offen.
 
+### D04 und D07 · Isolierter Registerversuch auf Basis 288b106
+
+Alle 137 synthetischen Cloud-Tests bestanden ohne übersprungene Tests oder blockierte Zugriffsversuche. Bei der unabhängigen Wiederholung bestanden alle zehn Registertests (10/10). Die bisherigen Qt- und Windows-Simulationsgrenzen gelten weiter. Zehn neue Tests prüfen den [Registervertrag](SICHERUNGSKONZEPT.md) im Speicher, darunter Kunden- und Auftragswechsel, fehlende oder doppelte Objekte, geänderte Bytes trotz aktualisierter Prüfsumme, ungültige Versionen und einen abgebrochenen Lesevorgang. Das sind Vorsorgeprüfungen. Es wurde kein Produktfehler reproduziert.
+
+Die Anwendung verwendet das Register nicht. Weder Vollständigkeit gegenüber einem realen Bestand noch eine verschlüsselte Sicherung oder Wiederherstellung sind damit nachgewiesen. D04 bleibt teilweise erfüllt, D07 und G1 bleiben offen.
+
 ## Freigabeentscheidung
 
 Maßstab sind die [Roadmap](ENTWICKLUNGSROADMAP.md) und die [Nachweismatrix](SICHERHEIT_UND_DATENSCHUTZ.md). Teilnachweise schließen kein Gate.
