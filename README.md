@@ -37,11 +37,15 @@ Das Ziel für einen neuen Scan bleibt beim Start leer. Nur für einen aktiven Sc
 
 Die Menüpunkte Security, Compliance, Berichte, Historie und Einstellungen sind Platzhalter. Die nächsten Schritte umfassen die Detailansicht für Befunde und den Export aus der Oberfläche.
 
-### Inventarliste im Entwicklungsstand
+### Inventarliste ansehen
 
-Die separate Komponente `reporting.inventory_pdf.render_inventory_pdf` erzeugt aus einer übergebenen Auswahl eine A4-PDF im Arbeitsspeicher. Die Druckvorschau `gui.inventory_preview.InventoryPreview` zeigt genau diese PDF. Sie enthält Gerät, IP beziehungsweise Hostblock, Betriebssystemhinweis und vermutete Rolle. Port und Dienst sind optional. Versionsbanner, Notizen und die Sicherheitsbewertung gehören nicht zur Liste.
+1. Unter **Asset Inventory** bei Bedarf die Suche eingrenzen und **Inventarliste – Vorschau** öffnen.
+2. Alle Hostblöcke oder bei aktiver Suche nur die Filtertreffer wählen. Eine markierte Tabellenzeile bestimmt den Umfang nicht. Optional Port und Dienst aufnehmen.
+3. Quelle und Auswahl prüfen. Bei aktivem Auftraggeber Firma, Projekt und Kunden-ID kontrollieren, die Auftragsreferenz eingeben und die Zuordnung bestätigen. Ohne Kunden die Ausgabe **Ohne Auftraggeber** ausdrücklich bestätigen. Anschließend **Vorschau öffnen** wählen.
 
-Der Aufrufer muss den Auftrag für die gesamte Auswahl bestätigen oder ausdrücklich „Ohne Auftraggeber“ wählen. Die Komponente prüft keine Herkunft oder Berechtigung. Ohne Auswahl entsteht keine PDF. Die Anbindung an das Geräteinventar, ein Speicherdialog und ein Systemdruckdialog stehen noch aus.
+Die lokale A4-Vorschau enthält Gerät, IP beziehungsweise Hostblock, Betriebssystemhinweis und vermutete Rolle. Versionsbanner, Notizen und die Sicherheitsbewertung bleiben außen vor. Bei leerer Auswahl entsteht keine PDF. Ein Wechsel von Kunde, Projekt oder Analyse schließt die Vorschau.
+
+Die Vorschau nutzt die vorliegende Auswertung im Arbeitsspeicher. Die Anwendung prüft die Kundenzuordnung vor dem Öffnen, überwacht danach keine externen Änderungen und belegt weder Herkunft noch Berechtigung. Der Dialog speichert keine Datei und löst keinen Druckauftrag aus.
 
 ## Berichte über die Kommandozeile erstellen
 

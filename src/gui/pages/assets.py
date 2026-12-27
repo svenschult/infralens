@@ -3,6 +3,8 @@ from PySide6.QtGui import QColor
 
 from PySide6.QtWidgets import (
     QWidget,
+    QPushButton,
+    QHBoxLayout,
     QLabel,
     QVBoxLayout,
     QLineEdit,
@@ -54,7 +56,11 @@ class AssetPage(QWidget):
             self.filter_assets
         )
 
-        layout.addWidget(self.search)
+        controls = QHBoxLayout()
+        controls.addWidget(self.search, 1)
+        self.preview_button = QPushButton("Inventarliste – Vorschau")
+        controls.addWidget(self.preview_button)
+        layout.addLayout(controls)
 
         self.table = QTableWidget()
 

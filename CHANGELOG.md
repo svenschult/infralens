@@ -4,7 +4,7 @@ Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
 ## Unreleased - Refactor / Engine Architecture
 
-- Eigenständige A4-Inventarliste mit optionalen Diensten und lokaler PDF-Vorschau ergänzt. Die Anbindung an die Geräteansicht steht aus.
+- Eigenständige A4-Inventarliste mit optionalen Diensten und lokaler PDF-Vorschau ergänzt. Die Geräteansicht bietet die Vorschau für alle Hostblöcke oder die Filtertreffer nach ausdrücklicher Bestätigung der Zuordnung an.
 
 - Die Kundenverwaltung meldet unlesbare oder mehrdeutige Datensätze und erkennt konkurrierende Änderungen vor dem Ersetzen der lokalen Datei. Das bloße Laden legt keine Datei mehr an.
 

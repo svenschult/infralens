@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from PySide6.QtCore import Qt
+from reportlab.platypus.doctemplate import LayoutError
 
 from config.config import load_config
 from infrastructure.scan_context import create_scan_context
@@ -23,6 +24,11 @@ from gui.pages.dashboard import DashboardPage
 from gui.pages.customers import CustomerPage
 from gui.pages.scanner import ScannerPage
 from gui.pages.assets import AssetPage
+from gui.inventory_options import InventoryOptions
+from gui.inventory_preview import InventoryPreview
+from engines.customer_engine import verify_customer
+from reporting.assignment import ReportAssignment
+from reporting.inventory_pdf import render_inventory_pdf
 
 from gui.workers.analysis_worker import AnalysisWorker
 
@@ -69,6 +75,8 @@ class MainWindow(QMainWindow):
         self.customer_page = CustomerPage()
         self.scanner_page = ScannerPage()
         self.asset_page = AssetPage()
+        self.inventory_dialog = None
+        self.asset_page.preview_button.clicked.connect(self.show_inventory)
 
         # Signale verbinden
 
@@ -228,6 +236,9 @@ class MainWindow(QMainWindow):
 
         busy = self.is_busy()
 
+        self.asset_page.preview_button.setEnabled(not busy)
+        if busy:
+            self.close_inventory_dialog()
         self.customer_page.setEnabled(not busy)
 
         customer_button = self.navigation.button(1)
@@ -301,7 +312,73 @@ class MainWindow(QMainWindow):
     # ANALYSIS CONTEXT
     # ==========================================
 
+    def close_inventory_dialog(self):
+        if self.inventory_dialog is not None:
+            self.inventory_dialog.reject()
+
+    def show_inventory(self):
+        page = self.asset_page
+        analysis = self.current_analysis
+        if self.is_busy() or self.inventory_dialog is not None:
+            return
+        if not analysis or not page.assets or not self.current_scan_path:
+            QMessageBox.information(self, "Inventarliste", "Keine aktuelle Inventarliste verfügbar.")
+            return
+
+        source = self.current_scan_path
+        customer = deepcopy(self.analysis_customer)
+        search = page.search.text()
+        visible = page.visible_assets
+
+        def validate_context():
+            if (self.is_busy() or self.current_analysis is not analysis
+                    or page.assets is not analysis.get("asset_inventory")
+                    or self.current_scan_path != source or self.analysis_customer != customer
+                    or self.active_customer != customer or page.search.text() != search
+                    or page.visible_assets is not visible):
+                raise ValueError
+            if customer is not None:
+                verify_customer(customer)
+
+        try:
+            validate_context()
+            options = InventoryOptions(self, customer, source, len(page.assets),
+                                       len(visible), bool(search.strip()))
+            self.inventory_dialog = options
+            if not options.exec() or not options.confirm.isChecked():
+                return
+            validate_context()
+            filtered = options.filtered.isChecked()
+            if not filtered and not options.all_rows.isChecked():
+                return
+            selected = visible if filtered else page.assets
+            if not selected:
+                QMessageBox.information(self, "Inventarliste", "Keine Filtertreffer.")
+                return
+            assignment = (ReportAssignment(customer["id"], options.reference.text().strip())
+                          if customer is not None else None)
+            pdf = render_inventory_pdf(
+                selected, assignment=assignment, confirmed=assignment is not None,
+                without_customer=customer is None, filtered=filtered,
+                include_services=options.services.isChecked(),
+            )
+            validate_context()
+            preview = InventoryPreview(pdf, self)
+            options.deleteLater()
+            self.inventory_dialog = preview
+            self.inventory_dialog.exec()
+        except LayoutError:
+            QMessageBox.warning(self, "Keine Vorschau", "Die Auswahl passt nicht ins Seitenlayout.")
+        except (ValueError, OSError):
+            QMessageBox.warning(self, "Keine Vorschau",
+                                "Analyse, Kundenzuordnung oder Auftrag prüfen und neu auswählen.")
+        finally:
+            if self.inventory_dialog is not None:
+                self.inventory_dialog.deleteLater()
+            self.inventory_dialog = None
+
     def clear_analysis(self):
+        self.close_inventory_dialog()
 
         self.current_scan_path = None
         self.current_analysis = None
@@ -387,6 +464,7 @@ class MainWindow(QMainWindow):
             self.handle_analysis_failed(str(error))
 
     def handle_analysis_completed(self, analysis):
+        self.close_inventory_dialog()
 
         self.current_analysis = analysis
 
@@ -518,4 +596,5 @@ class MainWindow(QMainWindow):
 
             return
 
+        self.close_inventory_dialog()
         super().closeEvent(event)
