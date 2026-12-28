@@ -1,4 +1,34 @@
+# Lokale Importe, Scan-Ergebnisse und Berichte einschließlich Unterordner
+/scans/
+/reports/
+
+# Kundenbestand, Sperre, Zwischenstände und lokale Kopien
+data/customers.json
+data/customers.json.*
+
+# KI-Benchmark-Ergebnisse
+tests/ai/results/
+
+# Zugangsdaten und API-Schlüssel
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
 *.pyc
 .venv/
-reports/*.md
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Entwicklungsumgebung
+.idea/
+.vscode/
+
+# System
+.DS_Store
+Thumbs.db
+# Lokale Entwicklungsrichtlinien
+AGENTS.md
