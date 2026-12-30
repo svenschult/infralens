@@ -1,10 +1,38 @@
-# InfraLens v1.0.0-dev.1 – Vorbereitung der Entwicklungsfassung
+# InfraLens v1.0.0 – Vorbereitung des Portfolio-Releases
 
-**Freigabe gesperrt.** Interne Vorbereitung mit synthetischen Daten. Kein realer Scan, kein Pilot mit Echtdaten und kein Produktivbetrieb. Auch eine spätere Vorabversion erteilt dafür keine Erlaubnis.
+**Keine Produktivfreigabe.** Nur fiktive Daten verwenden. Keine echten Kundendaten, realen Scans oder Pilotprojekte. Die reguläre Versionsnummer ändert die offenen Abnahmekriterien nicht.
 
-## Vergleichsstand und Version
+## Umfang und Herkunft
 
-Der lokale Merge-Kandidat verbindet zwei getrennte Entwicklungslinien. Die Versionsangabe in README, Seitenleiste und Qt-Anwendungsmetadaten lautet v1.0.0-dev.1 (Qt ohne führendes v). Der [Changelog](../CHANGELOG.md) verwendet „5.0“ als historische Meilensteinbezeichnung. Die frühere Idee v1.0.0-rc.1 ist zurückgestellt. Für eine Veröffentlichung sind die Version, Tags, Paketmetadaten und der endgültige Commit erneut zu prüfen. Dieser Entwurf enthält keine Veröffentlichungsentscheidung.
+Basis ist der geprüfte Main-Commit `f490625afb039e261ed2fdba611b10628ae8961a` (v1.0.0-dev.1). Die Portfolio-Fassung übernimmt dessen Funktionen unverändert. Die Seitenleiste und die Qt-Metadaten zeigen `1.0.0`. Die frühere Bezeichnung „Version 5.0“ im [Changelog](../CHANGELOG.md) ist ein historischer Meilenstein der alten Zählung. Vor der Veröffentlichung den geprüften Commit und den vorgesehenen Tag v1.0.0 abgleichen.
+
+## Windows-Praxistest vom 30.12.2026 · nur v1.0.0-dev.1
+
+Sven prüfte auf Airster eine frische Arbeitskopie des genannten Main-Commits. Unter Python 3.13.17 waren requests 2.34.2, reportlab 5.2.0, matplotlib 3.11.2 und PySide6 6.12.1 installiert. `pip check` meldete keine Konflikte.
+
+- Die Oberfläche startete sichtbar über `src/gui_main.py`.
+- Die fiktive Importdatei ergab drei Hosts. Beim Host ohne Angaben zu Betriebssystem und Diensten blieben diese Informationen unbekannt.
+- Nach Zuordnung zu einem fiktiven Kunden bestätigte Sven die Inventar-PDF-Vorschau.
+
+Der Praxistest umfasste keinen physischen Druck, keinen realen Scan, keine produktive Wiederherstellung auf Datenträger und keine vollständige GUI-Abnahme. **Für v1.0.0 liegt kein nativer Windows-Test vor.**
+
+## Synthetische Prüfung von v1.0.0
+
+Unter Cloud-Linux mit Python 3.13.5 und den oben genannten Paketversionen bestanden 161/161 Tests in 37,343 Sekunden. Keine übersprungenen Tests oder blockierten Zugriffsversuche. Der separat wiederholte Starttest `test_foreign_directory` bestand ebenfalls. Er ruft CLI und GUI aus einem fremden Arbeitsverzeichnis mit synthetischer Konfiguration auf und prüft den Anwendungsversionseintrag in Qt und Seitenleiste auf `1.0.0`.
+
+Qt lief offscreen. Der Starttest ersetzte Fensteranzeige und Ereignisschleife, die GUI-Importtests simulierten den Worker-Start. Windows-Laufwerkserkennung und Dateiveröffentlichung ohne Überschreiben wurden gezielt nachgebildet. Die Tests liefern keine native Windows-, Drucker- oder Datenträgerabnahme.
+
+## GitHub-Release-Notiz · Entwurf
+
+**InfraLens v1.0.0 – Portfolio-Version**
+
+InfraLens wertet vorhandene Nmap-Textdateien lokal aus. Die Desktop-Oberfläche zeigt das Geräteinventar, eine PDF-Vorschau und defensive Prüfhinweise. Berichte lassen sich nach bestätigter Zuordnung als Markdown und PDF erstellen. Die optionale NIS2-Ansicht dient der Orientierung und belegt keine Konformität.
+
+Nur mit fiktiven Daten verwenden. Keine Produktivfreigabe. Der Windows-Praxistest bezog sich auf v1.0.0-dev.1. Die native Prüfung von v1.0.0 und die Wiederherstellung auf Datenträger stehen aus.
+
+## Historische Nachweise zur Basis v1.0.0-dev.1
+
+Die folgenden Elternstände und Teilprüfungen dokumentieren die frühere Zusammenführung bis zum Main-Commit f490625. Sie gelten für die jeweils genannten Entwicklungsstände.
 
 | Elternstand | Commit | Einordnung |
 |---|---|---|

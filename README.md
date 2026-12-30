@@ -1,6 +1,6 @@
 # InfraLens
 
-**v1.0.0-dev.1 · Nicht für den Produktivbetrieb freigegeben.** Nur fiktive Daten für lokale Tests verwenden. Keine echten Kundendaten importieren und keine realen Scans starten. Eine Veröffentlichung steht aus.
+**v1.0.0 · Portfolio-Version · Nicht für den Produktivbetrieb freigegeben.** Nur fiktive Daten für lokale Tests verwenden. Keine echten Kundendaten importieren und keine realen Scans starten.
 
 <img src="assets/logo/infralens_logo.png" alt="InfraLens" width="260">
 
@@ -10,9 +10,13 @@ Die Desktop-Oberfläche eignet sich zur interaktiven Auswertung. Berichte lassen
 
 Das [Sicherheits- und Datenschutzkonzept](docs/SICHERHEIT_UND_DATENSCHUTZ.md) beschreibt die geplanten Schutzmaßnahmen und die vor einem Einsatz erforderlichen Nachweise. Der Labormodus ist noch nicht implementiert.
 
-Der [Sicherungsdienst](docs/SICHERUNGSKONZEPT.md) wurde mit fiktiven Daten im Speicher erprobt. GUI und CLI bieten keine vollständige Sicherung oder Wiederherstellung auf Datenträger. Der Entwicklungsstand ist kein Ersatz für eine Datensicherung.
+Der [Sicherungsdienst](docs/SICHERUNGSKONZEPT.md) wurde mit fiktiven Daten im Speicher erprobt. GUI und CLI bieten keine vollständige Sicherung oder Wiederherstellung auf Datenträger. Der Dienst ersetzt keine Datensicherung.
 
-## Was sich gegenüber dem bisherigen Hauptzweig ändert
+## Umfang und Teststand
+
+v1.0.0 übernimmt die Funktionen von v1.0.0-dev.1. Der Windows-Praxistest vom 30.12.2026 betraf ausschließlich diese frühere Entwicklungsfassung. Bestätigt wurden der sichtbare GUI-Start, der Import einer fiktiven Datei mit drei Hosts und die Inventar-PDF-Vorschau nach Zuordnung zu einem fiktiven Kunden. **v1.0.0 wurde nicht nativ unter Windows getestet.** Eine vollständige GUI-Abnahme, physischer Druck und die Wiederherstellung auf Datenträger stehen aus.
+
+## Funktionen im Überblick
 
 Die Desktop-Oberfläche ergänzt die CLI. Der Import erfasst mehrere Hostblöcke. Berichte enthalten defensive Empfehlungen mit Hostbezug und trennen Beobachtungen von Hypothesen. Der frühere Abschnitt zur Angriffspfadsimulation entfällt. Die CLI liest ihre Pfade aus der Projektkonfiguration und startet keine automatische Modellinstallation. Neue Berichte liegen in getrennten Laufordnern. Ältere Ausgaben werden nicht migriert.
 

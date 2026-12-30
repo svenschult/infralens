@@ -219,7 +219,7 @@ class MainWindow(QMainWindow):
 
         layout.addWidget(self.customer_label)
 
-        version = QLabel("v1.0.0-dev.1")
+        version = QLabel("1.0.0")
         version.setObjectName("subtitle")
 
         layout.addWidget(version)

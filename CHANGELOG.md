@@ -2,7 +2,11 @@
 
 Alle wichtigen Änderungen am Projekt werden hier dokumentiert.
 
-## v1.0.0-dev.1 – unveröffentlichter Entwicklungsstand
+## v1.0.0 – Portfolio-Version
+
+**Nicht für den Produktivbetrieb freigegeben.** Gegenüber v1.0.0-dev.1 ändern sich ausschließlich Versionsanzeige, Versionsprüfungen und Dokumentation. Die Anwendung zeigt in Qt und in der Seitenleiste 1.0.0 an. Der Windows-Praxistest vom 30.12.2026 gilt ausschließlich für v1.0.0-dev.1. Für v1.0.0 steht die native Windows-Prüfung aus.
+
+## v1.0.0-dev.1 – vorheriger Entwicklungsstand
 
 **Keine Produktivfreigabe.** Ausschließlich für synthetische Prüfungen. Die Windows- und Datenträgerabnahme steht aus.
 

@@ -53,8 +53,8 @@ class StartupTests(unittest.TestCase):
               patch.object(QApplication, "exec", return_value=0)):
             self.start("gui_main.py", 0)
             window, = windows
-            self.assertEqual(self.app.applicationVersion(), "1.0.0-dev.1")
-            self.assertIn("v1.0.0-dev.1", [label.text() for label in window.findChildren(QLabel)])
+            self.assertEqual(self.app.applicationVersion(), "1.0.0")
+            self.assertIn("1.0.0", [label.text() for label in window.findChildren(QLabel)])
             self.assertEqual(window.config["report_directory"], str(self.root / "output"))
             window.close()
         self.assertEqual(list(Path.cwd().iterdir()), [])

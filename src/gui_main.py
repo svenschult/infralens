@@ -18,7 +18,7 @@ def main():
     app = QApplication.instance() or QApplication(sys.argv)
 
     app.setApplicationName("InfraLens")
-    app.setApplicationVersion("1.0.0-dev.1")
+    app.setApplicationVersion("1.0.0")
     app.setOrganizationName("InfraLens")
     app.setStyle("Fusion")
 
